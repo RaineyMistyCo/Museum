@@ -3,63 +3,39 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="RaineyMisty Museum：以六向螺旋画廊浏览工程、课程作品、文学、交互实验与创作档案。">
+  <meta name="description" content="RaineyMisty Museum：在流动的作品之间，探索工程、课程、文学与个人创作。">
   <meta name="theme-color" content="#17161a">
   <title>RaineyMisty Museum</title>
-  <link rel="stylesheet" href="assets/css/museum.css?v=spiral-1">
+  <link rel="stylesheet" href="assets/css/museum.css?v=room-2">
 </head>
 <body>
   <a class="skip-link" href="#main">跳至主要内容</a>
-  <header class="site-header page-width">
-    <a class="brand" href="https://www.raineymisty.com">RaineyMisty <span>&amp; Co.</span></a>
+  <header class="museum-header">
+    <a class="museum-brand" href="#main"><span>RaineyMisty</span><strong>Museum.</strong></a>
     <nav class="estate-nav" aria-label="跨站导航"><a href="https://www.raineymisty.com">Hall</a><a href="https://profile.raineymisty.com">Profile</a><a href="https://museum.raineymisty.com" aria-current="page">Museum</a></nav>
-    <span class="construction">Under Construction</span>
+    <button type="button" class="index-toggle" data-open-catalogue hidden>馆藏目录 <span aria-hidden="true">+</span></button>
   </header>
-  <main id="main" class="page-width">
-    <header class="museum-intro">
-      <div><p class="eyebrow">THE COLLECTION · 创作博物馆</p><h1>RaineyMisty<br><em>Museum.</em></h1></div>
-      <div class="intro-note"><p>工程、课程、文学与交互实验。<br>不限制作品的类型，也不限制完成度。</p><p class="muted">作品在流动，创作被留下。</p></div>
-    </header>
 
-    <section class="gallery-shell" id="gallery" aria-label="互动馆藏画廊" data-gallery-shell hidden>
-      <div class="collection-bar">
-        <div class="collection-filters" role="group" aria-label="选择馆藏分类">
-          <button type="button" data-filter="all" aria-pressed="true">全部馆藏</button>
-          <button type="button" data-filter="academic-portfolio" aria-pressed="false">Academic</button>
-          <button type="button" data-filter="engineering" aria-pressed="false">Engineering</button>
-          <button type="button" data-filter="literature" aria-pressed="false">Literature</button>
-          <button type="button" data-filter="playground" aria-pressed="false">Playground</button>
-          <button type="button" data-filter="archive" aria-pressed="false">Archive</button>
-        </div>
-        <span class="collection-total" data-collection-total></span>
+  <main id="main">
+    <h1 class="visually-hidden">RaineyMisty Museum</h1>
+    <section class="museum-room" id="gallery" data-gallery-shell aria-label="Museum 互动展厅" hidden>
+      <div class="spiral-stage" data-spiral-stage tabindex="0" role="region" aria-label="滚动探索馆藏，点击作品查看资料" aria-describedby="gallery-instructions">
+        <span class="room-wordmark" aria-hidden="true">Museum.</span>
+        <p class="gallery-empty" data-gallery-empty hidden>这个分区暂时没有条目。</p>
       </div>
-      <div class="gallery-layout">
-        <div class="gallery-main">
-          <div class="spiral-stage" data-spiral-stage tabindex="0" role="region" aria-label="螺旋画廊" aria-describedby="gallery-instructions">
-            <svg class="spiral-guides" data-spiral-guides aria-hidden="true"></svg>
-            <div class="stage-caption" aria-hidden="true"><span>RAINEYMISTY MUSEUM</span><span>A COLLECTION IN MOTION</span></div>
-            <p class="gallery-empty" data-gallery-empty hidden>这个分区暂时没有条目。</p>
-          </div>
-          <div class="gallery-controls">
-            <div class="progress-row"><label for="gallery-progress">馆藏进度</label><output id="gallery-count" for="gallery-progress" data-gallery-count></output></div>
-            <input id="gallery-progress" class="gallery-progress" type="range" min="0" max="0" step="0.01" value="0" data-gallery-progress>
-            <div class="gallery-actions"><p id="gallery-instructions">滚轮浏览、上下拖动，或使用方向键。</p><div><button type="button" class="plain-button" data-gallery-reset>重新开始</button><button type="button" class="step-button" data-gallery-prev>上一件</button><button type="button" class="step-button" data-gallery-next>下一件</button></div></div>
-          </div>
-        </div>
-        <aside class="exhibit-summary" aria-labelledby="selected-title">
-          <p class="eyebrow">ON VIEW · 当前展品</p>
-          <div class="selected-heading" aria-live="polite" aria-atomic="true"><p class="selected-collection" data-selected-collection></p><h2 id="selected-title" data-selected-title></h2></div>
-          <p class="selected-note" data-selected-note></p>
-          <dl class="selected-facts"><div><dt>分类</dt><dd data-selected-category></dd></div><div><dt>创作时间</dt><dd data-selected-date></dd></div><div><dt>状态</dt><dd data-selected-status></dd></div></dl>
-          <div class="selected-actions"><button type="button" class="primary-button" data-selected-open>查看展品资料</button><a class="source-link" data-selected-source hidden>查看原始来源</a></div>
-          <a class="catalog-link" href="#catalogue" data-open-catalogue>浏览完整目录</a>
-          <p class="summary-footnote">旧项目、半成品与未完成的构想，也有它们的位置。</p>
-        </aside>
+      <div class="room-caption" aria-live="polite" aria-atomic="true">
+        <p data-selected-collection></p>
+        <button type="button" data-current-open><span data-selected-title></span></button>
+      </div>
+      <div class="room-footer">
+        <p id="gallery-instructions">滚动探索 · 点击作品查看资料</p>
+        <span class="construction">Under Construction</span>
+        <output data-gallery-count aria-label="当前馆藏位置"></output>
       </div>
     </section>
 
     <noscript><p class="fallback-note">完整馆藏和作品资料可在下方目录中阅读。</p></noscript>
-    <details class="catalogue" id="catalogue" data-catalogue open>
+<details class="catalogue" id="catalogue" data-catalogue open>
       <summary><span>完整馆藏目录</span><span class="catalogue-subtitle">The collection index</span></summary>
       <div class="catalogue-content" data-catalogue-content>
 <section id="academic-portfolio" aria-labelledby="academic-portfolio-heading"><h2 id="academic-portfolio-heading">Academic Portfolio · 课程作品</h2><p>课程提交材料优先收录。</p><ol><li><a href="#p1-proposal">P1 — Proposal</a></li><li><a href="#p2-safety-document">P2 — Safety Document</a></li><li><a href="#p3-infographic">P3 — Infographic</a></li><li><a href="#p4-gamecoach">P4 — GameCoach</a></li><li><a href="#p5-usability-study">P5 — Usability Study</a></li><li><a href="#p6-robotic-arm">P6 — Robotic Arm</a></li></ol><article id="p1-proposal" data-exhibit="true"><h3>P1 — Proposal</h3><details class="entry-details"><summary>展品资料</summary><dl><dt>Title · 作品名称</dt><dd>P1 — Proposal</dd>
@@ -431,17 +407,29 @@
       </div>
     </details>
   </main>
-  <footer class="site-footer page-width"><p>RaineyMisty &amp; Co. / Museum</p><a href="#main">返回顶部</a></footer>
+
+  <dialog class="collection-drawer" data-collection-drawer aria-labelledby="index-title">
+    <header class="drawer-header"><h2 id="index-title">馆藏目录</h2><button type="button" class="dialog-close" data-index-close>关闭</button></header>
+    <nav class="collection-filters" aria-label="选择馆藏分类">
+      <button type="button" data-filter="all" aria-pressed="true">全部</button>
+      <button type="button" data-filter="academic-portfolio" aria-pressed="false">Academic</button>
+      <button type="button" data-filter="engineering" aria-pressed="false">Engineering</button>
+      <button type="button" data-filter="literature" aria-pressed="false">Literature</button>
+      <button type="button" data-filter="playground" aria-pressed="false">Playground</button>
+      <button type="button" data-filter="archive" aria-pressed="false">Archive</button>
+    </nav>
+    <div data-index-content></div>
+  </dialog>
 
   <dialog class="exhibit-dialog" data-exhibit-dialog aria-labelledby="dialog-title">
     <div class="dialog-header"><p class="eyebrow" data-dialog-collection></p><button type="button" class="dialog-close" data-dialog-close aria-label="关闭展品资料">关闭</button></div>
     <h2 id="dialog-title" tabindex="-1" data-dialog-title></h2>
     <div class="dialog-content" data-dialog-content></div>
   </dialog>
-  <script defer src="assets/js/core.js?v=spiral-1"></script>
-  <script defer src="assets/js/geometry.js?v=spiral-1"></script>
-  <script defer src="assets/js/gallery.js?v=spiral-1"></script>
-  <script defer src="assets/js/details.js?v=spiral-1"></script>
-  <script defer src="assets/js/app.js?v=spiral-1"></script>
+  <script defer src="assets/js/core.js?v=room-2"></script>
+  <script defer src="assets/js/geometry.js?v=room-2"></script>
+  <script defer src="assets/js/gallery.js?v=room-2"></script>
+  <script defer src="assets/js/details.js?v=room-2"></script>
+  <script defer src="assets/js/app.js?v=room-2"></script>
 </body>
 </html>
