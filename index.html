@@ -1,35 +1,415 @@
 <!doctype html>
-<html lang="en">
+<html lang="zh-CN">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="RaineyMisty Museum — Under Construction.">
+  <meta name="description" content="RaineyMisty Museum — RaineyMisty &amp; Co.">
   <title>RaineyMisty Museum</title>
   <style>
-    :root { color-scheme: light; font-family: system-ui, sans-serif; color: #17243a; background: #f5f7fa; }
     * { box-sizing: border-box; }
-    body { margin: 0; min-height: 100vh; min-height: 100svh; display: grid; place-items: center; padding: 2rem 1.25rem; }
-    main { width: 100%; max-width: 58rem; text-align: center; }
-    .site-name { margin: 0 0 1.5rem; color: #52627a; font-size: .875rem; letter-spacing: .18em; text-transform: uppercase; }
-    h1 { margin: 0; font-family: Georgia, "Times New Roman", serif; font-size: clamp(2.25rem, 6vw, 4.5rem); font-weight: 400; line-height: 1.15; text-wrap: balance; overflow-wrap: break-word; }
-    .status { display: inline-block; margin: 2rem 0 0; padding: .6rem 1rem; border: 1px solid #cbd3df; border-radius: 2rem; color: #52627a; font-size: 1rem; }
-    nav { display: flex; flex-wrap: wrap; justify-content: center; gap: .5rem; margin-top: 3rem; padding-top: 1.5rem; border-top: 1px solid #dce2eb; }
-    a { display: inline-block; padding: .75rem 1rem; border-radius: .4rem; color: #17243a; font-size: 1rem; text-decoration: underline; text-underline-offset: .25em; }
-    a:hover { background: #e6ebf2; }
-    a[aria-current="page"] { background: #17243a; color: #fff; text-decoration: none; }
-    a:focus-visible { outline: 3px solid #3265bd; outline-offset: 3px; }
+    html { scroll-padding-top: 1rem; }
+    body { max-width: 72rem; margin: 0 auto; padding: 1.5rem; font: 1rem/1.65 system-ui, sans-serif; }
+    header, section, footer { margin-bottom: 2rem; }
+    nav ul { display: flex; flex-wrap: wrap; gap: .5rem 1.5rem; padding-left: 1.25rem; }
+    section { border-top: 1px solid #ccc; padding-top: 1rem; }
+    article { margin: 1.5rem 0; padding: 1rem; border: 1px solid #ccc; }
+    article h3 { margin-top: 0; overflow-wrap: anywhere; }
+    a { overflow-wrap: anywhere; }
+    a:focus-visible, summary:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+    dt { font-weight: 600; }
+    dd { margin: 0 0 .8rem; min-height: 1.5em; overflow-wrap: anywhere; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { border: 1px solid #ccc; padding: .6rem; text-align: left; vertical-align: top; }
+    caption { text-align: left; margin-bottom: .5rem; }
+    .table-wrap { overflow-x: auto; }
+    .placeholder { min-height: 10rem; border: 1px dashed #aaa; }
+    figure { margin: 1rem 0; }
+    label { display: block; margin: 1rem 0; }
+    input, textarea, button { font: inherit; }
+    input, textarea { display: block; width: 100%; max-width: 40rem; }
+    textarea { min-height: 8rem; }
+    fieldset { margin: 1rem 0; }
+    summary { cursor: pointer; }
+    @media (max-width: 35rem) { body { padding: 1rem; } article { padding: .75rem; } }
   </style>
 </head>
 <body>
-  <main>
-    <p class="site-name">Museum</p>
-    <h1>RaineyMisty Museum</h1>
-    <p class="status">Under Construction</p>
-    <nav aria-label="RaineyMisty websites">
-      <a href="https://www.raineymisty.com">Hall</a>
-      <a href="https://profile.raineymisty.com">Profile</a>
-      <a href="https://museum.raineymisty.com" aria-current="page">Museum</a>
-    </nav>
-  </main>
+  <a href="#main">跳至主要内容</a>
+  <header>
+    <p>RaineyMisty &amp; Co. / Museum</p>
+    <p>Under Construction</p>
+    <nav aria-label="跨站导航"><ul><li><a href="https://www.raineymisty.com">Hall</a></li><li><a href="https://profile.raineymisty.com">Profile</a></li><li><a href="https://museum.raineymisty.com" aria-current="page">Museum</a></li></ul></nav>
+  </header>
+  <main id="main">
+  <h1>RaineyMisty Museum</h1>
+  <p>工程、课程、文学与交互实验的完整作品目录，也收录旧项目和未完成的构想。</p>
+  <nav aria-label="本页目录"><ul><li><a href="#engineering">Engineering &amp; Technology</a></li><li><a href="#academic-portfolio">Academic Portfolio · P1–P6</a></li><li><a href="#literature">Literature</a></li><li><a href="#playground">Playground</a></li><li><a href="#archive">Archive</a></li></ul></nav>
+  <section id="academic-portfolio" aria-labelledby="academic-portfolio-heading"><h2 id="academic-portfolio-heading">Academic Portfolio · 课程作品</h2><p>课程提交材料优先收录。</p><ol><li><a href="#p1-proposal">P1 — Proposal</a></li><li><a href="#p2-safety-document">P2 — Safety Document</a></li><li><a href="#p3-infographic">P3 — Infographic</a></li><li><a href="#p4-gamecoach">P4 — GameCoach</a></li><li><a href="#p5-usability-study">P5 — Usability Study</a></li><li><a href="#p6-robotic-arm">P6 — Robotic Arm</a></li></ol><article id="p1-proposal" data-exhibit="true"><h3>P1 — Proposal</h3><dl><dt>Title · 作品名称</dt><dd>P1 — Proposal</dd>
+<dt>Category · 分类</dt><dd>Academic Portfolio</dd>
+<dt>Date · 创作时间</dt><dd></dd>
+<dt>Description · 作品简介</dt><dd></dd>
+<dt>Content · 正文 / 详细介绍</dt><dd><p>所需材料：原始文档</p></dd>
+<dt>Media · 图片 / 视频 / 截图</dt><dd></dd>
+<dt>Source · 源码 / 原始文件</dt><dd></dd>
+<dt>Demo · 在线体验</dt><dd></dd>
+<dt>Status · 状态</dt><dd></dd></dl></article><article id="p2-safety-document" data-exhibit="true"><h3>P2 — Safety Document</h3><dl><dt>Title · 作品名称</dt><dd>P2 — Safety Document</dd>
+<dt>Category · 分类</dt><dd>Academic Portfolio</dd>
+<dt>Date · 创作时间</dt><dd></dd>
+<dt>Description · 作品简介</dt><dd></dd>
+<dt>Content · 正文 / 详细介绍</dt><dd><p>所需材料：原始文档</p></dd>
+<dt>Media · 图片 / 视频 / 截图</dt><dd></dd>
+<dt>Source · 源码 / 原始文件</dt><dd></dd>
+<dt>Demo · 在线体验</dt><dd></dd>
+<dt>Status · 状态</dt><dd></dd></dl></article><article id="p3-infographic" data-exhibit="true"><h3>P3 — Infographic</h3><dl><dt>Title · 作品名称</dt><dd>P3 — Infographic</dd>
+<dt>Category · 分类</dt><dd>Academic Portfolio</dd>
+<dt>Date · 创作时间</dt><dd></dd>
+<dt>Description · 作品简介</dt><dd></dd>
+<dt>Content · 正文 / 详细介绍</dt><dd><p>所需材料：图片或 PDF</p></dd>
+<dt>Media · 图片 / 视频 / 截图</dt><dd></dd>
+<dt>Source · 源码 / 原始文件</dt><dd></dd>
+<dt>Demo · 在线体验</dt><dd></dd>
+<dt>Status · 状态</dt><dd></dd></dl></article><article id="p4-gamecoach" data-exhibit="true"><h3>P4 — GameCoach</h3><dl><dt>Title · 作品名称</dt><dd>P4 — GameCoach</dd>
+<dt>Category · 分类</dt><dd>Academic Portfolio</dd>
+<dt>Date · 创作时间</dt><dd></dd>
+<dt>Description · 作品简介</dt><dd></dd>
+<dt>Content · 正文 / 详细介绍</dt><dd><p>所需材料：项目介绍、GitHub、演示</p><p><a href="#gamecoach">相关工程作品：GameCoach</a></p></dd>
+<dt>Media · 图片 / 视频 / 截图</dt><dd></dd>
+<dt>Source · 源码 / 原始文件</dt><dd><a href="https://github.com/RaineyMisty/GameCoach">GameCoach · GitHub</a></dd>
+<dt>Demo · 在线体验</dt><dd></dd>
+<dt>Status · 状态</dt><dd></dd></dl></article><article id="p5-usability-study" data-exhibit="true"><h3>P5 — Usability Study</h3><dl><dt>Title · 作品名称</dt><dd>P5 — Usability Study</dd>
+<dt>Category · 分类</dt><dd>Academic Portfolio</dd>
+<dt>Date · 创作时间</dt><dd></dd>
+<dt>Description · 作品简介</dt><dd></dd>
+<dt>Content · 正文 / 详细介绍</dt><dd><p>所需材料：研究报告</p></dd>
+<dt>Media · 图片 / 视频 / 截图</dt><dd></dd>
+<dt>Source · 源码 / 原始文件</dt><dd></dd>
+<dt>Demo · 在线体验</dt><dd></dd>
+<dt>Status · 状态</dt><dd></dd></dl></article><article id="p6-robotic-arm" data-exhibit="true"><h3>P6 — Robotic Arm</h3><dl><dt>Title · 作品名称</dt><dd>P6 — Robotic Arm</dd>
+<dt>Category · 分类</dt><dd>Academic Portfolio</dd>
+<dt>Date · 创作时间</dt><dd></dd>
+<dt>Description · 作品简介</dt><dd></dd>
+<dt>Content · 正文 / 详细介绍</dt><dd><p>所需材料：演讲稿、Slides</p><p><a href="#feagi-robotic-arm">相关工程作品：FEAGI Robotic Arm</a></p></dd>
+<dt>Media · 图片 / 视频 / 截图</dt><dd></dd>
+<dt>Source · 源码 / 原始文件</dt><dd></dd>
+<dt>Demo · 在线体验</dt><dd></dd>
+<dt>Status · 状态</dt><dd></dd></dl></article></section>
+  <section id="engineering" aria-labelledby="engineering-heading"><h2 id="engineering-heading">Engineering & Technology · 工程与技术</h2><ul><li><a href="#k8s-pixel-field">k8s-pixel-field</a></li><li><a href="#gamecoach">GameCoach</a></li><li><a href="#katsuo-ropebound">katsuo-ropebound</a></li><li><a href="#networks-project-1">PittCS1652-Project1-RaineyMisty</a></li><li><a href="#networks-project-2">PittCS1652-Project2-RaineyMisty</a></li><li><a href="#networks-project-3">PittCS1652-Project3-RaineyMisty</a></li><li><a href="#feagi-robotic-arm">FEAGI Robotic Arm</a></li><li><a href="#motor-sweep-simulator">Motor Sweep Simulator</a></li><li><a href="#robotic-arm-toss-game">Robotic Arm Toss Game</a></li><li><a href="#university-robomaster">University RoboMaster</a></li><li><a href="#nixos-infrastructure">NixOS Infrastructure</a></li><li><a href="#fineprint">Fineprint</a></li><li><a href="#ghostgraph">GhostGraph</a></li><li><a href="#continuum">Continuum</a></li><li><a href="#lattice">Lattice</a></li><li><a href="#cryptexpert">Cryptexpert</a></li><li><a href="#xv6-bigger-files">xv6 Bigger Files</a></li><li><a href="#virtual-memory-simulator">Virtual Memory Simulator</a></li><li><a href="#myfs">myfs</a></li><li><a href="#lol-bp-model">League of Legends BP Model</a></li><li><a href="#raineymisty-co">RaineyMisty &amp; Co.</a></li></ul><article id="k8s-pixel-field" data-exhibit="true"><h3>k8s-pixel-field</h3><dl><dt>Title · 作品名称</dt><dd>k8s-pixel-field</dd>
+<dt>Category · 分类</dt><dd>Cloud &amp; Infrastructure</dd>
+<dt>Date · 创作时间</dt><dd></dd>
+<dt>Description · 作品简介</dt><dd></dd>
+<dt>Content · 正文 / 详细介绍</dt><dd></dd>
+<dt>Media · 图片 / 视频 / 截图</dt><dd></dd>
+<dt>Source · 源码 / 原始文件</dt><dd><a href="https://github.com/RaineyMisty/k8s-pixel-field">GitHub · k8s-pixel-field</a></dd>
+<dt>Demo · 在线体验</dt><dd></dd>
+<dt>Status · 状态</dt><dd></dd></dl></article><article id="gamecoach" data-exhibit="true"><h3>GameCoach</h3><dl><dt>Title · 作品名称</dt><dd>GameCoach</dd>
+<dt>Category · 分类</dt><dd>Applied AI</dd>
+<dt>Date · 创作时间</dt><dd></dd>
+<dt>Description · 作品简介</dt><dd></dd>
+<dt>Content · 正文 / 详细介绍</dt><dd></dd>
+<dt>Media · 图片 / 视频 / 截图</dt><dd></dd>
+<dt>Source · 源码 / 原始文件</dt><dd><a href="https://github.com/RaineyMisty/GameCoach">GitHub · GameCoach</a></dd>
+<dt>Demo · 在线体验</dt><dd></dd>
+<dt>Status · 状态</dt><dd></dd></dl></article><article id="katsuo-ropebound" data-exhibit="true"><h3>katsuo-ropebound</h3><dl><dt>Title · 作品名称</dt><dd>katsuo-ropebound</dd>
+<dt>Category · 分类</dt><dd>Game Development</dd>
+<dt>Date · 创作时间</dt><dd></dd>
+<dt>Description · 作品简介</dt><dd></dd>
+<dt>Content · 正文 / 详细介绍</dt><dd></dd>
+<dt>Media · 图片 / 视频 / 截图</dt><dd></dd>
+<dt>Source · 源码 / 原始文件</dt><dd><a href="https://github.com/RaineyMisty/katsuo-ropebound">GitHub · katsuo-ropebound</a></dd>
+<dt>Demo · 在线体验</dt><dd></dd>
+<dt>Status · 状态</dt><dd></dd></dl></article><article id="networks-project-1" data-exhibit="true"><h3>PittCS1652-Project1-RaineyMisty</h3><dl><dt>Title · 作品名称</dt><dd>PittCS1652-Project1-RaineyMisty</dd>
+<dt>Category · 分类</dt><dd>Computer Networks</dd>
+<dt>Date · 创作时间</dt><dd></dd>
+<dt>Description · 作品简介</dt><dd></dd>
+<dt>Content · 正文 / 详细介绍</dt><dd></dd>
+<dt>Media · 图片 / 视频 / 截图</dt><dd></dd>
+<dt>Source · 源码 / 原始文件</dt><dd><a href="https://github.com/RaineyMisty/PittCS1652-Project1-RaineyMisty">GitHub · PittCS1652-Project1-RaineyMisty</a></dd>
+<dt>Demo · 在线体验</dt><dd></dd>
+<dt>Status · 状态</dt><dd></dd></dl></article><article id="networks-project-2" data-exhibit="true"><h3>PittCS1652-Project2-RaineyMisty</h3><dl><dt>Title · 作品名称</dt><dd>PittCS1652-Project2-RaineyMisty</dd>
+<dt>Category · 分类</dt><dd>Computer Networks</dd>
+<dt>Date · 创作时间</dt><dd></dd>
+<dt>Description · 作品简介</dt><dd></dd>
+<dt>Content · 正文 / 详细介绍</dt><dd></dd>
+<dt>Media · 图片 / 视频 / 截图</dt><dd></dd>
+<dt>Source · 源码 / 原始文件</dt><dd><a href="https://github.com/RaineyMisty/PittCS1652-Project2-RaineyMisty">GitHub · PittCS1652-Project2-RaineyMisty</a></dd>
+<dt>Demo · 在线体验</dt><dd></dd>
+<dt>Status · 状态</dt><dd></dd></dl></article><article id="networks-project-3" data-exhibit="true"><h3>PittCS1652-Project3-RaineyMisty</h3><dl><dt>Title · 作品名称</dt><dd>PittCS1652-Project3-RaineyMisty</dd>
+<dt>Category · 分类</dt><dd>Computer Networks</dd>
+<dt>Date · 创作时间</dt><dd></dd>
+<dt>Description · 作品简介</dt><dd></dd>
+<dt>Content · 正文 / 详细介绍</dt><dd></dd>
+<dt>Media · 图片 / 视频 / 截图</dt><dd></dd>
+<dt>Source · 源码 / 原始文件</dt><dd><a href="https://github.com/RaineyMisty/PittCS1652-Project3-RaineyMisty">GitHub · PittCS1652-Project3-RaineyMisty</a></dd>
+<dt>Demo · 在线体验</dt><dd></dd>
+<dt>Status · 状态</dt><dd></dd></dl></article><article id="feagi-robotic-arm" data-exhibit="true"><h3>FEAGI Robotic Arm</h3><dl><dt>Title · 作品名称</dt><dd>FEAGI Robotic Arm</dd>
+<dt>Category · 分类</dt><dd>Robotics</dd>
+<dt>Date · 创作时间</dt><dd></dd>
+<dt>Description · 作品简介</dt><dd></dd>
+<dt>Content · 正文 / 详细介绍</dt><dd></dd>
+<dt>Media · 图片 / 视频 / 截图</dt><dd></dd>
+<dt>Source · 源码 / 原始文件</dt><dd></dd>
+<dt>Demo · 在线体验</dt><dd></dd>
+<dt>Status · 状态</dt><dd></dd></dl></article><article id="motor-sweep-simulator" data-exhibit="true"><h3>Motor Sweep Simulator</h3><dl><dt>Title · 作品名称</dt><dd>Motor Sweep Simulator</dd>
+<dt>Category · 分类</dt><dd>Robotics</dd>
+<dt>Date · 创作时间</dt><dd></dd>
+<dt>Description · 作品简介</dt><dd></dd>
+<dt>Content · 正文 / 详细介绍</dt><dd></dd>
+<dt>Media · 图片 / 视频 / 截图</dt><dd></dd>
+<dt>Source · 源码 / 原始文件</dt><dd></dd>
+<dt>Demo · 在线体验</dt><dd></dd>
+<dt>Status · 状态</dt><dd></dd></dl></article><article id="robotic-arm-toss-game" data-exhibit="true"><h3>Robotic Arm Toss Game</h3><dl><dt>Title · 作品名称</dt><dd>Robotic Arm Toss Game</dd>
+<dt>Category · 分类</dt><dd>Interactive Games</dd>
+<dt>Date · 创作时间</dt><dd></dd>
+<dt>Description · 作品简介</dt><dd></dd>
+<dt>Content · 正文 / 详细介绍</dt><dd></dd>
+<dt>Media · 图片 / 视频 / 截图</dt><dd></dd>
+<dt>Source · 源码 / 原始文件</dt><dd></dd>
+<dt>Demo · 在线体验</dt><dd></dd>
+<dt>Status · 状态</dt><dd></dd></dl></article><article id="university-robomaster" data-exhibit="true"><h3>University RoboMaster</h3><dl><dt>Title · 作品名称</dt><dd>University RoboMaster</dd>
+<dt>Category · 分类</dt><dd>Robotics</dd>
+<dt>Date · 创作时间</dt><dd></dd>
+<dt>Description · 作品简介</dt><dd></dd>
+<dt>Content · 正文 / 详细介绍</dt><dd></dd>
+<dt>Media · 图片 / 视频 / 截图</dt><dd></dd>
+<dt>Source · 源码 / 原始文件</dt><dd></dd>
+<dt>Demo · 在线体验</dt><dd></dd>
+<dt>Status · 状态</dt><dd></dd></dl></article><article id="nixos-infrastructure" data-exhibit="true"><h3>NixOS Infrastructure</h3><dl><dt>Title · 作品名称</dt><dd>NixOS Infrastructure</dd>
+<dt>Category · 分类</dt><dd>Infrastructure</dd>
+<dt>Date · 创作时间</dt><dd></dd>
+<dt>Description · 作品简介</dt><dd></dd>
+<dt>Content · 正文 / 详细介绍</dt><dd></dd>
+<dt>Media · 图片 / 视频 / 截图</dt><dd></dd>
+<dt>Source · 源码 / 原始文件</dt><dd></dd>
+<dt>Demo · 在线体验</dt><dd></dd>
+<dt>Status · 状态</dt><dd></dd></dl></article><article id="fineprint" data-exhibit="true"><h3>Fineprint</h3><dl><dt>Title · 作品名称</dt><dd>Fineprint</dd>
+<dt>Category · 分类</dt><dd>Applied AI / Hackathon</dd>
+<dt>Date · 创作时间</dt><dd></dd>
+<dt>Description · 作品简介</dt><dd></dd>
+<dt>Content · 正文 / 详细介绍</dt><dd></dd>
+<dt>Media · 图片 / 视频 / 截图</dt><dd></dd>
+<dt>Source · 源码 / 原始文件</dt><dd></dd>
+<dt>Demo · 在线体验</dt><dd></dd>
+<dt>Status · 状态</dt><dd></dd></dl></article><article id="ghostgraph" data-exhibit="true"><h3>GhostGraph</h3><dl><dt>Title · 作品名称</dt><dd>GhostGraph</dd>
+<dt>Category · 分类</dt><dd>Hackathon</dd>
+<dt>Date · 创作时间</dt><dd></dd>
+<dt>Description · 作品简介</dt><dd></dd>
+<dt>Content · 正文 / 详细介绍</dt><dd></dd>
+<dt>Media · 图片 / 视频 / 截图</dt><dd></dd>
+<dt>Source · 源码 / 原始文件</dt><dd></dd>
+<dt>Demo · 在线体验</dt><dd></dd>
+<dt>Status · 状态</dt><dd></dd></dl></article><article id="continuum" data-exhibit="true"><h3>Continuum</h3><dl><dt>Title · 作品名称</dt><dd>Continuum</dd>
+<dt>Category · 分类</dt><dd>Hackathon</dd>
+<dt>Date · 创作时间</dt><dd></dd>
+<dt>Description · 作品简介</dt><dd></dd>
+<dt>Content · 正文 / 详细介绍</dt><dd></dd>
+<dt>Media · 图片 / 视频 / 截图</dt><dd></dd>
+<dt>Source · 源码 / 原始文件</dt><dd></dd>
+<dt>Demo · 在线体验</dt><dd></dd>
+<dt>Status · 状态</dt><dd></dd></dl></article><article id="lattice" data-exhibit="true"><h3>Lattice</h3><dl><dt>Title · 作品名称</dt><dd>Lattice</dd>
+<dt>Category · 分类</dt><dd>Hackathon</dd>
+<dt>Date · 创作时间</dt><dd></dd>
+<dt>Description · 作品简介</dt><dd></dd>
+<dt>Content · 正文 / 详细介绍</dt><dd></dd>
+<dt>Media · 图片 / 视频 / 截图</dt><dd></dd>
+<dt>Source · 源码 / 原始文件</dt><dd></dd>
+<dt>Demo · 在线体验</dt><dd></dd>
+<dt>Status · 状态</dt><dd></dd></dl></article><article id="cryptexpert" data-exhibit="true"><h3>Cryptexpert</h3><dl><dt>Title · 作品名称</dt><dd>Cryptexpert</dd>
+<dt>Category · 分类</dt><dd>Cybersecurity</dd>
+<dt>Date · 创作时间</dt><dd></dd>
+<dt>Description · 作品简介</dt><dd></dd>
+<dt>Content · 正文 / 详细介绍</dt><dd></dd>
+<dt>Media · 图片 / 视频 / 截图</dt><dd></dd>
+<dt>Source · 源码 / 原始文件</dt><dd></dd>
+<dt>Demo · 在线体验</dt><dd></dd>
+<dt>Status · 状态</dt><dd></dd></dl></article><article id="xv6-bigger-files" data-exhibit="true"><h3>xv6 Bigger Files</h3><dl><dt>Title · 作品名称</dt><dd>xv6 Bigger Files</dd>
+<dt>Category · 分类</dt><dd>Operating Systems</dd>
+<dt>Date · 创作时间</dt><dd></dd>
+<dt>Description · 作品简介</dt><dd></dd>
+<dt>Content · 正文 / 详细介绍</dt><dd></dd>
+<dt>Media · 图片 / 视频 / 截图</dt><dd></dd>
+<dt>Source · 源码 / 原始文件</dt><dd></dd>
+<dt>Demo · 在线体验</dt><dd></dd>
+<dt>Status · 状态</dt><dd></dd></dl></article><article id="virtual-memory-simulator" data-exhibit="true"><h3>Virtual Memory Simulator</h3><dl><dt>Title · 作品名称</dt><dd>Virtual Memory Simulator</dd>
+<dt>Category · 分类</dt><dd>Operating Systems</dd>
+<dt>Date · 创作时间</dt><dd></dd>
+<dt>Description · 作品简介</dt><dd></dd>
+<dt>Content · 正文 / 详细介绍</dt><dd></dd>
+<dt>Media · 图片 / 视频 / 截图</dt><dd></dd>
+<dt>Source · 源码 / 原始文件</dt><dd></dd>
+<dt>Demo · 在线体验</dt><dd></dd>
+<dt>Status · 状态</dt><dd></dd></dl></article><article id="myfs" data-exhibit="true"><h3>myfs</h3><dl><dt>Title · 作品名称</dt><dd>myfs</dd>
+<dt>Category · 分类</dt><dd>File Systems</dd>
+<dt>Date · 创作时间</dt><dd></dd>
+<dt>Description · 作品简介</dt><dd></dd>
+<dt>Content · 正文 / 详细介绍</dt><dd></dd>
+<dt>Media · 图片 / 视频 / 截图</dt><dd></dd>
+<dt>Source · 源码 / 原始文件</dt><dd></dd>
+<dt>Demo · 在线体验</dt><dd></dd>
+<dt>Status · 状态</dt><dd></dd></dl></article><article id="lol-bp-model" data-exhibit="true"><h3>League of Legends BP Model</h3><dl><dt>Title · 作品名称</dt><dd>League of Legends BP Model</dd>
+<dt>Category · 分类</dt><dd>Mathematical Modeling</dd>
+<dt>Date · 创作时间</dt><dd></dd>
+<dt>Description · 作品简介</dt><dd></dd>
+<dt>Content · 正文 / 详细介绍</dt><dd></dd>
+<dt>Media · 图片 / 视频 / 截图</dt><dd></dd>
+<dt>Source · 源码 / 原始文件</dt><dd></dd>
+<dt>Demo · 在线体验</dt><dd></dd>
+<dt>Status · 状态</dt><dd></dd></dl></article><article id="raineymisty-co" data-exhibit="true"><h3>RaineyMisty &amp; Co.</h3><dl><dt>Title · 作品名称</dt><dd>RaineyMisty &amp; Co.</dd>
+<dt>Category · 分类</dt><dd>Web Infrastructure</dd>
+<dt>Date · 创作时间</dt><dd></dd>
+<dt>Description · 作品简介</dt><dd></dd>
+<dt>Content · 正文 / 详细介绍</dt><dd></dd>
+<dt>Media · 图片 / 视频 / 截图</dt><dd></dd>
+<dt>Source · 源码 / 原始文件</dt><dd></dd>
+<dt>Demo · 在线体验</dt><dd></dd>
+<dt>Status · 状态</dt><dd></dd></dl></article></section>
+  <section id="literature" aria-labelledby="literature-heading"><h2 id="literature-heading">Literature · 文学馆</h2><p>文学作品独立于工程分类收录。</p><article id="literature-poetry"><h3>诗歌</h3><p>作品待收录。</p><dl><dt>Title · 作品名称</dt><dd></dd>
+<dt>Category · 分类</dt><dd>诗歌</dd>
+<dt>Date · 创作时间</dt><dd></dd>
+<dt>Description · 作品简介</dt><dd></dd>
+<dt>Content · 正文 / 详细介绍</dt><dd></dd>
+<dt>Media · 图片 / 视频 / 截图</dt><dd></dd>
+<dt>Source · 原始文件</dt><dd></dd>
+<dt>Demo · 在线体验</dt><dd></dd>
+<dt>Status · 状态</dt><dd></dd></dl></article><article id="literature-prose"><h3>散文</h3><p>作品待收录。</p><dl><dt>Title · 作品名称</dt><dd></dd>
+<dt>Category · 分类</dt><dd>散文</dd>
+<dt>Date · 创作时间</dt><dd></dd>
+<dt>Description · 作品简介</dt><dd></dd>
+<dt>Content · 正文 / 详细介绍</dt><dd></dd>
+<dt>Media · 图片 / 视频 / 截图</dt><dd></dd>
+<dt>Source · 原始文件</dt><dd></dd>
+<dt>Demo · 在线体验</dt><dd></dd>
+<dt>Status · 状态</dt><dd></dd></dl></article><article id="literature-fiction"><h3>小说</h3><p>作品待收录。</p><dl><dt>Title · 作品名称</dt><dd></dd>
+<dt>Category · 分类</dt><dd>小说</dd>
+<dt>Date · 创作时间</dt><dd></dd>
+<dt>Description · 作品简介</dt><dd></dd>
+<dt>Content · 正文 / 详细介绍</dt><dd></dd>
+<dt>Media · 图片 / 视频 / 截图</dt><dd></dd>
+<dt>Source · 原始文件</dt><dd></dd>
+<dt>Demo · 在线体验</dt><dd></dd>
+<dt>Status · 状态</dt><dd></dd></dl></article><article id="literature-speeches"><h3>演讲稿</h3><p>作品待收录。</p><dl><dt>Title · 作品名称</dt><dd></dd>
+<dt>Category · 分类</dt><dd>演讲稿</dd>
+<dt>Date · 创作时间</dt><dd></dd>
+<dt>Description · 作品简介</dt><dd></dd>
+<dt>Content · 正文 / 详细介绍</dt><dd></dd>
+<dt>Media · 图片 / 视频 / 截图</dt><dd></dd>
+<dt>Source · 原始文件</dt><dd></dd>
+<dt>Demo · 在线体验</dt><dd></dd>
+<dt>Status · 状态</dt><dd></dd></dl></article><article id="literature-essays"><h3>随笔</h3><p>作品待收录。</p><dl><dt>Title · 作品名称</dt><dd></dd>
+<dt>Category · 分类</dt><dd>随笔</dd>
+<dt>Date · 创作时间</dt><dd></dd>
+<dt>Description · 作品简介</dt><dd></dd>
+<dt>Content · 正文 / 详细介绍</dt><dd></dd>
+<dt>Media · 图片 / 视频 / 截图</dt><dd></dd>
+<dt>Source · 原始文件</dt><dd></dd>
+<dt>Demo · 在线体验</dt><dd></dd>
+<dt>Status · 状态</dt><dd></dd></dl></article><article id="literature-philosophy"><h3>思想与哲学文章</h3><p>作品待收录。</p><dl><dt>Title · 作品名称</dt><dd></dd>
+<dt>Category · 分类</dt><dd>思想与哲学文章</dd>
+<dt>Date · 创作时间</dt><dd></dd>
+<dt>Description · 作品简介</dt><dd></dd>
+<dt>Content · 正文 / 详细介绍</dt><dd></dd>
+<dt>Media · 图片 / 视频 / 截图</dt><dd></dd>
+<dt>Source · 原始文件</dt><dd></dd>
+<dt>Demo · 在线体验</dt><dd></dd>
+<dt>Status · 状态</dt><dd></dd></dl></article><article id="literature-graduation-speech"><h3>毕业演讲</h3><p>作品待收录。</p><dl><dt>Title · 作品名称</dt><dd></dd>
+<dt>Category · 分类</dt><dd>毕业演讲</dd>
+<dt>Date · 创作时间</dt><dd></dd>
+<dt>Description · 作品简介</dt><dd></dd>
+<dt>Content · 正文 / 详细介绍</dt><dd></dd>
+<dt>Media · 图片 / 视频 / 截图</dt><dd></dd>
+<dt>Source · 原始文件</dt><dd></dd>
+<dt>Demo · 在线体验</dt><dd></dd>
+<dt>Status · 状态</dt><dd></dd></dl></article></section>
+  <section id="playground" aria-labelledby="playground-heading"><h2 id="playground-heading">Playground · 在线体验</h2><p>在线体验地址与 Web 版本待补充。</p><article id="play-pixel-field" data-exhibit="true"><h3>Pixel Field</h3><dl><dt>Title · 作品名称</dt><dd>Pixel Field</dd>
+<dt>Category · 分类</dt><dd>Playground</dd>
+<dt>Date · 创作时间</dt><dd></dd>
+<dt>Description · 作品简介</dt><dd></dd>
+<dt>Content · 正文 / 详细介绍</dt><dd><p><a href="#k8s-pixel-field">查看相关项目资料</a></p></dd>
+<dt>Media · 图片 / 视频 / 截图</dt><dd></dd>
+<dt>Source · 源码 / 原始文件</dt><dd></dd>
+<dt>Demo · 在线体验</dt><dd></dd>
+<dt>Status · 状态</dt><dd></dd></dl></article><article id="play-arm-toss" data-exhibit="true"><h3>机械臂抛球游戏</h3><dl><dt>Title · 作品名称</dt><dd>机械臂抛球游戏</dd>
+<dt>Category · 分类</dt><dd>Playground</dd>
+<dt>Date · 创作时间</dt><dd></dd>
+<dt>Description · 作品简介</dt><dd></dd>
+<dt>Content · 正文 / 详细介绍</dt><dd><p><a href="#robotic-arm-toss-game">查看相关项目资料</a></p></dd>
+<dt>Media · 图片 / 视频 / 截图</dt><dd></dd>
+<dt>Source · 源码 / 原始文件</dt><dd></dd>
+<dt>Demo · 在线体验</dt><dd></dd>
+<dt>Status · 状态</dt><dd></dd></dl></article><article id="play-ropebound" data-exhibit="true"><h3>Ropebound</h3><dl><dt>Title · 作品名称</dt><dd>Ropebound</dd>
+<dt>Category · 分类</dt><dd>Playground</dd>
+<dt>Date · 创作时间</dt><dd></dd>
+<dt>Description · 作品简介</dt><dd></dd>
+<dt>Content · 正文 / 详细介绍</dt><dd><p><a href="#katsuo-ropebound">查看相关项目资料</a></p></dd>
+<dt>Media · 图片 / 视频 / 截图</dt><dd></dd>
+<dt>Source · 源码 / 原始文件</dt><dd></dd>
+<dt>Demo · 在线体验</dt><dd></dd>
+<dt>Status · 状态</dt><dd></dd></dl></article><article id="play-robot-simulator" data-exhibit="true"><h3>机器人模拟器</h3><dl><dt>Title · 作品名称</dt><dd>机器人模拟器</dd>
+<dt>Category · 分类</dt><dd>Playground</dd>
+<dt>Date · 创作时间</dt><dd></dd>
+<dt>Description · 作品简介</dt><dd></dd>
+<dt>Content · 正文 / 详细介绍</dt><dd><p><a href="#motor-sweep-simulator">查看相关项目资料</a></p></dd>
+<dt>Media · 图片 / 视频 / 截图</dt><dd></dd>
+<dt>Source · 源码 / 原始文件</dt><dd></dd>
+<dt>Demo · 在线体验</dt><dd></dd>
+<dt>Status · 状态</dt><dd></dd></dl></article><article id="play-gamecoach" data-exhibit="true"><h3>GameCoach Demo</h3><dl><dt>Title · 作品名称</dt><dd>GameCoach Demo</dd>
+<dt>Category · 分类</dt><dd>Playground</dd>
+<dt>Date · 创作时间</dt><dd></dd>
+<dt>Description · 作品简介</dt><dd></dd>
+<dt>Content · 正文 / 详细介绍</dt><dd><p><a href="#gamecoach">查看相关项目资料</a></p></dd>
+<dt>Media · 图片 / 视频 / 截图</dt><dd></dd>
+<dt>Source · 源码 / 原始文件</dt><dd></dd>
+<dt>Demo · 在线体验</dt><dd></dd>
+<dt>Status · 状态</dt><dd></dd></dl></article><article id="play-other" data-exhibit="true"><h3>其他交互实验</h3><dl><dt>Title · 作品名称</dt><dd>其他交互实验</dd>
+<dt>Category · 分类</dt><dd>Playground</dd>
+<dt>Date · 创作时间</dt><dd></dd>
+<dt>Description · 作品简介</dt><dd></dd>
+<dt>Content · 正文 / 详细介绍</dt><dd></dd>
+<dt>Media · 图片 / 视频 / 截图</dt><dd></dd>
+<dt>Source · 源码 / 原始文件</dt><dd></dd>
+<dt>Demo · 在线体验</dt><dd></dd>
+<dt>Status · 状态</dt><dd></dd></dl></article></section>
+  <section id="archive" aria-labelledby="archive-heading"><h2 id="archive-heading">Archive · 档案馆</h2><p>保存创作者的成长过程，不限完成度。</p><article id="archive-early-work"><h3>早期作品</h3><p>档案待收录。</p><dl><dt>Title · 作品名称</dt><dd></dd>
+<dt>Category · 分类</dt><dd>早期作品</dd>
+<dt>Date · 创作时间</dt><dd></dd>
+<dt>Description · 作品简介</dt><dd></dd>
+<dt>Content · 正文 / 详细介绍</dt><dd></dd>
+<dt>Media · 图片 / 视频 / 截图</dt><dd></dd>
+<dt>Source · 原始文件</dt><dd></dd>
+<dt>Demo · 在线体验</dt><dd></dd>
+<dt>Status · 状态</dt><dd></dd></dl></article><article id="archive-abandoned-projects"><h3>废弃项目</h3><p>档案待收录。</p><dl><dt>Title · 作品名称</dt><dd></dd>
+<dt>Category · 分类</dt><dd>废弃项目</dd>
+<dt>Date · 创作时间</dt><dd></dd>
+<dt>Description · 作品简介</dt><dd></dd>
+<dt>Content · 正文 / 详细介绍</dt><dd></dd>
+<dt>Media · 图片 / 视频 / 截图</dt><dd></dd>
+<dt>Source · 原始文件</dt><dd></dd>
+<dt>Demo · 在线体验</dt><dd></dd>
+<dt>Status · 状态</dt><dd></dd></dl></article><article id="archive-unfinished-ideas"><h3>未完成的构想</h3><p>档案待收录。</p><dl><dt>Title · 作品名称</dt><dd></dd>
+<dt>Category · 分类</dt><dd>未完成的构想</dd>
+<dt>Date · 创作时间</dt><dd></dd>
+<dt>Description · 作品简介</dt><dd></dd>
+<dt>Content · 正文 / 详细介绍</dt><dd></dd>
+<dt>Media · 图片 / 视频 / 截图</dt><dd></dd>
+<dt>Source · 原始文件</dt><dd></dd>
+<dt>Demo · 在线体验</dt><dd></dd>
+<dt>Status · 状态</dt><dd></dd></dl></article><article id="archive-old-versions"><h3>旧版本</h3><p>档案待收录。</p><dl><dt>Title · 作品名称</dt><dd></dd>
+<dt>Category · 分类</dt><dd>旧版本</dd>
+<dt>Date · 创作时间</dt><dd></dd>
+<dt>Description · 作品简介</dt><dd></dd>
+<dt>Content · 正文 / 详细介绍</dt><dd></dd>
+<dt>Media · 图片 / 视频 / 截图</dt><dd></dd>
+<dt>Source · 原始文件</dt><dd></dd>
+<dt>Demo · 在线体验</dt><dd></dd>
+<dt>Status · 状态</dt><dd></dd></dl></article><article id="archive-course-experiments"><h3>课程实验</h3><p>档案待收录。</p><dl><dt>Title · 作品名称</dt><dd></dd>
+<dt>Category · 分类</dt><dd>课程实验</dd>
+<dt>Date · 创作时间</dt><dd></dd>
+<dt>Description · 作品简介</dt><dd></dd>
+<dt>Content · 正文 / 详细介绍</dt><dd></dd>
+<dt>Media · 图片 / 视频 / 截图</dt><dd></dd>
+<dt>Source · 原始文件</dt><dd></dd>
+<dt>Demo · 在线体验</dt><dd></dd>
+<dt>Status · 状态</dt><dd></dd></dl></article></section>
+</main>
+  <footer><p>RaineyMisty &amp; Co.</p><a href="#main">返回顶部</a></footer>
 </body>
 </html>
