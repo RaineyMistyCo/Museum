@@ -1,0 +1,94 @@
+.collection-bar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 1rem 0 1.5rem; border-top: 1px solid var(--line); }
+.collection-filters { display: flex; flex-wrap: wrap; gap: .4rem; }
+.collection-filters button { padding: .55rem .9rem; border: 1px solid transparent; background: transparent; color: var(--muted); font-size: .875rem; border-radius: 2px; }
+.collection-filters button:hover { color: var(--text); border-color: var(--line); }
+.collection-filters button[aria-pressed="true"] { background: var(--text); color: var(--background); }
+.collection-total { color: var(--muted); font-size: .875rem; white-space: nowrap; }
+.gallery-layout { display: grid; grid-template-columns: minmax(0, 1fr) 19rem; gap: 2.5rem; align-items: start; }
+.gallery-main { min-width: 0; }
+.spiral-stage { position: relative; height: clamp(22rem, 55svh, 36rem); overflow: hidden; isolation: isolate; background: var(--surface); border: 1px solid #302e35; touch-action: none; }
+.spiral-stage.is-dragging { cursor: grabbing; user-select: none; }
+.spiral-guides { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.stage-caption { position: absolute; inset: auto 1.25rem 1rem; display: flex; justify-content: space-between; gap: 1rem; color: #8d8795; font-size: .75rem; letter-spacing: .12em; pointer-events: none; }
+.gallery-empty { position: absolute; inset: 0; display: grid; place-content: center; margin: 0; padding: 2rem; text-align: center; color: var(--muted); }
+.art-card {
+  position: absolute;
+  top: 50%; left: 50%;
+  width: min(25.5rem, 48%);
+  aspect-ratio: 3 / 2;
+  visibility: hidden;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: .65rem;
+  padding: 1.25rem 1.5rem;
+  border: 1px solid #ffffff85;
+  border-radius: 4px;
+  background: var(--card-color, #b5c7df);
+  color: #30313b;
+  box-shadow: 0 1rem 2.5rem #0005;
+  text-align: left;
+  transform: translate(-50%, -50%);
+  will-change: transform;
+}
+.art-card:focus-visible { outline-color: #fff; }
+.art-card__category { display: flex; justify-content: space-between; align-items: flex-start; gap: .5rem; font-size: .875rem; line-height: 1.2; }
+.art-card__category small { font: inherit; opacity: .65; white-space: nowrap; }
+.art-card__symbol { align-self: center; justify-self: center; font-family: var(--serif); font-size: clamp(2.5rem, 5vw, 4.75rem); line-height: 1; font-weight: 400; opacity: .65; }
+.art-card__title { font: 600 clamp(1rem, 1.6vw, 1.5rem)/1.2 var(--sans); letter-spacing: -.025em; overflow-wrap: anywhere; }
+.gallery-controls { padding-top: 1rem; }
+.progress-row { display: flex; justify-content: space-between; align-items: center; color: var(--muted); font-size: .875rem; }
+.progress-row output { color: var(--text); font-variant-numeric: tabular-nums; }
+.gallery-progress { width: 100%; height: 1.5rem; margin: .5rem 0 .7rem; accent-color: var(--accent); cursor: pointer; }
+.gallery-actions { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+.gallery-actions > p { color: var(--muted); font-size: .875rem; margin: 0; }
+.gallery-actions > div { display: flex; gap: .5rem; flex-shrink: 0; }
+.step-button, .plain-button, .primary-button, .dialog-close { padding: .65rem .95rem; border: 1px solid var(--line); background: transparent; color: var(--text); font-size: .875rem; border-radius: 2px; }
+.step-button:hover, .dialog-close:hover { border-color: var(--accent); }
+.plain-button { border-color: transparent; color: var(--muted); }
+.primary-button { background: var(--text); color: var(--background); padding: .9rem 1.1rem; text-align: center; }
+.primary-button:hover { background: var(--accent); }
+.exhibit-summary { min-width: 0; padding-top: .25rem; }
+.exhibit-summary > .eyebrow { color: var(--muted); margin-bottom: 2rem; }
+.selected-collection { font-size: .875rem; color: var(--accent); margin-bottom: .75rem; }
+.selected-heading h2 { font-family: var(--serif); font-size: clamp(1.75rem, 2.3vw, 2.6rem); line-height: 1.15; letter-spacing: -.035em; }
+.selected-note { color: var(--muted); font-size: .875rem; margin-top: 1.2rem; }
+.selected-facts { margin: 1.5rem 0; border-top: 1px solid var(--line); }
+.selected-facts > div { display: grid; grid-template-columns: 5rem minmax(0, 1fr); gap: 1rem; padding: .65rem 0; border-bottom: 1px solid var(--line); font-size: .875rem; }
+.selected-facts dt { color: var(--muted); }
+.selected-facts dd { margin: 0; overflow-wrap: anywhere; }
+.selected-actions { display: flex; flex-direction: column; align-items: flex-start; gap: 1rem; }
+.source-link, .catalog-link { font-size: .875rem; text-underline-offset: .3em; }
+.catalog-link { display: inline-block; margin-top: 1.25rem; }
+.summary-footnote { max-width: 17rem; margin-top: 1.75rem; color: var(--muted); font-size: .875rem; }
+@media (max-width: 1050px) {
+  .gallery-layout { grid-template-columns: minmax(0, 1fr) 16rem; gap: 1.5rem; }
+  .gallery-actions { align-items: flex-start; flex-direction: column; }
+  .art-card { width: 62%; }
+}
+@media (max-width: 900px) {
+  .gallery-layout { grid-template-columns: minmax(0, 1fr); }
+  .spiral-stage { height: clamp(22rem, 52svh, 32rem); }
+  .art-card { width: min(25.5rem, 60%); }
+  .exhibit-summary { margin-top: .5rem; padding-top: 1.5rem; border-top: 1px solid var(--line); }
+  .exhibit-summary > .eyebrow { margin-bottom: 1rem; }
+  .selected-heading h2 { font-size: 2rem; }
+  .selected-facts { max-width: 40rem; }
+  .selected-actions { flex-direction: row; flex-wrap: wrap; align-items: center; }
+  .summary-footnote { max-width: none; }
+}
+@media (max-width: 600px) {
+  .collection-bar { align-items: flex-start; flex-direction: column; padding-bottom: 1rem; }
+  .collection-filters { gap: .25rem; }
+  .collection-filters button { padding: .5rem .65rem; }
+  .spiral-stage { height: clamp(20rem, 48svh, 26rem); }
+  .art-card { width: 76%; aspect-ratio: 4 / 3; padding: 1rem; gap: .5rem; }
+  .art-card__category { font-size: .875rem; }
+  .art-card__symbol { font-size: 2.8rem; }
+  .art-card__title { font-size: 1rem; }
+  .stage-caption { inset-inline: .75rem; font-size: .75rem; }
+  .stage-caption span:last-child { display: none; }
+  .gallery-actions > div { flex-wrap: wrap; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .art-card { will-change: auto; }
+}
