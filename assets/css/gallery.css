@@ -69,3 +69,5 @@
 @media (prefers-reduced-motion: reduce) {
   .art-card { will-change: auto; }
 }
+
+html[data-light-motion] .art-card { will-change: auto; }

@@ -6,7 +6,7 @@
     const stage = room.querySelector('[data-spiral-stage]');
     const count = room.querySelector('[data-gallery-count]');
     const empty = room.querySelector('[data-gallery-empty]');
-    const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+    const reducedMotion = window.siteMotion;
     let entries = [], cards = [], progress = 0, target = 0, frame = 0, selected = '';
     let metrics = { width: 1, height: 1, padding: 1 };
     let drag = null, suppressClick = false;
