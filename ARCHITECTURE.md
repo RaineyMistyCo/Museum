@@ -1,29 +1,32 @@
-# Museum：以飞出动效作为整页交互
+# Museum · 模块维护指南
 
-Museum 的展厅本身占满整个视口。滚动、上下拖动、方向键或空格驱动作品封面从中心旋转飞出，再露出下一件作品。页面没有示例外框、进度滑块、飞行参数、轨迹线、重启工具栏或常驻资料侧栏。
+直接打开 index.html。本站独立运行，使用普通脚本和 CSS，不依赖构建或 Estate。发布时保留入口、adaptive-motion.js、app.js、museum.css、collection、layout、modules、shared 和引用的静态资源。previews 和 tests 只用于本地开发。
 
-常驻界面只有站点导航、作品名称、轻量浏览提示和位置计数。点击作品或作品名称打开资料；顶部“馆藏目录”打开按需出现的抽屉，分类切换也位于抽屉内。
+## 从设计需求定位文件
 
-## 内容
+- 页面位置与响应式排列在 layout/。museum.css 只负责载入样式。shared/ 管理变量、排版、公共按钮和对话框基础样式。
+- index.html 保留静态语义结构和唯一馆藏正文。禁用 JS 可直接阅读。collection/ 负责解析。不要复制正文，保留作品与分类锚点。
+- app.js 组装展厅、目录与资料，负责当前筛选和地址同步。各模块通过回调通信。
+- modules/navigation 管理站点导航与目录入口。backdrop 管理背景字样。caption、guide、counter 分别管理标注、提示、计数。catalogue 管理抽屉与筛选，details 管理资料对话框。
+- modules/gallery/gallery.js 管理卡片序列与舞台。card/ 负责封面与容器适配，controls/ 处理滚轮、拖动与键盘。motion/ 独立管理参数、几何与缓动。低帧率与系统减少动效由 adaptive-motion.js 提供。
+- 组件专有图片就近放在组件下的 assets/。全站图片、图标、字体按需放在根目录 assets/。无需空占位目录。
 
-`index.html` 的原始馆藏目录仍是唯一内容源，保留全部正文、空字段与锚点。启用 JavaScript 时，原目录节点移入抽屉，不复制成另一份数据文件；未启用脚本时，目录直接显示在页面中。
+## Gallery 对外接口
 
-`#p1-proposal`、`#gamecoach` 等作品锚点直接打开资料，分类锚点直接切换展厅的作品序列。Hall 现有跨站入口仍使用相同地址。
+用 RaineyMuseum.createGallery(room, options) 挂载。容器应有明确尺寸和定位，内部提供可聚焦的 data-spiral-stage 和 data-gallery-empty 节点。参见 previews/gallery.html。默认只监听容器键盘事件，完整展厅传 keyboard 为 window。onChange(entry,index,total) 更新标注和计数，onSelect(entry) 打开资料。settings 可传入独立动画参数，避免修改全局默认值。
 
-封面以真实条目标题和分类排版；没有虚构作品截图或新增未经核实的个人资料。文学、档案等空栏目继续标为待收录分区。
+setCollection(items,index) 装入作品，next()、previous() 前后移动，goTo(index) 立即定位，setProgress(value,immediate) 控制连续进度。resize() 重算容器，focus() 聚焦舞台，destroy() 清理事件、观察器与动画。替换实例前先销毁旧实例。
 
-## 代码职责
+## 设计保护与版本
 
-- `assets/css/museum.css`：唯一样式入口。
-- `assets/css/base.css`：全屏页面、站点导航、公共排版。
-- `assets/css/gallery.css`：整个展厅、作品封面和轻量作品标注。
-- `assets/css/catalogue.css`：按需打开的馆藏抽屉和资料弹窗。
-- `assets/js/core.js`：从静态目录读取馆藏模型。
-- `assets/js/geometry.js`：六向旋转飞出的几何参数，不操作 DOM。
-- `assets/js/gallery.js`：全屏展厅的滚动、拖动、键盘和作品渲染，不依赖任何演示控制面板。
-- `assets/js/details.js`：作品资料弹窗。
-- `assets/js/app.js`：展厅、抽屉、资料和地址锚点之间的连接。
+普通优化默认保留已有表现。先阅读 modules.json，再明确本次允许改动的模块。locked 需要明确点名修改，preserve 默认保留，editable 也仅限本次范围。锁定是工作约定与文件校验，不能阻止编辑器写入。共享样式与 HTML 可能间接影响组件，仍要复查页面。
 
-动效沿用六向螺旋出场的思路，版面由 Museum 自己的作品内容和站点导航组成。系统开启减少动态效果时直接切换作品，不旋转飞出。
+在 Museum 下运行以下命令（Node 22+）。
 
-普通 defer 脚本，无框架、构建、CDN、后端或跨仓库资源依赖。部署整个 Museum 目录；资源版本统一为 `room-2`。按用户要求不备份、不测试、不发布。
+- node check-modules.cjs 对照本地基线，任何未声明的正式代码变化都返回失败。
+- node check-modules.cjs --allow=layout --allow=navigation 只允许布局与导航变化。名称按 modules.json，子模块单独声明。检查覆盖正式文件，预览、文档、测试和清单自身用 git diff 复核。
+- node tests/reference.cjs 用本地 Git 版本 fee122f 核对馆藏原文和轨迹。正式改变内容或轨迹后需复核测试基准。
+- node tests/browser.cjs 需要开发环境可解析 playwright 且已安装 Edge。可加 capture 或 compare 和已有截图目录，在同一环境保存或严格比较三种视口。字体和渲染的微小差异也会触发失败。
+- 直接打开 previews/ 下的 gallery、motion、card、catalogue 四个 HTML。示例内容仅作演示。动画参数只在当前预览生效。
+- 确认效果后才运行 node check-modules.cjs --allow=layout --record --version=1.0.1 更新获准模块。新增或移除整个模块时手动审查清单。将清单和文件一起提交到 Museum 自己的 Git 仓库。
+- git log -- modules/gallery/motion 查看历史。恢复前先检查工作区并保存未提交更改，使用 git restore --source=<版本> -- modules/gallery/motion 仅恢复该目录，再核对清单和集成效果。不要整站回滚来替换单个模块。

@@ -1,0 +1,4 @@
+.museum-room { position: fixed; inset: 0; height: 100svh; isolation: isolate; }
+.spiral-stage { position: absolute; inset: 0; z-index: 0; isolation: isolate; overflow: hidden; touch-action: none; }
+.room-caption { position: fixed; z-index: 55; left: 50%; bottom: 5.5rem; transform: translateX(-50%); width: min(40rem, calc(100% - 2 * var(--room-gutter))); text-align: center; pointer-events: none; }
+.room-footer { position: fixed; inset: auto var(--room-gutter) 1.75rem; z-index: 55; display: flex; justify-content: space-between; align-items: center; gap: 1rem; color: var(--muted); font-size: .875rem; pointer-events: none; }

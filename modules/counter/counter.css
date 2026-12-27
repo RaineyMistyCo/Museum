@@ -1,0 +1,4 @@
+.room-footer output { color: var(--text); font-variant-numeric: tabular-nums; }
+@media (max-width: 600px) {
+  .room-footer output { margin-left: auto; }
+}

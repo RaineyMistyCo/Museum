@@ -1,0 +1,36 @@
+(Museum => {
+  'use strict';
+  const colors = ['#b5c7df', '#c9b8d9', '#dfc0a8', '#b5cdbb', '#dbcca5', '#a9c5d1', '#d4b7c3', '#b5bddb', '#c6d0af', '#d8c4b8', '#aec8c5', '#c8b9d0'];
+  Museum.makeCard = function(entry, index, total) {
+    const card = document.createElement('button');
+    card.type = 'button';
+    card.className = 'art-card';
+    card.dataset.openExhibit = entry.id;
+    card.dataset.collection = entry.group;
+    if (entry.title.length > 22) card.dataset.longTitle = '';
+    card.style.setProperty('--card-color', colors[entry.ordinal % colors.length]);
+    card.style.zIndex = total - index;
+    card.tabIndex = -1;
+    card.setAttribute('aria-hidden', 'true');
+    card.setAttribute('aria-label', '查看展品资料：' + entry.title);
+    const category = document.createElement('span');
+    category.className = 'art-card__category';
+    const label = document.createElement('span');
+    label.textContent = entry.collection.short;
+    const kind = document.createElement('small');
+    kind.textContent = entry.slot ? '待收录分区' : 'RaineyMisty';
+    category.append(label, kind);
+    const title = document.createElement('strong');
+    title.className = 'art-card__title';
+    title.textContent = entry.title;
+    const footer = document.createElement('span');
+    footer.className = 'art-card__footer';
+    const subject = document.createElement('span');
+    subject.textContent = entry.category || entry.collection.short;
+    const signature = document.createElement('span');
+    signature.textContent = 'Museum.';
+    footer.append(subject, signature);
+    card.append(category, title, footer);
+    return card;
+  };
+})(window.RaineyMuseum);

@@ -1,10 +1,8 @@
 /* Six-direction spiral geometry, adapted from the user-supplied spiral-gallery-demo.html. */
 (Museum => {
   'use strict';
-  Museum.spiralConfig = Object.freeze({ directions: [-90, 90, 30, -150, 150, -30], flightDuration: 2.8, spiralAngle: 100, cardRotation: 160, radialPower: 1.2, wheelDistance: 700, dragDistance: 180 });
   const radians = degrees => degrees * Math.PI / 180;
-  Museum.spiralPosition = (index, progress, metrics) => {
-    const settings = Museum.spiralConfig;
+  Museum.spiralPosition = (index, progress, metrics, settings = Museum.spiralConfig) => {
     const age = progress - index;
     const current = Math.max(0, Math.ceil(progress - 1e-7));
     if (index > current || (index < current && age >= settings.flightDuration)) return null;

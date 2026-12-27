@@ -1,0 +1,4 @@
+.room-footer p { margin: 0; }
+@media (max-width: 600px) {
+  .room-footer .construction { order: 3; width: 100%; font-size: .875rem; }
+}

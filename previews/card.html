@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Museum · 作品封面</title>
+  <link rel="stylesheet" href="../museum.css">
+  <link rel="stylesheet" href="preview.css">
+</head>
+<body data-preview="card">
+  <nav><a href="../index.html">Museum.</a> <a href="gallery.html">展品浏览</a> <a href="motion.html">翻页动画</a> <a href="card.html">作品封面</a> <a href="catalogue.html">馆藏目录</a></nav>
+  <h1>作品封面 <small>独立预览 · 示例内容</small></h1>
+
+<div class="sample"><div tabindex="0" class="spiral-stage" data-spiral-stage aria-label="展品预览"><p data-gallery-empty hidden></p></div></div>
+<div class="tools"><button id="prev">上一件</button><output></output><button id="next">下一件</button>
+</div>
+  <script src="../adaptive-motion.js"></script>
+  <script src="../collection/collection.js"></script>
+  <script src="../modules/gallery/card/card.js"></script>
+  <script src="../modules/gallery/motion/config.js"></script>
+  <script src="../modules/gallery/motion/geometry.js"></script>
+  <script src="../modules/gallery/motion/motion.js"></script>
+  <script src="../modules/gallery/controls/controls.js"></script>
+  <script src="../modules/gallery/gallery.js"></script>
+  <script src="../modules/catalogue/catalogue.js"></script>
+  <script src="preview.js"></script>
+</body>
+</html>

@@ -1,0 +1,11 @@
+:root {
+  color-scheme: dark;
+  --background: #17161a;
+  --text: #f2eee9;
+  --muted: #aaa5af;
+  --line: #38363e;
+  --accent: #d7c4b5;
+  --sans: "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  --serif: Georgia, "Times New Roman", "Songti SC", serif;
+  --room-gutter: clamp(1.25rem, 4vw, 4rem);
+}

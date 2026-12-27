@@ -1,0 +1,140 @@
+{
+  "adaptive-motion.js": {
+    "status": "preserve",
+    "version": "1.0.0",
+    "files": {
+      "adaptive-motion.js": "862a359220bfb60b0f7d8854f9cb8f3d7587df82d3273a37e2bafee21b7164a6"
+    }
+  },
+  "app.js": {
+    "status": "editable",
+    "version": "1.0.0",
+    "files": {
+      "app.js": "ec53cf45056cce4072d11ae5d8c2d89dbc5f11cdaddd3d4f59b58de06acc65c7"
+    }
+  },
+  "collection": {
+    "status": "preserve",
+    "version": "1.0.0",
+    "files": {
+      "collection/collection.js": "7f437bb76d031b9f16161c0820a70b83481c40405d73c626fe8e09992e1a7552"
+    }
+  },
+  "index.html": {
+    "status": "editable",
+    "version": "1.0.0",
+    "files": {
+      "index.html": "ebf2e706561be38a7e23cbe45b5ff9ab91785e5e42d79b8028c6db98495a9c48"
+    }
+  },
+  "layout": {
+    "status": "editable",
+    "version": "1.0.0",
+    "files": {
+      "layout/layout.css": "35628cd815a2eb7ca1a97e7a08cf6fc51bfa6aece46d9995c0990d76df2e2c78",
+      "layout/responsive.css": "2800884c055235e6158a6ce35474fc56bc0b93318a4f065a6e1e497a525f94f8"
+    }
+  },
+  "backdrop": {
+    "status": "preserve",
+    "version": "1.0.0",
+    "files": {
+      "modules/backdrop/backdrop.css": "04aa1331e50c05aafccc4b294d8154b16d9cb9c6eb721e35cb32cff8244af032"
+    }
+  },
+  "caption": {
+    "status": "editable",
+    "version": "1.0.0",
+    "files": {
+      "modules/caption/caption.css": "9c0d2ad114112efd87e3951e642fa3154c9a1a5b255c894dc2ccd728940ec59e",
+      "modules/caption/caption.js": "ed033a6c5f124f8c258134ae40f9350e139d3dbca3ddcc7ce08394260827a8ad"
+    }
+  },
+  "catalogue": {
+    "status": "editable",
+    "version": "1.0.0",
+    "files": {
+      "modules/catalogue/catalogue.css": "2a87f5ca64bdf5efe77ff2ca6e18c855a6e298cf4d0fb22c73ed924844951927",
+      "modules/catalogue/catalogue.js": "a46b13b1e8329e6fe77bc50696b7125e2d7735d3d8a262ed3d5622a48fb102de"
+    }
+  },
+  "counter": {
+    "status": "editable",
+    "version": "1.0.0",
+    "files": {
+      "modules/counter/counter.css": "dfca7588cfb62eeee718db7dfc209a34eb08d141150d0b3301b5ba0e9b0b278d",
+      "modules/counter/counter.js": "ded15092557558de650c3c528079f4d6dc7c1c1837aa5e745a039007a2bc052f"
+    }
+  },
+  "details": {
+    "status": "editable",
+    "version": "1.0.0",
+    "files": {
+      "modules/details/details.css": "7a0be886fd2c8cdce1425c1558c23c7645b4d586eb0c0604ab552473b13125b6",
+      "modules/details/details.js": "408cf5d3f67421e437cb845c6892813a53fb363e51a9eedbed78950796957274"
+    }
+  },
+  "gallery/card": {
+    "status": "preserve",
+    "version": "1.0.0",
+    "files": {
+      "modules/gallery/card/card.css": "97484e446ca60dd9c4b4e290052a6d3566dc60cb797401eada5ce06d00bfb0e3",
+      "modules/gallery/card/card.js": "5eba0a7012f65e705f15270e580d28970f2c6558b75a6005ab7546f8db40b8d0"
+    }
+  },
+  "gallery/controls": {
+    "status": "editable",
+    "version": "1.0.0",
+    "files": {
+      "modules/gallery/controls/controls.js": "e902769a3fa059ca1493df4b723cc4693657c9bf7268a49f1f3234d268146810"
+    }
+  },
+  "gallery": {
+    "status": "editable",
+    "version": "1.0.0",
+    "files": {
+      "modules/gallery/gallery.css": "a97242e3a5ba76fe8d76066f3dfb7171fdd4f4f910556b5d8c3be956fbb17c60",
+      "modules/gallery/gallery.js": "423e3465db59db776a31a1743bef1390fa614950a969b0dbe338b6137a003bb8"
+    }
+  },
+  "gallery/motion": {
+    "status": "locked",
+    "version": "1.0.0",
+    "files": {
+      "modules/gallery/motion/config.js": "a0d65b7905121204b2406371358c224715d876b5587fb8603524a0ba963df77d",
+      "modules/gallery/motion/geometry.js": "dc8d4135ffe89ba2bb6cccf0af0de24427560fd0717739d514596b2c05f8bcbe",
+      "modules/gallery/motion/motion.js": "dcb03e4982fd0292b25657ab4ad335317d0eaf7a319de9a49f1869abb0c9698e"
+    }
+  },
+  "guide": {
+    "status": "editable",
+    "version": "1.0.0",
+    "files": {
+      "modules/guide/guide.css": "3ac705182054c93b9aad6095b34706dfbbb2cfd64adce62659f21b5a7ce261ef"
+    }
+  },
+  "navigation": {
+    "status": "editable",
+    "version": "1.0.0",
+    "files": {
+      "modules/navigation/navigation.css": "884f8bfc45dac9fac5675b67553600b03753a30025bcdd6918a925fdd713a09d",
+      "modules/navigation/navigation.js": "fa34bb66b1e231fcca966c168c0885ea7d74d76663c0383c03278e12145e6c3a"
+    }
+  },
+  "museum.css": {
+    "status": "editable",
+    "version": "1.0.0",
+    "files": {
+      "museum.css": "6c78708364653305fc2621843bd79e37fe990573083bed039011b4aa87a608e9"
+    }
+  },
+  "shared": {
+    "status": "editable",
+    "version": "1.0.0",
+    "files": {
+      "shared/base.css": "0b62e4f1891d2f25495f6f8eb7dae099b50c5f1e273251f7a112ef6d5457f25a",
+      "shared/tokens.css": "73267988ffeafed2e7e25f3d56872070a7d87c9efe4c539e2d4a85aa1f3a9e70",
+      "shared/typography.css": "08f7b90b4c687c12533b20b54c02c20fd674dbaa9c3440cefc811933add1ee43"
+    }
+  }
+}

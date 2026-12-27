@@ -1,0 +1,5 @@
+.spiral-stage:focus { outline: none; }
+.spiral-stage:focus-visible { outline: 1px solid var(--accent); outline-offset: -6px; }
+.spiral-stage.is-dragging { cursor: grabbing; user-select: none; }
+.gallery-empty { position: absolute; inset: 0; display: grid; place-content: center; margin: 0; padding: 2rem; text-align: center; color: var(--muted); }
+.spiral-stage { container: stage / size; }

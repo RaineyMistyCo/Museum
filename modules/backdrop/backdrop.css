@@ -1,0 +1,1 @@
+.room-wordmark { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); color: #302c32; font-family: var(--serif); font-style: italic; font-size: clamp(8rem, 27vw, 32rem); line-height: 1; letter-spacing: -.065em; pointer-events: none; user-select: none; }
