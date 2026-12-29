@@ -22,9 +22,9 @@
   },
   "index.html": {
     "status": "editable",
-    "version": "1.0.0",
+    "version": "1.0.1",
     "files": {
-      "index.html": "ebf2e706561be38a7e23cbe45b5ff9ab91785e5e42d79b8028c6db98495a9c48"
+      "index.html": "5ddfc38efdfc1bf655d49f13fcad88d6538c94bee0e4e04e3e0e690708bc0008"
     }
   },
   "layout": {
@@ -108,9 +108,9 @@
   },
   "guide": {
     "status": "editable",
-    "version": "1.0.0",
+    "version": "1.0.1",
     "files": {
-      "modules/guide/guide.css": "3ac705182054c93b9aad6095b34706dfbbb2cfd64adce62659f21b5a7ce261ef"
+      "modules/guide/guide.css": "4086f0dd29ebd4ed0d724b6e045d4fdd1b784f69d90b10906d79051360152e5e"
     }
   },
   "navigation": {
