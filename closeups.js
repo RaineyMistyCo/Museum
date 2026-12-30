@@ -1,4 +1,4 @@
-function createCloseups(inspect) {
+function createCloseups(inspect, post) {
   'use strict';
   const $ = selector => document.querySelector(selector);
   const layer = $('#near');
@@ -7,24 +7,37 @@ function createCloseups(inspect) {
   let saved;
   try { saved = JSON.parse(localStorage.getItem(storageKey)); } catch {}
   const bag = $('#inventory');
-  const items = ['book', 'fp-lens', 'h-stamp', 'h-passport'];
+  const items = ['book', 'fp-lens', 'h-stamp', 'h-passport', 'h-card'];
   const collected = new Set();
-  const positions = [];
+  const state = {
+    roles: Array.from({length:10},(_,i)=>[0,1,2,3,4].includes(saved?.roles?.[i])?saved.roles[i]:i%5),
+    time: Number.isInteger(saved?.time) ? saved.time : 600,
+    stamped: Boolean(saved?.stamped),
+    sheet: saved?.sheet,
+    mail: Array.isArray(saved?.mail) && saved.mail.length===9 &&
+      saved.mail.filter(Boolean).sort().join(',')==='guest,play,world' ? saved.mail : ['world',null,null,null,'guest',null,null,null,'play']
+  };
   function save() {
     try {
-      localStorage.setItem(storageKey, JSON.stringify({items:[...collected], positions}));
+      localStorage.setItem(storageKey, JSON.stringify({items:[...collected], ...state}));
     } catch { /* The current visit still works without storage. */ }
   }
 
+  const bagClick = id => {
+    if (hand===id) return release();
+    if (hand && [hand,id].includes('h-stamp') && [hand,id].some(item=>['h-card','h-passport'].includes(item))) return use(id);
+    hold(id);
+  };
   function pickup(id, restoring) {
     const source = $('#' + id);
     const from = source.getBoundingClientRect();
     const slot = document.createElement('button');
     const icon = source.querySelector('img').cloneNode();
-    icon.alt = icon.alt.replace('拾取','查看');
+    icon.alt = icon.alt.replace('拾取','选中');
     slot.dataset.item = id;
     slot.append(icon);
-    slot.onclick = () => inspect(id);
+    slot.onclick = () => bagClick(id);
+    slot.setAttribute('aria-pressed','false');
     bag.append(slot);
     bag.hidden = false;
     source.hidden = true;
@@ -40,7 +53,7 @@ function createCloseups(inspect) {
         {duration:410,easing:'ease-in-out'});
     }
   }
-  for (const id of items) $('#' + id).onclick = () => pickup(id, false);
+  for (const id of items.slice(0,4)) $('#' + id).onclick = () => pickup(id, false);
   if (Array.isArray(saved?.items)) {
     for (const id of new Set(saved.items)) if (items.includes(id)) pickup(id, true);
   }
@@ -58,20 +71,203 @@ function createCloseups(inspect) {
     if (!current) return;
     layer.hidden = current.hidden = true;
     current = null;
-    select(null);
+    chosen=-1;
+    arrange();
     origin.focus({preventScroll:true});
   }
   $('#back').onclick = close;
   for (const [source, prop] of Object.entries({
-    board:'tactics', 'fp-calculator':'machine', 'h-map':'islands', 'h-rack':'letters'
+    board:'tactics', 'fp-calculator':'machine', 'h-rack':'letters'
   })) {
     const trigger = $('#' + source);
     trigger.onclick = () => open(trigger, $('#' + prop));
   }
-  for (const letter of layer.querySelectorAll('[data-letter]')) {
-    letter.onclick = () => inspect('h-' + letter.dataset.letter);
+  const held = $('#held');
+  let hand = '';
+  function hold(id) {
+    hand = id;
+    for (const slot of bag.children) slot.setAttribute('aria-pressed', String(slot.dataset.item===id));
+    held.hidden = !id;
+    if (id==='sheet') held.src='assets/fineprint/eob.png';
+    else if (id) held.src = $('#' + id + ' img').src;
   }
+  function release() {
+    if (!hand) return false;
+    hold('');
+    return true;
+  }
+  document.addEventListener('pointermove', e => {
+    held.style.left = e.clientX + 'px';
+    held.style.top = e.clientY + 'px';
+  });
+  function use(id) {
+    if (!hand) return false;
+    if (hand==='sheet') {
+      const paper = papers.get(state.sheet);
+      if (paper && (id===paper.destination || id===state.sheet)) {
+        const source = state.sheet;
+        release();
+        storeSheet(null);
+        if (id===source) inspect(source);
+        else if (id==='monitor') inspect('book',['训练笔记','book',paper.sheet.textContent+' · 写下下一局的练习目标。','notes']);
+        else if (id==='fp-window') {
+          windowOpen(true);
+          inspect(source==='fp-file0' ? 'receipt' : source);
+        } else inspect('h-box');
+      }
+      return true;
+    }
+    const target = hand + ':' + id;
+    const action = {
+      'book:monitor': () => inspect($('#room').classList.contains('off') ? 'monitor' : 'book'),
+      'fp-lens:fp-contract': () => policy(true),
+      'fp-lens:h-map': () => map(true),
+      'h-passport:h-map': passport,
+      'h-stamp:h-passport': () => { state.stamped=true; save(); passport(); },
+      'h-passport:h-stamp': () => { state.stamped=true; save(); passport(); },
+      'h-stamp:h-card': () => { post.stamp(); inspect('h-card'); },
+      'h-card:h-stamp': () => { post.stamp(); inspect('h-card'); },
+      'h-card:h-box': deliver
+    }[target];
+    if (action) {
+      release();
+      action();
+    }
+    return true;
+  }
+  function passport() {
+    inspect('h-passport');
+    if (state.stamped) $('#text').textContent += '\n\n☂　RaineyMisty · Hall 邮戳';
+  }
+  document.querySelector('main').addEventListener('click', e => {
+    const target = e.target.closest('.scene button');
+    if (target && use(target.id)) e.stopPropagation();
+    else if (e.target.matches('main,#near')) release();
+  },true);
+  $('#take-card').onclick = () => {
+    $('#take-card').closest('dialog').close();
+    if (!collected.has('h-card')) pickup('h-card', false);
+    hold('h-card');
+  };
+  function deliver() {
+    open($('#h-box'), $('#mailbox'));
+    const card = $('#h-card img').cloneNode();
+    $('#slot').append(card);
+    if (!reduced.matches) card.animate([{translate:'0 80%',rotate:'-9deg'},{translate:'0 0',rotate:'0deg'}],400);
+    post.post();
+    collected.delete('h-card');
+    $('[data-item="h-card"]').remove();
+    bag.hidden = !bag.childElementCount;
+    $('#h-card').hidden = false;
+    save();
+    setTimeout(()=>card.remove(),900);
+  }
+  $('#slot').onclick = () => inspect('h-box');
+  $('#h-box').onclick = () => open($('#h-box'),$('#mailbox'));
+  $('#h-map').onclick = () => map(false);
+  $('#fp-contract').onclick = () => policy(false);
+  function policy(magnified) {
+    $('#policy').classList.toggle('read',magnified);
+    $('#policy img').hidden = !magnified;
+    open($('#fp-contract'),$('#policy'));
+  }
+  const islands = $('#islands');
+  function map(magnified) {
+    islands.classList.toggle('zoom',magnified);
+    open($('#h-map'),islands);
+  }
+  islands.addEventListener('click',e=>{
+    if (islands.classList.contains('zoom')) e.preventDefault();
+  });
+  function pan(e) {
+    if (!islands.classList.contains('zoom')) return;
+    const r = islands.getBoundingClientRect();
+    islands.querySelector('img').style.transformOrigin =
+      (e.clientX-r.x)/r.width*100 + '% ' + (e.clientY-r.y)/r.height*100 + '%';
+  }
+  islands.onpointerdown = islands.onpointermove = pan;
 
+  const pane = $('#fp-window');
+  function windowOpen(value) {
+    pane.setAttribute('aria-expanded', String(value));
+    $('#counter-slip').hidden = !value || !state.waiting;
+  }
+  pane.onclick = () => windowOpen(pane.getAttribute('aria-expanded') !== 'true');
+  $('#counter-slip').onclick = () => {
+    state.waiting = false;
+    windowOpen(true);
+    inspect('receipt');
+  };
+
+  const cells = [];
+  let chosen = -1;
+  const mail = ['world','guest','play'];
+  const rack = $('#letters');
+  function arrange() {
+    cells.forEach((cell,i)=>{
+      const letter = state.mail[i];
+      cell.setAttribute('aria-pressed',String(i===chosen));
+      cell.setAttribute('aria-label',letter ? ['万象之书','风车岛','游戏室'][mail.indexOf(letter)]+'来信，再点一次阅读' : '空格 '+(i+1));
+      if (letter) {
+        cell.dataset.letter = letter;
+        const icon = $('#h-'+letter);
+        icon.style.left = (7+i%3*31)+'%';
+        icon.style.top = (19+Math.floor(i/3)*29.4)+'%';
+      } else delete cell.dataset.letter;
+    });
+  }
+  for(let i=0;i<9;i++) {
+    const cell = document.createElement('button');
+    cell.style.left = (8+i%3*31)+'%';
+    cell.style.bottom = [67.6,38,7][Math.floor(i/3)]+'%';
+    cell.onclick = () => {
+      if (chosen===i) {
+        inspect('h-'+state.mail[i]);
+        chosen=-1;
+      } else if (chosen!==-1) {
+        [state.mail[i],state.mail[chosen]]=[state.mail[chosen],state.mail[i]];
+        chosen=-1;
+        save();
+      } else if (state.mail[i]) chosen=i;
+      arrange();
+    };
+    cells.push(cell);
+    rack.append(cell);
+  }
+  arrange();
+
+  const papers = new Map();
+  const paperSlot = document.createElement('button');
+  paperSlot.dataset.item = 'sheet';
+  paperSlot.innerHTML = '<img src="assets/fineprint/eob.png" alt="">';
+  paperSlot.onclick = () => bagClick('sheet');
+  function storeSheet(id) {
+    state.sheet = id;
+    const paper = papers.get(id);
+    paperSlot.remove();
+    for (const [key, entry] of papers) {
+      entry.sheet.hidden = key===id || !entry.sheet.parentElement.classList.contains('open');
+    }
+    if (paper) {
+      paperSlot.setAttribute('aria-label',paper.sheet.textContent);
+      bag.append(paperSlot);
+    }
+    bag.hidden = !bag.childElementCount;
+    save();
+  }
+  function offerSheet(id) {
+    const button = $('#take-sheet');
+    const paper = papers.get(id);
+    button.hidden = !paper;
+    if (!paper) return;
+    button.textContent = '拿到' + ({monitor:'电脑', 'fp-window':'窗口', 'h-box':'邮筒'})[paper.destination] + '去';
+    button.onclick = () => {
+      button.closest('dialog').close();
+      close();
+      storeSheet(id);
+      hold('sheet');
+    };
+  }
   // Each drawer reveals a separate sheet. Its handle always stays in reach.
   function chest(selector, prefix, labels) {
     const cabinet = $(selector);
@@ -85,7 +281,8 @@ function createCloseups(inspect) {
       if (row && row !== previous) {
         row.classList.add('open');
         row.querySelector('.front').setAttribute('aria-expanded', 'true');
-        row.querySelector('.sheet').hidden = false;
+        const sheet = row.querySelector('.sheet');
+        sheet.hidden = sheet.dataset.source===state.sheet;
       }
     }
     labels.forEach((label, i) => {
@@ -104,6 +301,8 @@ function createCloseups(inspect) {
       }
       sheet.className = 'sheet';
       sheet.textContent = label;
+      sheet.dataset.source = trigger.id;
+      papers.set(trigger.id,{sheet, destination:prefix==='drawer'?'monitor':prefix==='fp-file'?'fp-window':'h-box'});
       sheet.hidden = true;
       front.onclick = () => pull(row);
       sheet.onclick = () => inspect(trigger.id);
@@ -119,71 +318,85 @@ function createCloseups(inspect) {
   chest('#drawers', 'drawer', ['选人手记', '教练手记', '训练手记']);
   chest('#files', 'fp-file', ['Aurora', 'Mosaic', '治疗费用', '核算方法']);
 
-  // Coordinates are fractions of the slate, shared by its two views.
-  const board = $('#tactics');
-  const moves = new Map();
-  let selected;
-  function select(piece) {
-    selected?.setAttribute('aria-pressed','false');
-    selected = piece;
-    selected?.setAttribute('aria-pressed','true');
-  }
-  const limit = (n, min, max) => Math.max(min, Math.min(max, n));
-  for (let i=0; i<10; i++) {
-    const piece = document.createElement('button');
-    const small = document.createElement('span');
-    small.className = piece.className = i<5 ? 'magnet blue' : 'magnet red';
-    piece.setAttribute('aria-label', (i<5 ? '蓝方' : '红方') + (i%5+1) + '，拖动或按方向键移动');
-    piece.setAttribute('aria-pressed','false');
-    board.append(piece);
+  chest('#postal', 'h-drawer', ['名片','邮局手记','回程船票']);
+  if (papers.has(state.sheet)) storeSheet(state.sheet);
+
+  // Both views use the same fixed sockets and five position symbols.
+  const names = ['上单','打野','中单','射手','辅助'];
+  const symbols = [
+    'M4 19V4H19L15 8H8V15Z',
+    'M12 20Q11 10 5 5M12 20Q13 10 19 5M12 13V3',
+    'M5 19L19 5M5 11V5H11M13 19H19V13',
+    'M4 5Q20 12 4 19L10 12ZM9 12H21M17 8L21 12L17 16',
+    'M3 6L12 10L21 6L17 13H14L12 20L10 13H7ZM12 4V5'
+  ];
+  for(let i=0;i<10;i++) {
+    const piece=document.createElement('button');
+    const small=document.createElement('span');
+    for (const el of [piece,small]) {
+      el.className=i<5?'magnet blue':'magnet red';
+      el.style.left=i<5?'20.5%':'79.5%';
+      el.style.top=(35+i%5*11.6)+'%';
+    }
+    function paint() {
+      const role=state.roles[i];
+      piece.setAttribute('aria-label',(i<5?'蓝方':'红方')+names[role]+'，切换位置');
+      piece.innerHTML=small.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+symbols[role]+'"/></svg>';
+    }
+    piece.onclick=()=>{ state.roles[i]=(state.roles[i]+1)%5; paint(); save(); };
+    paint();
     $('#board').append(small);
-    function place(x,y) {
-      positions[i] = [limit(x,.112,.888),limit(y,.339,.837)];
-      for (const el of [piece, small]) {
-        el.style.left = positions[i][0]*100 + '%';
-        el.style.top = positions[i][1]*100 + '%';
-      }
-    }
-    const point = saved?.positions?.[i];
-    if (Array.isArray(point) && point.length===2 && point.every(Number.isFinite)) place(...point);
-    else place(i<5 ? .205 : .795, .35 + i%5 * .116);
-    function moveTo(event) {
-      const rect = board.getBoundingClientRect();
-      place((event.clientX-rect.left)/rect.width, (event.clientY-rect.top)/rect.height);
-    }
-    let start;
-    piece.onpointerdown = e => {
-      if (!e.isPrimary || e.button !== 0) return;
-      start = {x:e.clientX,y:e.clientY,selected:selected===piece};
-      select(piece);
-      piece.setPointerCapture(e.pointerId);
-    };
-    piece.onpointermove = e => {
-      if (!start || !piece.hasPointerCapture(e.pointerId)) return;
-      if (Math.hypot(e.clientX-start.x,e.clientY-start.y)>3) start.drag = true;
-      if (start.drag) moveTo(e);
-    };
-    piece.onlostpointercapture = () => {
-      if (start?.drag || start?.selected) select(null);
-      start = null;
-      save();
-    };
-    piece.onclick = e => {
-      if (!e.detail) select(selected===piece ? null : piece);
-    };
-    piece.onkeydown = e => {
-      const delta = {ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]}[e.key];
-      if (!delta) return;
-      e.preventDefault();
-      place(positions[i][0] + .03*delta[0], positions[i][1] + .043*delta[1]);
-      save();
-    };
-    moves.set(piece, moveTo);
+    $('#tactics').append(piece);
   }
-  board.onclick = e => {
-    if (!selected || e.target.closest('button')) return;
-    moves.get(selected)(e);
-    select(null);
+
+  const dial=$('#dial');
+  const clock=$('#clock');
+  for (const face of [dial,clock]) {
+    for(let i=1;i<=12;i++) {
+      const n=document.createElement('span');
+      n.textContent=i;
+      n.style.left=(50+37*Math.sin(i*Math.PI/6))+'%';
+      n.style.top=(50-37*Math.cos(i*Math.PI/6))+'%';
+      face.append(n);
+    }
+    for(const kind of ['hour','minute']) {
+      const hand=document.createElement(face===dial?'button':'i');
+      hand.className=kind;
+      hand.setAttribute('aria-label',kind==='hour'?'拨动时针':'拨动分针');
+      face.append(hand);
+    }
+  }
+  function showTime() {
+    for(const face of [dial,clock]) {
+      face.querySelector('.hour').style.rotate=state.time/2+'deg';
+      face.querySelector('.minute').style.rotate=state.time*6+'deg';
+    }
+    clock.setAttribute('aria-label','时钟 '+(Math.floor(state.time/60)||12)+'时'+state.time%60+'分');
+  }
+  showTime();
+  clock.onclick=()=>open(clock,dial);
+  let moving;
+  dial.onpointerdown=e=>{
+    if (!e.target.matches('button')) return;
+    delete e.target.dataset.drag;
+    moving=e.target;
+    moving.setPointerCapture(e.pointerId);
+  };
+  dial.onpointermove=e=>{
+    if (!moving || !moving.hasPointerCapture(e.pointerId) || !e.buttons) return;
+    const r=dial.getBoundingClientRect();
+    const angle=Math.atan2(e.clientX-r.x-r.width/2,r.y+r.height/2-e.clientY)/(Math.PI*2)+1;
+    state.time=moving.className==='hour' ? Math.round(angle*12)%12*60+state.time%60 :
+      Math.floor(state.time/60)*60+Math.round(angle*60)%60;
+    moving.dataset.drag='1';
+    showTime();
+  };
+  dial.onpointerup=dial.onpointercancel=()=>{moving=null;save();};
+  dial.onclick=e=>{
+    if (!e.target.matches('button')) return;
+    if (e.target.dataset.drag) { delete e.target.dataset.drag; return; }
+    state.time=(state.time+(e.target.className==='hour'?60:5))%720;
+    showTime();
     save();
   };
 
@@ -218,7 +431,8 @@ function createCloseups(inspect) {
     ['账单　$' + printed, 'fp-calculator', 'Fineprint · 模拟账单\n\n手动录入金额　$' + printed] : null);
   return {
     get active() { return Boolean(current); },
-    close,
+    close, release, offerSheet,
+    ring() { state.waiting = true; windowOpen(true); },
     keydown(e) {
       if (current !== machine) return;
       if (/^\d$/.test(e.key)) {

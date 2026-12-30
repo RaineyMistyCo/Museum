@@ -35,12 +35,13 @@
     for (const section of ['links','notes','fine-links','post']) {
       $('#' + section).hidden = off || panel !== section;
     }
+    near.offerSheet(id);
     dialog.showModal();
     dialog.scrollTop = 0;
   }
   const hallPost = createHallPost();
-  const near = createCloseups(inspect);
-  for (const id of ['monitor','headset','fp-sign','fp-contract','fp-eob','fp-bill','h-sign','h-cards','h-card']) {
+  const near = createCloseups(inspect, hallPost);
+  for (const id of ['monitor','headset','fp-sign','fp-eob','fp-bill','h-sign','h-cards','h-card']) {
     $('#' + id).onclick = () => inspect(id);
   }
   $('#tower').onclick = () => {
@@ -68,6 +69,7 @@
   $('#fp-bell').onclick = event => {
     if (!matchMedia('(prefers-reduced-motion: reduce)').matches)
       event.currentTarget.animate([{transform:'translateY(8%) rotate(4deg)'},{transform:'rotate(-3deg)'},{transform:'none'}], 300);
+    near.ring();
     if (!window.AudioContext) return;
     audio ??= new AudioContext();
     if (audio.state === 'suspended') audio.resume();
@@ -120,6 +122,7 @@
   $('#next').onclick = () => turn(1);
   document.addEventListener('keydown', event => {
     if (event.altKey || event.ctrlKey || event.metaKey || menu.open || dialog.open) return;
+    if (event.key==='Escape' && near.release()) return;
     if (near.active) {
       if (event.key === 'Escape') near.close();
       else near.keydown(event);
