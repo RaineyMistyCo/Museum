@@ -2,39 +2,52 @@ const { chromium } = require('playwright');
 const assert = require('node:assert/strict');
 const { pathToFileURL } = require('node:url');
 const path = require('node:path');
-
 (async () => {
-  const browser = await chromium.launch({channel: 'msedge'});
+  const browser = await chromium.launch({channel:'msedge'});
   try {
-    const page = await browser.newPage();
-    const script = 'https://estate.raineymisty.com/member.js';
-    await page.route(script, route => route.abort());
-    for (const [width,height] of [[1440,900],[390,844],[844,390],[320,568]]) {
-      await page.setViewportSize({width,height});
-      await page.goto(pathToFileURL('index.html').href);
-      assert.equal(await page.locator('button, [popover]').count(), 0);
-      assert.equal(await page.locator('main').innerHTML(), '');
-      assert(await page.evaluate(() => {
-        const main = document.querySelector('main');
-        return getComputedStyle(document.documentElement).backgroundColor === 'rgb(25, 59, 54)'
-          && getComputedStyle(main).backgroundImage === 'none'
-          && getComputedStyle(main, '::after').content === 'none';
-      }));
-      assert.deepEqual(await page.locator('a').evaluateAll(links => links.map(a => a.href)),
-        ['https://www.raineymisty.com/', 'https://profile.raineymisty.com/']);
-      const brand = await page.locator('h1').boundingBox();
-      const links = await page.locator('nav').boundingBox();
-      assert(brand.x + brand.width < links.x);
-      assert.equal(await page.locator('script').count(), 1);
-      assert.equal(await page.locator('script').getAttribute('src'), script);
-      assert.equal(await page.locator('[data-estate-member]').innerText(), 'Under Construction');
-      assert(await page.locator('[data-estate-member]').isVisible());
-      assert(await page.evaluate(() => document.documentElement.scrollHeight === innerHeight
-        && document.documentElement.scrollWidth === innerWidth && document.images[0].naturalWidth > 0));
-      if (process.argv[2]) await page.screenshot({path:path.join(process.argv[2], 'museum-'+width+'.png')});
+    for (const [width,height] of [[1440,900],[390,844],[844,390],[320,568],[1672,941]]) {
+      const page = await browser.newPage({ viewport:{width,height}, hasTouch:width<1000 });
+      page.setDefaultTimeout(2000);
+      const errors = [];
+      page.on('pageerror', error => errors.push(error.message));
+      await page.route('https://estate.raineymisty.com/member.js', route=>route.abort());
+      await page.goto(pathToFileURL('gamecoach.html').href);
+      await page.waitForURL('**/index.html');
+      const press = selector => page.locator(selector)[width<1000?'tap':'click']();
+      const snap = async name => {
+        if (process.argv[2]) await page.screenshot({path:path.join(process.argv[2],name+'-'+width+'.png'),animations:'disabled'});
+      };
+      assert.equal(await page.locator('[data-estate-member]').innerText(),'Under Construction');
+      assert(await page.evaluate(()=>document.documentElement.scrollWidth===innerWidth &&
+        document.documentElement.scrollHeight===innerHeight &&
+        [...document.images].every(img=>!img.src || img.naturalWidth)));
+      await snap('wall');
+      for(const key of ['board','monitor','mouse','keyboard','headset','book','clock','drawer0','drawer1','drawer2']){
+        await press('#'+key);
+        assert(await page.locator('dialog').isVisible());
+        if(key==='board') {
+          assert.equal(await page.locator('#teams span').count(),15);
+          await snap('bp');
+        }
+        if(key==='monitor') assert.equal(await page.locator('#links a:visible').count(),2);
+        if(key==='book') await page.locator('textarea').fill('小龙团');
+        await press('dialog button');
+      }
+      await press('#tower');
+      await press('#monitor');
+      assert.equal(await page.locator('#title').textContent(),'电源已关闭');
+      await page.keyboard.press('Escape');
+      await press('#next');
+      assert(await page.locator('#museum').isVisible());
+      await press('#prev');
+      await page.keyboard.press('ArrowRight');
+      assert(await page.locator('#museum').isVisible());
+      await page.reload();
+      await press('#book');
+      assert.equal(await page.locator('textarea').inputValue(),'小龙团');
+      assert.deepEqual(errors,[]);
+      console.log(width,'passed');
+      await page.close();
     }
-    console.log('Museum, external links and Estate fallback passed');
-  } finally {
-    await browser.close();
-  }
+  } finally {await browser.close();}
 })();

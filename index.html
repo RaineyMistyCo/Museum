@@ -3,23 +3,63 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#193b36">
-  <title>RaineyMisty Museum</title>
+  <meta name="theme-color" content="#768976">
+  <title>GameCoach · RaineyMisty Museum</title>
   <link rel="icon" href="assets/door.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="layout/foyer.css">
+  <link rel="stylesheet" href="layout/gamecoach.css">
+  <script defer src="gamecoach.js"></script>
 </head>
 <body>
-  <header>
-    <h1>
-      <img src="assets/door.svg" alt="" width="48" height="56">
-      <span><small>RaineyMisty</small>Museum</span>
-    </h1>
-    <nav aria-label="跨站导航">
-      <a href="https://www.raineymisty.com/">Hall</a>
-      <a href="https://profile.raineymisty.com/">Profile</a>
-    </nav>
-  </header>
-  <main></main>
+  <main>
+    <section id="room" aria-label="GameCoach">
+      <svg class="wires" aria-hidden="true" viewBox="0 0 1672 941">
+        <path d="M933 547Q946 625 1002 640 M957 548Q946 648 1003 655"/>
+      </svg>
+      <img id="desk" src="assets/gamecoach/desk.png" alt="">
+      <svg class="wires" aria-hidden="true" viewBox="0 0 1672 941">
+        <path d="M650 516C673 528 686 507 700 519Q705 524 696 530 M881 476C897 496 920 479 936 496Q945 508 966 508"/>
+      </svg>
+      <button id="board"><img src="assets/gamecoach/board.png" alt="查看双方阵容"></button>
+      <button id="clock"><img src="assets/gamecoach/clock.png" alt="快速建议"></button>
+      <button id="monitor"><img src="assets/gamecoach/monitor.png" alt="GameCoach 电脑"></button>
+      <button id="keyboard"><img src="assets/gamecoach/keyboard.png" alt="查看教练终端"></button>
+      <button id="mouse"><img src="assets/gamecoach/mouse.png" alt="打开教练终端"></button>
+      <button id="headset"><img src="assets/gamecoach/headset.png" alt="听取教练分析"></button>
+      <button id="book"><img src="assets/gamecoach/book.png" alt="打开训练笔记"></button>
+      <button id="tower" aria-pressed="true"><img src="assets/gamecoach/tower.png" alt="主机电源"></button>
+      <button id="drawer0"><img src="assets/gamecoach/drawer0.png" alt="上层抽屉"></button>
+      <button id="drawer1"><img src="assets/gamecoach/drawer1.png" alt="中层抽屉"></button>
+      <button id="drawer2"><img src="assets/gamecoach/drawer2.png" alt="下层抽屉"></button>
+    </section>
+    <section id="museum" hidden aria-label="RaineyMisty Museum">
+      <img src="assets/door.svg" alt="" width="56">
+      <h1><small>RaineyMisty</small>Museum</h1>
+      <nav aria-label="跨站导航">
+        <a href="https://www.raineymisty.com/">Hall</a>
+        <a href="https://profile.raineymisty.com/">Profile</a>
+      </nav>
+    </section>
+    <button id="prev" class="arrow"><img src="assets/gamecoach/prev.png" alt="向左转"></button>
+    <button id="next" class="arrow"><img src="assets/gamecoach/next.png" alt="向右转"></button>
+  </main>
+
+  <dialog aria-labelledby="title">
+    <article>
+      <img id="detail" alt="">
+      <h2 id="title"></h2>
+      <p id="text"></p>
+      <div id="teams" hidden></div>
+      <div id="notes" hidden>
+        <textarea aria-label="训练笔记" placeholder="写下这局想练习的事……" rows="5"></textarea>
+        <small role="status"></small>
+      </div>
+      <div id="links" hidden>
+        <a href="https://raineymisty.github.io/GameCoach/" target="_blank" rel="noopener noreferrer">打开 GameCoach ↗</a>
+        <a href="https://github.com/RaineyMisty/GameCoach" target="_blank" rel="noopener noreferrer">项目仓库 ↗</a>
+      </div>
+    </article>
+    <form method="dialog"><button aria-label="返回墙面"><img src="assets/gamecoach/next.png" alt=""></button></form>
+  </dialog>
   <footer>
     <span class="construction" data-estate-member>Under Construction</span>
     <script async src="https://estate.raineymisty.com/member.js" referrerpolicy="no-referrer"></script>
