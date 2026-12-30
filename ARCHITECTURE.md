@@ -6,12 +6,21 @@
 
 - 默认显示 GameCoach。左右箭头、方向键与触屏滑动在 GameCoach、Fineprint 和 Hall 之间循环。右上角菜单可直接选择作品或前往 Hall 和 Profile。
 - assets/gamecoach/ 下的 14 个透明 PNG 从用户提供的插画提取，wall.webp 是补绘的背景。桌面遮挡处做了填补，连接线由 index.html 中的 SVG 绘制。
-- layout/parts.css 使用原图 1672 × 941 的百分比坐标，layout/gamecoach.css 控制交互和缩放。替换等比例素材无需改变坐标。
+- layout/parts.css 保留 GameCoach 的原图坐标，layout/gamecoach.css 控制交互。替换等比例素材无需改变坐标。
 - gamecoach.js 包含示例阵容、预写的 Quick 与 Coach 示例、抽屉手记和电脑入口。笔记仅保存在当前浏览器的 localStorage 中，不上传或同步。电脑中的链接通往真实项目和源码。
 
 - assets/fineprint/ 保存 18 个从原图提取的 PNG 部件和补绘背景。layout/fineprint.css 负责按原图坐标定位和竖屏适配。合同、结算说明、账单与核对单均为 Fineprint 虚构案例的静态演示。
 
 - assets/hall/ 中的 18 个 PNG 部件来自用户的邮局插画。雨云图案取自 Hall/art/mark.svg。hall.js 保存本机明信片、邮戳和已到访墙面，不发送邮件。信件为场景创作，地图与邮筒指向真实站点。
+
+## 新作品的构图
+
+在 index.html 地址末尾加 `?guides` 即可边切墙边检查。青线是踢脚线下沿，虚线框是主要物件的范围。直接对照 Fineprint 可打开 `index.html?guides#fineprint`。
+
+- layout/stage.css 统一墙纸、踢脚线、地板和主体缩放。以 GameCoach 的 1672 × 941 画布为基准，踢脚线从 y=664 延伸到 y=690，地板从屏幕高度 73.33% 处开始。换墙时只换纸面和地板材质。
+- 主体框 x=449–1223，y=206–712。桌脚或柜台底边落在 y=712 左右。吊链可以伸出框顶。竖屏时主体等比缩小，仍以踢脚线下沿为锚点。
+- 新墙使用 class="scene"，设置独立的 --paper、--boards 和 --floor-size。在部件样式中用 --x、--y、--w 指定设计画布上的左边、顶边、宽度，图片按原比例显示。桌面、抽屉和摆件成组调整，墙上挂件可以另排。
+- 在 tests/browser.cjs 中切换到新墙后调用 checkStage，核对边界、基线和交互。
 
 ## 检查
 

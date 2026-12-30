@@ -21,6 +21,25 @@ const path = require('node:path');
       assert(await page.evaluate(()=>document.documentElement.scrollWidth===innerWidth &&
         document.documentElement.scrollHeight===innerHeight &&
         [...document.images].every(img=>!img.src || img.naturalWidth)));
+      async function checkStage(id) {
+        const bounds = await page.locator(id).evaluate(scene => {
+          const rect = scene.getBoundingClientRect();
+          const floor = document.querySelector('.floor').getBoundingClientRect();
+          const trim = document.querySelector('.skirting').getBoundingClientRect();
+          const parts = [...scene.querySelectorAll(':scope > [id]:not([hidden])')].map(el=>el.getBoundingClientRect());
+          return {
+            floor:floor.top, trim:trim.bottom,
+            left:(Math.min(...parts.map(r=>r.left))-rect.left)*1672/rect.width,
+            right:(Math.max(...parts.map(r=>r.right))-rect.left)*1672/rect.width,
+            top:(Math.min(...parts.map(r=>r.top))-rect.top)*941/rect.height,
+            foot:(Math.max(...parts.map(r=>r.bottom))-rect.top)*941/rect.height
+          };
+        });
+        assert(Math.abs(bounds.floor-height*.7333)<1 && Math.abs(bounds.trim-bounds.floor)<1, id);
+        assert(bounds.left>=448 && bounds.right<=1224, id+' horizontal frame');
+        assert(Math.abs(bounds.top-206)<1 && Math.abs(bounds.foot-712)<2, id+' vertical frame');
+      }
+      await checkStage('#room');
       await snap('wall');
       for(const key of ['board','monitor','mouse','keyboard','headset','book','clock','drawer0','drawer1','drawer2']){
         await press('#'+key);
@@ -40,6 +59,7 @@ const path = require('node:path');
       await press('#next');
       assert(await page.locator('#fineprint').isVisible());
       await page.locator('#fineprint').evaluate(el => Promise.all(el.getAnimations().map(a=>a.finished)));
+      await checkStage('#fineprint');
       await snap('fineprint');
       for (const key of ['sign','contract','window','grille','lens','eob','bill','calculator','file0','file1','file2','file3']) {
         if (key === 'window') await page.locator('#fp-window').click({position:{x:22,y:22}});
@@ -55,6 +75,7 @@ const path = require('node:path');
       await press('#next');
       assert(await page.locator('#hall').isVisible());
       await page.locator('#hall').evaluate(el => Promise.all(el.getAnimations().map(a=>a.finished)));
+      await checkStage('#hall');
       await snap('hall');
       for (const key of ['sign','map','world','guest','play','quill','stamp','card','passport','cards','box','drawer0','drawer1','drawer2']) {
         await press('#h-'+key);

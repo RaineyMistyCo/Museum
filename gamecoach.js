@@ -2,6 +2,7 @@
   'use strict';
   const $ = selector => document.querySelector(selector);
   const room = $('#room');
+  if (new URLSearchParams(location.search).has('guides')) $('main').classList.add('show-guides');
   const menu = $('#menu');
   const dialog = $('dialog[aria-labelledby=title]');
   const note = $('#notes textarea');

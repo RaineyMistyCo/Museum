@@ -1,0 +1,76 @@
+/* The source plates retain their own materials. Only the stage sets the camera. */
+main {
+  --floor-line: 73.33%;
+  --trim-height: 2.76dvh;
+  --scene-width: min(177.68dvh, 194vw);
+  --paper: url("../assets/gamecoach/wall.webp");
+  --boards: var(--paper);
+  --floor-size: auto 100dvh;
+  position: relative;
+  overflow: clip;
+  height: 100dvh;
+}
+main:has(#fineprint:not([hidden])) {
+  --paper: url("../assets/fineprint/wall.webp");
+  --floor-size: max(100vw, 265dvh) 150dvh;
+}
+main:has(#hall:not([hidden])) {
+  --paper: url("../assets/hall/wall.webp");
+  --boards: url("../assets/hall/floor.webp");
+  --floor-size: auto 6dvh;
+}
+.backdrop {
+  position:absolute;
+  inset:0;
+  background:var(--paper) center top / auto 100dvh repeat-x;
+  pointer-events:none;
+}
+.skirting {
+  position:absolute;
+  inset:calc(var(--floor-line) - var(--trim-height)) 0 auto;
+  height:var(--trim-height);
+  background:url("../assets/gamecoach/wall.webp") center 72.55% / auto 100dvh repeat-x;
+}
+.floor {
+  position:absolute;
+  inset:var(--floor-line) 0 0;
+  background:var(--boards) center bottom / var(--floor-size) repeat;
+}
+/* Let the short strip of Hall boards widen towards the viewer. */
+main:has(#hall:not([hidden])) .floor {
+  transform-origin: center top;
+  transform: perspective(65dvh) rotateX(31deg);
+}
+.scene, .guides {
+  position:absolute;
+  top:var(--floor-line);
+  left:50%;
+  width:var(--scene-width);
+  aspect-ratio:1672/941;
+  translate:-50% calc(-1 * var(--floor-line));
+  pointer-events:none;
+  container-type:inline-size;
+}
+.scene > [id] {
+  left:calc(var(--x) * 100% / 1672);
+  top:calc(var(--y) * 100% / 941);
+  width:calc(var(--w) * 100% / 1672);
+}
+/* Open index.html?guides to compare the content bounds and floor line. */
+.guides { display:none; }
+.show-guides .guides { display:block; }
+.guides::before {
+  content:"";
+  position:absolute;
+  inset:21.89% 26.85% 24.34%;
+  outline:2px dashed #ffcb63;
+  box-shadow:0 0 0 1px #24160c;
+}
+.guides::after {
+  content:"";
+  position:absolute;
+  top:var(--floor-line);
+  left:calc(50% - 50vw);
+  width:100vw;
+  border-top:2px solid #83e8ee;
+}

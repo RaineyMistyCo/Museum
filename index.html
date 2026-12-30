@@ -6,6 +6,7 @@
   <meta name="theme-color" content="#768976">
   <title>GameCoach · RaineyMisty Museum</title>
   <link rel="icon" href="assets/door.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="layout/stage.css">
   <link rel="stylesheet" href="layout/gamecoach.css">
   <link rel="preload" as="image" href="assets/fineprint/wall.webp">
   <link rel="preload" as="image" href="assets/fineprint/chain.png">
@@ -17,7 +18,8 @@
 </head>
 <body>
   <main>
-    <section id="room" aria-label="GameCoach">
+    <div class="backdrop" aria-hidden="true"><div class="skirting"></div><div class="floor"></div></div>
+    <section class="scene" id="room" aria-label="GameCoach">
       <svg class="wires" aria-hidden="true" viewBox="0 0 1672 941">
         <path d="M933 547Q946 625 1002 640 M957 548Q946 648 1003 655"/>
       </svg>
@@ -37,7 +39,7 @@
       <button id="drawer1"><img src="assets/gamecoach/drawer1.png" alt="中层抽屉"></button>
       <button id="drawer2"><img src="assets/gamecoach/drawer2.png" alt="下层抽屉"></button>
     </section>
-    <section id="fineprint" hidden aria-label="Fineprint">
+    <section class="scene" id="fineprint" hidden aria-label="Fineprint">
       <button id="fp-sign"><img src="assets/fineprint/sign.png" alt="Fineprint 项目"></button>
       <button id="fp-contract"><img src="assets/fineprint/contract.png" alt="查看保险合同"></button>
       <button id="fp-window"><img src="assets/fineprint/window.png" alt="打开 Fineprint"></button>
@@ -55,7 +57,7 @@
       <button id="fp-file3"><img src="assets/fineprint/file3.png" alt="第四层档案"></button>
       <button id="receipt" hidden aria-label="取出核对单">$120</button>
     </section>
-    <section id="hall" hidden aria-label="Hall">
+    <section class="scene" id="hall" hidden aria-label="Hall">
       <button id="h-sign"><img src="assets/hall/sign.png" alt="RaineyMisty & Co."></button>
       <button id="h-map"><img src="assets/hall/map.png" alt="站群地图"></button>
       <img id="h-rack" src="assets/hall/rack.png" alt="">
@@ -73,6 +75,7 @@
       <button id="h-drawer1"><img src="assets/hall/drawer1.png" alt="中层抽屉"></button>
       <button id="h-drawer2"><img src="assets/hall/drawer2.png" alt="下层抽屉"></button>
     </section>
+    <div class="guides" aria-hidden="true"></div>
     <button id="prev" class="arrow"><img src="assets/gamecoach/prev.png" alt="向左转"></button>
     <button id="next" class="arrow"><img src="assets/gamecoach/next.png" alt="向右转"></button>
   </main>
