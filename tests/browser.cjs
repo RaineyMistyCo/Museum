@@ -13,7 +13,13 @@ const path = require('node:path');
       await page.setViewportSize({width,height});
       await page.goto(pathToFileURL('index.html').href + '#archive');
       assert.equal(await page.locator('button, [popover], #guide').count(), 0);
-      assert.equal(await page.getByRole('main',{name:'展厅'}).count(), 1);
+      assert.equal(await page.locator('main').innerHTML(), '');
+      assert(await page.evaluate(() => {
+        const main = document.querySelector('main');
+        return getComputedStyle(document.documentElement).backgroundColor === 'rgb(25, 59, 54)'
+          && getComputedStyle(main).backgroundImage === 'none'
+          && getComputedStyle(main, '::after').content === 'none';
+      }));
       assert.deepEqual(await page.locator('a').evaluateAll(links => links.map(a => a.href)),
         ['https://www.raineymisty.com/', 'https://profile.raineymisty.com/']);
       const brand = await page.locator('h1').boundingBox();
@@ -25,9 +31,9 @@ const path = require('node:path');
       assert(await page.locator('[data-estate-member]').isVisible());
       assert(await page.evaluate(() => document.documentElement.scrollHeight === innerHeight
         && document.documentElement.scrollWidth === innerWidth && document.images[0].naturalWidth > 0));
-      if (process.argv[2]) await page.screenshot({path:path.join(process.argv[2], 'gallery-'+width+'.png')});
+      if (process.argv[2]) await page.screenshot({path:path.join(process.argv[2], 'museum-'+width+'.png')});
     }
-    console.log('Gallery, external links and Estate fallback passed');
+    console.log('Museum, external links and Estate fallback passed');
   } finally {
     await browser.close();
   }

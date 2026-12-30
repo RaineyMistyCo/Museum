@@ -38,33 +38,6 @@ nav a {
 nav a:hover { color: white; }
 nav a:focus-visible { outline: 2px solid var(--brass); outline-offset: 2px; }
 
-main {
-  position: relative;
-
-  height: 100dvh;
-  overflow: hidden;
-  background:
-    linear-gradient(180deg, #071c1a66, transparent 20%, transparent 60%, #06191780),
-    radial-gradient(ellipse 17% 52% at 22% 42%, #eddaa322, transparent),
-    radial-gradient(ellipse 17% 52% at 50% 42%, #eddaa322, transparent),
-    radial-gradient(ellipse 17% 52% at 78% 42%, #eddaa322, transparent),
-    #193b36;
-}
-/* Empty wall, brass skirting and a floor reflecting the three pools of light. */
-main::after {
-  content: "";
-  position: absolute;
-  inset: 81% 0 0;
-  border-top: 1px solid #ac936655;
-  box-shadow: 0 -3px #0c2421, 0 -4px #ac936640, 0 -12px #102d29;
-  background:
-    linear-gradient(#06171488, transparent 22%, #081a1966),
-    repeating-linear-gradient(0deg, transparent 0 5vh, #071d1b55 5vh calc(5vh + 1px)),
-    radial-gradient(ellipse 16% 100% at 22% 0, #e4c79418, transparent),
-    radial-gradient(ellipse 16% 100% at 50% 0, #e4c79418, transparent),
-    radial-gradient(ellipse 16% 100% at 78% 0, #e4c79418, transparent),
-    #142f2c;
-}
 footer {
   position: fixed;
   left: var(--edge);
