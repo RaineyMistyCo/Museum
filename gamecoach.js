@@ -4,7 +4,7 @@
   const room = $('#room');
   const menu = $('#menu');
   const dialog = $('dialog[aria-labelledby=title]');
-  const note = $('textarea');
+  const note = $('#notes textarea');
   const noteKey = 'museum.gamecoach.note';
   let active;
   const lineups = [
@@ -45,19 +45,22 @@
     drawer2: ['训练手记', 'book', '今天只练一件事。\n\n回看第一次小龙团，记下对方打野最后出现的位置，再看看自己什么时候离开了下路。']
   };
   function inspect(button) {
-    const [title, art, text, panel] = objects[button.id];
+    const hallItem = button.closest('#hall');
+    const [title, art, text, panel] = hallItem ? hallPost.open(button) : objects[button.id];
     active = button;
-    if (button.id.startsWith('drawer') || button.id.startsWith('fp-file')) button.classList.add('pulled');
+    if (button.id.startsWith('h-drawer') || button.id.startsWith('drawer') || button.id.startsWith('fp-file')) button.classList.add('pulled');
     const off = panel === 'links' && room.classList.contains('off');
     $('#detail').src = $('#' + (off ? 'tower' : art) + ' img').src;
     $('#title').textContent = off ? '电源已关闭' : title;
     $('#text').textContent = off ? '按下桌下主机的电源键。' : text;
-    for (const section of ['teams','links','notes','fine-links']) {
+    for (const section of ['teams','links','notes','fine-links','post']) {
       $('#' + section).hidden = off || panel !== section;
     }
     dialog.showModal();
     dialog.scrollTop = 0;
   }
+  const hallPost = createHallPost();
+  for (const button of document.querySelectorAll('#hall button')) button.onclick = () => inspect(button);
   for (const key of Object.keys(objects)) {
     const button = $('#' + key);
     button.onclick = () => inspect(button);
@@ -117,16 +120,19 @@
     menu.querySelector('[aria-current]').removeAttribute('aria-current');
     choices[current].setAttribute('aria-current','page');
     document.title = next.getAttribute('aria-label') + ' · RaineyMisty Museum';
-    const folder = next === fineprint ? 'fineprint' : 'gamecoach';
-    $('#prev img').src = 'assets/' + folder + (next === fineprint ? '/left.png' : '/prev.png');
-    $('#next img').src = 'assets/' + folder + (next === fineprint ? '/right.png' : '/next.png');
+    hallPost.visit(next);
+    const folder = next === room ? 'gamecoach' : next.id;
+    $('#prev img').src = 'assets/' + folder + (next !== room ? '/left.png' : '/prev.png');
+    $('#next img').src = 'assets/' + folder + (next !== room ? '/right.png' : '/next.png');
     if (next !== fineprint) slip.hidden = true;
     if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
       next.animate([{opacity:0, transform:'translateX(' + delta * 8 + 'vw)'}, {opacity:1,transform:'none'}],
         {duration:300,easing:'ease-out'});
     }
   }
-  if (location.hash === '#fineprint') turn(1);
+  const entry = walls.findIndex(wall => '#' + wall.id === location.hash);
+  if (entry > 0) turn(entry);
+  else hallPost.visit(room);
   $('#prev').onclick = () => turn(-1);
   $('#next').onclick = () => turn(1);
   document.addEventListener('keydown', event => {

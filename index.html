@@ -10,6 +10,9 @@
   <link rel="preload" as="image" href="assets/fineprint/wall.webp">
   <link rel="preload" as="image" href="assets/fineprint/chain.png">
   <link rel="stylesheet" href="layout/fineprint.css">
+  <link rel="stylesheet" href="layout/hall.css">
+  <link rel="preload" as="image" href="assets/hall/wall.webp">
+  <script defer src="hall.js"></script>
   <script defer src="gamecoach.js"></script>
 </head>
 <body>
@@ -52,6 +55,24 @@
       <button id="fp-file3"><img src="assets/fineprint/file3.png" alt="第四层档案"></button>
       <button id="receipt" hidden aria-label="取出核对单">$120</button>
     </section>
+    <section id="hall" hidden aria-label="Hall">
+      <button id="h-sign"><img src="assets/hall/sign.png" alt="RaineyMisty & Co."></button>
+      <button id="h-map"><img src="assets/hall/map.png" alt="站群地图"></button>
+      <img id="h-rack" src="assets/hall/rack.png" alt="">
+      <button id="h-world"><img src="assets/hall/world.png" alt="万象之书的来信"></button>
+      <button id="h-guest"><img src="assets/hall/guest.png" alt="风车岛的来信"></button>
+      <button id="h-play"><img src="assets/hall/play.png" alt="游戏室的来信"></button>
+      <img id="h-desk" src="assets/hall/desk.png" alt="">
+      <button id="h-quill"><img src="assets/hall/quill.png" alt="羽毛笔和墨水瓶"></button>
+      <button id="h-cards"><img src="assets/hall/cards.png" alt="名片"></button>
+      <button id="h-card"><img src="assets/hall/card.png" alt="明信片"></button>
+      <button id="h-stamp"><img src="assets/hall/stamp.png" alt="雨云印章"></button>
+      <button id="h-passport"><img src="assets/hall/passport.png" alt="旅行护照"></button>
+      <button id="h-box"><img src="assets/hall/box.png" alt="红色邮筒"></button>
+      <button id="h-drawer0"><img src="assets/hall/drawer0.png" alt="上层抽屉"></button>
+      <button id="h-drawer1"><img src="assets/hall/drawer1.png" alt="中层抽屉"></button>
+      <button id="h-drawer2"><img src="assets/hall/drawer2.png" alt="下层抽屉"></button>
+    </section>
     <button id="prev" class="arrow"><img src="assets/gamecoach/prev.png" alt="向左转"></button>
     <button id="next" class="arrow"><img src="assets/gamecoach/next.png" alt="向右转"></button>
   </main>
@@ -64,6 +85,15 @@
       <div id="fine-links" hidden>
         <a href="https://raineymisty.github.io/Fineprint/" target="_blank" rel="noopener noreferrer">打开 Fineprint ↗</a>
         <a href="https://github.com/RaineyMisty/Fineprint" target="_blank" rel="noopener noreferrer">项目仓库 ↗</a>
+      </div>
+      <div id="post" hidden>
+        <div id="post-links"></div>
+        <div id="postcard" hidden>
+          <textarea aria-label="明信片留言" rows="4" maxlength="220" placeholder="写给以后的自己……"></textarea>
+          <img src="assets/hall/rain.svg" alt="雨云邮戳" width="56" hidden>
+          <button id="seal">盖上雨云章</button>
+          <small role="status"></small>
+        </div>
       </div>
       <div id="teams" hidden></div>
       <div id="notes" hidden>
@@ -88,10 +118,11 @@
     <nav aria-label="选择作品">
       <button aria-controls="room" aria-current="page"><img src="assets/gamecoach/monitor.png" alt="">GameCoach</button>
       <button aria-controls="fineprint"><img src="assets/fineprint/calculator.png" alt="">Fineprint</button>
+      <button aria-controls="hall"><img src="assets/hall/box.png" alt="">Hall</button>
     </nav>
     <nav aria-label="跨站导航">
-      <a href="https://www.raineymisty.com/">Hall</a>
-      <a href="https://profile.raineymisty.com/">Profile</a>
+      <a href="https://www.raineymisty.com/">前往 Hall ↗</a>
+      <a href="https://profile.raineymisty.com/">Profile ↗</a>
     </nav>
   </dialog>
   <footer>

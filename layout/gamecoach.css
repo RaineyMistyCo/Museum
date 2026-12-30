@@ -5,7 +5,7 @@ body { margin: 0; background: #748871; }
 main {
   position: relative;
   height: 100dvh;
-  overflow: hidden;
+  overflow: clip;
   background: url("../assets/gamecoach/wall.webp") center bottom / auto 100% repeat-x;
 }
 /* Align the baseboard under the desk even when the furniture scales down. */

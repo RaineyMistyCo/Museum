@@ -30,8 +30,8 @@ const path = require('node:path');
           await snap('bp');
         }
         if(key==='monitor') assert.equal(await page.locator('#links a:visible').count(),2);
-        if(key==='book') await page.locator('textarea').fill('小龙团');
-        await press('dialog:not(#menu) button');
+        if(key==='book') await page.locator('#notes textarea').fill('小龙团');
+        await press('dialog:not(#menu) form button');
       }
       await press('#tower');
       await press('#monitor');
@@ -46,17 +46,34 @@ const path = require('node:path');
         else await press('#fp-'+key);
         assert(await page.locator('dialog:not(#menu)').isVisible(),key);
         if (key==='window') assert.equal(await page.locator('#fine-links a:visible').count(),2);
-        await press('dialog:not(#menu) button');
+        await press('dialog:not(#menu) form button');
       }
       await press('#fp-bell');
       await press('#receipt');
       assert.match(await page.locator('#title').textContent(),/120/);
-      await press('dialog:not(#menu) button');
+      await press('dialog:not(#menu) form button');
       await press('#next');
-      assert(await page.locator('#room').isVisible());
+      assert(await page.locator('#hall').isVisible());
+      await page.locator('#hall').evaluate(el => Promise.all(el.getAnimations().map(a=>a.finished)));
+      await snap('hall');
+      for (const key of ['sign','map','world','guest','play','quill','stamp','card','passport','cards','box','drawer0','drawer1','drawer2']) {
+        await press('#h-'+key);
+        assert(await page.locator('dialog:not(#menu)').isVisible(),key);
+        assert(await page.locator('#title').innerText());
+        if (key==='map') assert.equal(await page.locator('#post-links a').count(),5);
+        if (key==='quill') await page.locator('#postcard textarea').fill('湖边见');
+        if (key==='stamp') {
+          assert(await page.locator('#postcard img').isVisible());
+          await snap('postcard');
+        }
+        if (key==='passport') assert.match(await page.locator('#text').textContent(),/GameCoach.*Fineprint.*Hall/);
+        await press('dialog:not(#menu) form button');
+      }
       await press('#prev');
       assert(await page.locator('#fineprint').isVisible());
       await page.keyboard.press('ArrowRight');
+      assert(await page.locator('#hall').isVisible());
+      await press('#next');
       assert(await page.locator('#room').isVisible());
       await press('#menu-toggle');
       assert.equal(await page.locator('#menu [aria-current]').textContent(),'GameCoach');
@@ -74,10 +91,20 @@ const path = require('node:path');
       assert(await page.locator('#room').isVisible());
       await page.reload();
       await press('#book');
-      assert.equal(await page.locator('textarea').inputValue(),'小龙团');
+      assert.equal(await page.locator('#notes textarea').inputValue(),'小龙团');
       await page.goto(pathToFileURL('fineprint.html').href);
       await page.waitForURL('**/index.html#fineprint');
       assert(await page.locator('#fineprint').isVisible());
+      await press('#menu-toggle');
+      await press('#menu [aria-controls=hall]');
+      assert(await page.locator('#hall').isVisible());
+      await page.goto(pathToFileURL('hall.html').href);
+      await page.waitForURL('**/index.html#hall');
+      await press('#h-card');
+      assert.equal(await page.locator('#postcard textarea').inputValue(),'湖边见');
+      assert(await page.locator('#postcard img').isVisible());
+      await press('#seal');
+      assert(!await page.locator('#postcard img').isVisible());
       assert.deepEqual(errors,[]);
       console.log(width,'passed');
       await page.close();
