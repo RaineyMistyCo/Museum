@@ -10,7 +10,8 @@ function createCloseups(inspect, post, chime) {
   const items = ['book','fp-lens','h-stamp','h-passport','h-card'];
   const props = {
     disk:['软盘','drawers-0-0'], gear:['齿轮','drawers-1-1'],
-    key:['钥匙','files-0-0'], bottle:['玻璃瓶','files-1-1'],
+    key:['黄铜钥匙','drawers-2-0'], silver:['银钥匙','files-2-0'],
+    brass:['铜章','files-0-0'], coin:['雨云币','files-3-0'], bottle:['玻璃瓶','files-1-1'],
     wax:['封蜡','postal-0-0'], compass:['指南针','postal-2-1']
   };
   const icons = {};
@@ -19,6 +20,7 @@ function createCloseups(inspect, post, chime) {
     roles: Array.from({length:10},(_,i)=>[0,1,2,3,4].includes(saved?.roles?.[i])?saved.roles[i]:i%5),
     arrows: [0,1].map(i=>Number.isInteger(saved?.arrows?.[i]) ? saved.arrows[i]%12 : [10,0][i]),
     stamped: Boolean(saved?.stamped),
+    unlocked: ['key','silver'].filter(id=>saved?.unlocked?.includes?.(id)),
     locations: {},
     mail: Array.isArray(saved?.mail) && saved.mail.length===9 &&
       saved.mail.filter(Boolean).sort().join(',')==='guest,play,world' ? saved.mail : ['world',null,null,null,'guest',null,null,null,'play']
@@ -84,18 +86,11 @@ function createCloseups(inspect, post, chime) {
     save();
   }
   function pickup(id) {
-    const from=(state.locations[id]===id ? $('#'+id) : places.get(state.locations[id])).getBoundingClientRect();
     state.locations[id]='bag';
     render();
     const slot=$('[data-item="'+id+'"]');
     slot.focus({preventScroll:true});
-    if (!reduced.matches) {
-      const to=slot.getBoundingClientRect();
-      const dx=from.left+(from.width-to.width)/2-to.left;
-      const dy=from.top+(from.height-to.height)/2-to.top;
-      slot.firstChild.animate([{transform:'translate('+dx+'px,'+dy+'px) scale(1.4)'},{transform:'none'}],
-        {duration:360,easing:'ease-in-out'});
-    }
+
   }
   function restore() {
     for(const id of items) {
@@ -121,6 +116,9 @@ function createCloseups(inspect, post, chime) {
     for(const id of Object.keys(icons)) {
       const fallback=props[id]?.[1] || id;
       let place=saved?.locations?.[id] ?? (saved?.items?.includes?.(id)?'bag':fallback);
+      // Old saves could have stored the only key behind a newly locked door.
+      if (id==='key' && !state.unlocked.includes(id) && /^files-[23]-/.test(place)) place='bag';
+      if (id==='key' && saved?.unlocked===undefined && place==='files-0-0') place=fallback;
       if (place!=='bag' && (used.has(place) || (!places.has(place) || (place==='h-card' && id!=='h-card')))) place='bag';
       state.locations[id]=place;
       used.add(place);
@@ -130,26 +128,21 @@ function createCloseups(inspect, post, chime) {
 
   let origin, current;
   const world = $('.world');
-  function frameDrawers(animate=false) {
+  function frameDrawers() {
     if (!current?.classList.contains('chest')) return;
-    // Measure the unscaled wall even if the last zoom is still in flight.
-    world.getAnimations().forEach(a=>a.cancel());
-    current.getAnimations().forEach(a=>a.cancel());
     const cupboard=current.id==='files';
     const rows=cupboard ? [current] : [...current.children];
-    const old=world.style.transform;
-    const oldTop=current.offsetTop;
     world.style.transform='';
     const rects=rows.map(row=>$('#'+row.dataset.source).getBoundingClientRect());
     const first=rects[0];
     const height=rects.at(-1).bottom-first.top;
     const bounds=layer.getBoundingClientRect();
-    const zoom=Math.min(bounds.width*(cupboard ? .52:.65)/first.width,bounds.height*(cupboard ? .69:.52)/height);
+    // Frame the full extension of the bottom drawer once. Pulling a handle never moves the camera.
+    const extent=height+(cupboard?0:rects.at(-1).height*2.12);
+    const zoom=Math.min(bounds.width*(cupboard ? .52:.65)/first.width,bounds.height*.66/extent);
     const width=first.width*zoom;
     const left=(bounds.width-width)/2-(cupboard?width*.32:0);
-    const index=rows.findIndex(row=>row.classList.contains('open'));
-    const top=index<0 ? bounds.height*.45-height*zoom/2 :
-      bounds.height*.45-width*.46-(rects[index].top-first.top)*zoom;
+    const top=bounds.height*.46-extent*zoom/2;
     const x=left-first.left*zoom, y=top-first.top*zoom;
     const transform='translate('+x+'px,'+y+'px) scale('+zoom+')';
     world.style.transform=transform;
@@ -159,13 +152,6 @@ function createCloseups(inspect, post, chime) {
       row.style.top=(rects[i].top-first.top)*zoom+'px';
       row.style.height=rects[i].height*zoom+'px';
     });
-    if (animate && !reduced.matches) {
-      const timing={duration:330,easing:'ease-out'};
-      world.animate([{transform:old||'none'},{transform}],timing);
-      const start=old ? 'translateY('+(oldTop-top)+'px)' :
-        'translate('+(first.left-left)+'px,'+(first.top-top)+'px) scale('+1/zoom+')';
-      current.animate([{transform:start},{transform:'none'}],timing);
-    }
   }
   window.addEventListener('resize',()=>frameDrawers());
   function open(button, prop) {
@@ -173,9 +159,7 @@ function createCloseups(inspect, post, chime) {
     current = prop;
     layer.hidden = prop.hidden = false;
     $('#back').focus({preventScroll:true});
-    if (prop.classList.contains('chest')) return frameDrawers(true);
-    if (!reduced.matches) prop.animate([{scale:'.92',opacity:.35},{scale:'1',opacity:1}],
-      {duration:220,easing:'ease-out'});
+    if (prop.classList.contains('chest')) return frameDrawers();
   }
   function close() {
     if (!current) return;
@@ -238,12 +222,13 @@ function createCloseups(inspect, post, chime) {
     const {moved,slot}=drag;
     drag=null;
     if (!moved) return;
-    const target=document.elementFromPoint(e.clientX,e.clientY)?.closest('.scene button,[data-item],[data-place]');
+    const target=document.elementFromPoint(e.clientX,e.clientY)?.closest('.scene button,[data-item],[data-place],#files .door');
     const skip=event=>{event.stopImmediatePropagation();};
     slot.addEventListener('click',skip,{capture:true,once:true});
     setTimeout(()=>slot.removeEventListener('click',skip,true),350);
     if (target && target!==slot) {
-      if (target.dataset.place) interact(target.dataset.place);
+      if (target.matches('#files .door')) target.click();
+      else if (target.dataset.place) interact(target.dataset.place);
       else if (!use(target.dataset.item || target.id) && items.includes(target.id)) interact(target.id);
     }
   });
@@ -259,7 +244,7 @@ function createCloseups(inspect, post, chime) {
       'gear:clock':()=>open(clock,dial),
       'compass:h-map':()=>map(true),
       'wax:h-card':()=>{post.stamp();inspect('h-card');},
-      'key:fp-window':()=>windowOpen(true),
+      'brass:h-card':()=>{post.stamp();inspect('h-card');},
       'bottle:fp-contract':()=>policy(true),
       'book:monitor': () => inspect($('#room').classList.contains('off') ? 'monitor' : 'book'),
       'fp-lens:fp-contract': () => policy(true),
@@ -330,14 +315,9 @@ function createCloseups(inspect, post, chime) {
   islands.onpointerdown = islands.onpointermove = pan;
 
   const pane = $('#fp-window');
-  function windowOpen(value) {
-    pane.setAttribute('aria-expanded', String(value));
-    $('#counter-slip').hidden = !value || !state.waiting;
-  }
-  pane.onclick = () => windowOpen(pane.getAttribute('aria-expanded') !== 'true');
-  $('#counter-slip').onclick = () => {
-    state.waiting = false;
-    windowOpen(true);
+  pane.onclick=()=>pane.setAttribute('aria-expanded',String(pane.getAttribute('aria-expanded')!=='true'));
+  $('#counter-slip').onclick=()=>{
+    $('#counter-slip').hidden=true;
     inspect('receipt');
   };
 
@@ -408,7 +388,7 @@ function createCloseups(inspect, post, chime) {
       front.append(trigger.querySelector('img').cloneNode());
       tray.className='tray';
       slots(tray,id+'-'+i);
-      front.onclick=()=>{pull(row);frameDrawers(true);};
+      front.onclick=()=>pull(row);
       row.append(tray,front);
       cabinet.append(row);
       trigger.onclick=()=>{
@@ -420,24 +400,44 @@ function createCloseups(inspect, post, chime) {
   chest('drawers','drawer');
   chest('postal','h-drawer');
   const files=$('#files');
-  const door=files.querySelector('.door');
-  files.dataset.source='fp-cabinet';
-  $('#fp-cabinet').dataset.drawer='';
-  for(let i=0;i<3;i++) {
+  const cabinet=$('#fp-cabinet');
+  files.dataset.source=cabinet.id;
+  cabinet.dataset.drawer='';
+  const locks=[null,null,'key','silver'];
+  const doors=locks.map((key,i)=>{
+    const door=document.createElement('button');
     const shelf=document.createElement('div');
+    const miniature=document.createElement('span');
+    door.className=miniature.className='door';
+    door.innerHTML='<img src="assets/props/locker-door.webp" alt="">';
+    miniature.append(door.firstChild.cloneNode());
     shelf.className='shelf';
-    shelf.style.top=[9,36,64][i]+'%';
+    for (const part of [door,shelf,miniature]) part.style.top=[6,28,48.8,69.5][i]+'%';
     slots(shelf,'files-'+i);
-    files.append(shelf);
-  }
-  function swing(opened) {
-    door.setAttribute('aria-expanded',String(opened));
-    for(const shelf of files.querySelectorAll('.shelf')) shelf.inert=!opened;
-  }
-  door.onclick=()=>swing(door.getAttribute('aria-expanded')!=='true');
-  $('#fp-cabinet').onclick=()=>{
-    swing(false);
-    open($('#fp-cabinet'),files);
+    cabinet.append(miniature);
+    files.append(shelf,door);
+    function show(open) {
+      const locked=key && !state.unlocked.includes(key);
+      for (const panel of [door,miniature]) panel.dataset.lock=locked?key:'';
+      door.setAttribute('aria-expanded',String(open));
+      door.setAttribute('aria-label','第'+(i+1)+'格'+(locked?'，需要'+props[key][0]:open?'，关门':'，开门'));
+      shelf.hidden=!open;
+    }
+    door.onclick=()=>{
+      if (key && !state.unlocked.includes(key)) {
+        if (hand!==key) return;
+        state.unlocked.push(key);
+        release();
+        save();
+      }
+      show(door.getAttribute('aria-expanded')!=='true');
+    };
+    show(false);
+    return show;
+  });
+  cabinet.onclick=()=>{
+    doors.forEach(show=>show(false));
+    open(cabinet,files);
   };
   restore();
 
@@ -471,42 +471,46 @@ function createCloseups(inspect, post, chime) {
 
   const dial=$('#dial');
   const clock=$('#clock');
-  // The carving in the lower drawer uses the same two arrow shapes.
   const combination=[8,2];
+  const arrows=['hour','minute'];
   function paintDial() {
-    const aligned=combination.every((value,i)=>state.arrows[i]===value);
+    const aligned=combination.every((n,i)=>state.arrows[i]===n);
     if (aligned && !dial.classList.contains('aligned') && current===dial) chime();
     for(const face of [dial,clock]) {
       face.classList.toggle('aligned',aligned);
-      face.querySelector('.hour').style.rotate=state.arrows[0]*30+'deg';
-      face.querySelector('.minute').style.rotate=state.arrows[1]*30+'deg';
+      arrows.forEach((kind,i)=>{
+        const angle=state.arrows[i]*30;
+        face.querySelector('.needle-'+kind).setAttribute('transform','rotate('+angle+' 100 100)');
+        if (face===dial) {
+          const tip=face.querySelector('.'+kind);
+          const radius=i?32:19;
+          tip.style.left=50+radius*Math.sin(angle*Math.PI/180)+'%';
+          tip.style.top=50-radius*Math.cos(angle*Math.PI/180)+'%';
+        }
+      });
     }
     clock.setAttribute('aria-label','机关钟，指向'+state.arrows.map(n=>n||12).join('和'));
   }
-  for(const face of [dial,clock]) {
-    ['hour','minute'].forEach((kind,i)=>{
-      const arrow=document.createElement(face===dial?'button':'i');
-      arrow.className=kind;
-      arrow.setAttribute('aria-label',i?'转动红箭头':'转动黑箭头');
-      arrow.innerHTML='<svg viewBox="0 0 48 180" preserveAspectRatio="none" aria-hidden="true"><path d="M24 3L44 55 30 46 28 147 37 161 24 177 11 161 20 147 18 47 4 55Z"/></svg>';
-      if (face===dial) arrow.onclick=()=>{
-        state.arrows[i]=(state.arrows[i]+1)%12;
-        paintDial();
-        save();
-      };
-      face.append(arrow);
-    });
+  for (const face of [dial,clock]) {
+    face.innerHTML=`<svg viewBox="0 0 200 200" aria-hidden="true" stroke="#21140c" stroke-linejoin="round">
+      <circle cx="60" cy="123" r="2.4" fill="#241d15"/>
+      <circle cx="140" cy="77" r="2.4" fill="#9e3d27"/>
+      <path class="needle-minute" fill="#a44a31" d="M100 33L106 52 101.5 48 102 100H98L98.5 48 94 52Z"/>
+      <path class="needle-hour" fill="#30261b" d="M100 55L108 72 102 69 103 100H97L98 69 92 72Z"/>
+      <circle cx="100" cy="100" r="5.4" fill="#b28949"/>
+    </svg>`;
   }
-  const carving=document.createElement('div');
-  carving.className='carving';
-  for(const [i,arrow] of [...dial.children].entries()) {
-    const mark=document.createElement('i');
-    mark.className=arrow.className;
-    mark.style.rotate=combination[i]*30+'deg';
-    mark.append(arrow.firstChild.cloneNode(true));
-    carving.append(mark);
-  }
-  $('#drawers .drawer:last-child .tray').prepend(carving);
+  arrows.forEach((kind,i)=>{
+    const button=document.createElement('button');
+    button.className=kind;
+    button.setAttribute('aria-label',i?'转动红箭头':'转动黑箭头');
+    button.onclick=()=>{
+      state.arrows[i]=(state.arrows[i]+1)%12;
+      paintDial();
+      save();
+    };
+    dial.append(button);
+  });
   paintDial();
   clock.onclick=()=>open(clock,dial);
 
@@ -542,7 +546,7 @@ function createCloseups(inspect, post, chime) {
   return {
     get active() { return Boolean(current); },
     close, release,
-    ring() { state.waiting = true; windowOpen(true); },
+    ring() { $('#counter-slip').hidden=false; },
     keydown(e) {
       if (current !== machine) return;
       if (/^\d$/.test(e.key)) {

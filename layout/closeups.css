@@ -71,20 +71,24 @@ main:has(#near .chest:not([hidden])) .scene { visibility:visible; }
 .open .tray { scale:1 1; }
 .open .front { translate:0 203%; scale:1.29 1.07; filter:drop-shadow(0 1.4cqw .65cqw #1b0b0588); }
 .front:hover,.door:hover { filter:brightness(1.09); }
-.door,#fineprint #fp-cabinet img.door {
-  position:absolute; top:5.5%; left:11%; width:79%; height:87%;
-  transform-origin:right center; z-index:1;
+.door {
+  position:absolute; left:11%; width:79%; height:20.45%;
+  transform-origin:right center; z-index:1; grid-template:100% / 100%;
 }
-#files .door { grid-template:100% / 100%; }
-#files .door[aria-expanded=true] { transform:perspective(360cqw) rotateY(147deg); }
-.shelf { position:absolute; left:14%; width:72%; height:22%; display:flex; }
+#fp-cabinet .door { display:block; }
+#files .door[aria-expanded=true] { transform:scaleX(-.94); }
+.door:is([data-lock=key],[data-lock=silver])::after {
+  content:""; position:absolute; left:43%; top:43%; width:14%; height:37%;
+  background:radial-gradient(circle at 50% 40%, #21170f 0 18%,transparent 20%),
+    linear-gradient(#23190f,#23190f) center 72%/18% 33% no-repeat,#ca9542;
+  border-radius:45% 48% 30% 30%; box-shadow:0 0 0 1px #251509,inset 1px 1px #f7e8b099;
+}
+.door[data-lock=silver]::after { background-color:#c3c3b8; }
+.shelf { position:absolute; left:14%; width:72%; height:20%; display:flex; }
 .chest [data-place] { position:relative; width:50%; height:100%; }
 .chest [data-place] img { position:absolute; width:82%; height:77%; object-fit:contain; filter:drop-shadow(.6cqw 1.1cqw .5cqw #23120899); }
 .shelf [data-place] img { bottom:0; object-position:center bottom; }
 .tray [data-place] img { rotate:-12deg; }
-.carving { position:absolute; width:29%; aspect-ratio:1; left:35.5%; top:24%; opacity:.8; pointer-events:none; }
-.carving i { display:grid; place-items:center; }
-.carving::before { content:""; position:absolute; inset:11%; border-radius:50%; border:.4cqw solid #462915; }
 :is(#dial,#clock).aligned::before {
   content:""; position:absolute; inset:57% 39% 24%;
   background:url("../assets/hall/rain.svg") center/contain no-repeat;
@@ -93,10 +97,7 @@ main:has(#near .chest:not([hidden])) .scene { visibility:visible; }
 main:not(:has([data-hand=h-card])) [data-place=h-card] { visibility:hidden; }
 .tray [data-place]:nth-child(2) img { rotate:13deg; }
 .chest [data-occupant]:hover img { filter:brightness(1.13); }
-@media (prefers-reduced-motion:no-preference) {
-  .tray,.front { transition:scale .33s ease-out,translate .33s ease-out; }
-  #files .door { transition:transform .44s ease-in-out; }
-}
+
 .scene .table-spot {
   position:absolute; left:calc(var(--x)*100% / 1672); top:calc(var(--y)*100% / 941);
   width:calc(var(--w)*100% / 1672);
@@ -196,32 +197,25 @@ main:has(#near .chest:not([hidden])) #inventory { visibility:visible; }
   aspect-ratio:1; border-radius:50%; background:url('../assets/props/clock.webp') center/100% 100%;
 }
 #dial { width:min(79vw,71dvh); }
-:is(#clock,#dial,.carving) :is(.hour,.minute) {
-  position:absolute; left:43%; width:14%; bottom:45%; height:28%; transform-origin:50% 82.14%;
+#clock svg,#dial svg { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; }
+#dial button { position:absolute; width:12%; aspect-ratio:1; border-radius:50%; translate:-50% -50%; }
+#dial button:hover { background:#efd79b33; }
+#fp-window .blind {
+  position:absolute; inset:11% 5.6% 12%; overflow:hidden;
 }
-:is(#clock,#dial,.carving) .minute { bottom:43%; height:39.2%; }
-:is(#clock,#dial,.carving) svg { width:100%; height:100%; position:absolute; fill:#29231a; stroke:#170d08; stroke-width:2; }
-:is(#clock,#dial,.carving) .minute svg { fill:#9d4834; width:72%; }
-:is(#clock,#dial,.carving) .hour { z-index:1; }
-:is(#clock,#dial,.carving)::after { content:""; position:absolute; inset:47%; z-index:2; border-radius:50%; background:#b0874a; box-shadow:0 0 0 1px #19130b; pointer-events:none; }
-/* Rotate each hit area around the pin, keeping the two tips independently reachable. */
-#dial button.hour, #dial button.minute {
-  top:27%; bottom:auto; height:10%; transform-origin:50% 23cqw;
+.blind::before {
+  content:""; position:absolute; inset:-4% -1.4% 15%;
+  background:url("../assets/props/blind.webp") center/100% 100% no-repeat;
+  filter:brightness(.78) sepia(.22);
 }
-#dial button.minute { top:17.8%; transform-origin:50% 32.2cqw; }
-#dial button svg { top:0; height:280%; pointer-events:none; }
-#dial button.minute svg { height:392%; }
-#dial button::before { content:""; position:absolute; inset:0 24% -90%; }
-#dial button.minute::before { bottom:-175%; }
-#dial button:hover { filter:drop-shadow(1px 1px 2px #874919); }
-#fineprint #fp-window::after {
-  content:""; position:absolute; inset:11% 5.5% 11%;
-  background:linear-gradient(#221912,#4c3829); transform-origin:bottom; scale:1 0;
-  transition:scale .28s;
+#fp-window[aria-expanded=true] .blind::before { translate:0 -78%; }
+#fp-grille { pointer-events:none; }
+#counter-slip {
+  --x:809; --y:448; --w:44; height:5.8%; z-index:1;
+  font:bold .96cqw Georgia,serif; color:#6d3325; border:1px solid #3f291b;
+  background:linear-gradient(#9e8660,#f6e5bd 24%);
+  clip-path:polygon(0 10%,20% 2%,50% 0,80% 2%,100% 10%,100% 100%,0 100%);
 }
-#fineprint #fp-window[aria-expanded=true]::after { scale:1 1; }
-#fp-window[aria-expanded=true] + #counter-slip + #fp-grille { visibility:hidden; }
-#counter-slip { --x:788; --y:390; --w:88; background:#efddb5; color:#50281b; font:bold 2cqw Georgia; height:6%; border:1px solid; }
 #policy {
   position:relative; width:min(88vw,59dvh); background:#e9d5ab; border:4px double #623f25;
   padding:3vmin; font:min(4vw,2.7dvh)/1.55 Georgia,serif; box-shadow:inset 0 0 5vmin #844c273d;
