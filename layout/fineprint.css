@@ -8,11 +8,7 @@
 #fp-bill { --x:759; --y:512; --w:65.85; }
 #fp-calculator { --x:846; --y:462; --w:118.14; }
 #fp-bell { --x:972; --y:503; --w:59.07; }
-#fp-cabinet { --x:1085; --y:341; --w:136; }
-#fp-file0 { --x:1101; --y:363; --w:104.30; }
-#fp-file1 { --x:1101; --y:431; --w:104.30; }
-#fp-file2 { --x:1101; --y:498; --w:104.30; }
-#fp-file3 { --x:1101; --y:567; --w:104.30; }
+#fp-cabinet { height:39.426%; --x:1085; --y:341; --w:136; }
 
 #fineprint::before, #fineprint::after {
   content: "";

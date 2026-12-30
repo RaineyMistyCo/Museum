@@ -57,34 +57,64 @@ main:has(#near .chest:not([hidden])) .scene { visibility:visible; }
 .chest { position:absolute; filter:none; transform-origin:0 0; }
 .drawer { position:absolute; width:100%; }
 .drawer.open { z-index:2; }
-.drawer.open::before {
-  content:""; position:absolute; inset:0 -3% 0;
-  background:linear-gradient(90deg,#9a6740 4%,transparent 4% 96%,#9a6740 96%),
-    linear-gradient(#190e07,#64442c 45%,#352112);
-  clip-path:polygon(3% 0,97% 0,100% 54%,0 54%);
+.front { position:absolute; inset:0; width:100%; height:100%; transform-origin:center top; }
+.front img,.door img,#files>img,#fp-cabinet>img:first-child,#h-box img,
+.scene [data-drawer] img:not(.door) { width:100%; height:100%; }
+.scene [data-drawer], #h-box { grid-template:100% / 100%; }
+.scene [data-drawer]:hover { filter:none !important; }
+.tray {
+  position:absolute; top:-1%; left:-15%; width:130%; height:210%;
+  transform-origin:center top; scale:1 0;
+  background:url('../assets/props/tray.webp') center / 100% 100% no-repeat;
+  display:flex; padding:9% 15% 2%;
 }
-.front {
-  position:absolute; inset:auto 0 0; z-index:1; width:100%; height:100%;
+.open .tray { scale:1 1; }
+.open .front { translate:0 203%; scale:1.29 1.07; filter:drop-shadow(0 1.4cqw .65cqw #1b0b0588); }
+.front:hover,.door:hover { filter:brightness(1.09); }
+.door,#fineprint #fp-cabinet img.door {
+  position:absolute; top:5.5%; left:11%; width:79%; height:87%;
+  transform-origin:right center; z-index:1;
 }
-.front img { width:100%; height:100%; }
-.open .front {
-  translate:0 44%; scale:1.055 1.06; filter:drop-shadow(0 1cqw .3cqw #170c0699);
+#files .door { grid-template:100% / 100%; }
+#files .door[aria-expanded=true] { transform:perspective(360cqw) rotateY(147deg); }
+.shelf { position:absolute; left:14%; width:72%; height:22%; display:flex; }
+.chest [data-place] { position:relative; width:50%; height:100%; }
+.chest [data-place] img { position:absolute; width:82%; height:77%; object-fit:contain; filter:drop-shadow(.6cqw 1.1cqw .5cqw #23120899); }
+.shelf [data-place] img { bottom:0; object-position:center bottom; }
+.tray [data-place] img { rotate:-12deg; }
+.carving { position:absolute; width:29%; aspect-ratio:1; left:35.5%; top:24%; opacity:.8; pointer-events:none; }
+.carving i { display:grid; place-items:center; }
+.carving::before { content:""; position:absolute; inset:11%; border-radius:50%; border:.4cqw solid #462915; }
+:is(#dial,#clock).aligned::before {
+  content:""; position:absolute; inset:57% 39% 24%;
+  background:url("../assets/hall/rain.svg") center/contain no-repeat;
+  mix-blend-mode:multiply;
 }
-.sheet {
-  position:absolute; inset:2% 25% auto; height:43%; rotate:-2deg;
-  padding-bottom:1%; font:max(12px,5cqw) Georgia,"Songti SC",serif; color:#3c2719;
-  background:#e9d6aa; border:.36cqw solid #22140d;
-  box-shadow:1cqw -.6cqw #bf9659,1.2cqw -.85cqw #20130b,inset 0 0 2cqw #a5743f66;
-}
-#drawers .sheet { font-size:clamp(11px,4cqw,25px); width:40%; left:30%; }
-.drawer:nth-child(even) .sheet { rotate:2deg; }
-.sheet:hover { translate:0 -4%; }
-.front:hover { filter:brightness(1.09); }
+main:not(:has([data-hand=h-card])) [data-place=h-card] { visibility:hidden; }
+.tray [data-place]:nth-child(2) img { rotate:13deg; }
+.chest [data-occupant]:hover img { filter:brightness(1.13); }
 @media (prefers-reduced-motion:no-preference) {
-  .front { transition:translate .26s ease-out,scale .26s; }
-  .sheet { animation:reveal .26s; }
+  .tray,.front { transition:scale .33s ease-out,translate .33s ease-out; }
+  #files .door { transition:transform .44s ease-in-out; }
 }
-@keyframes reveal { from { opacity:0; translate:0 40%; } }
+.scene .table-spot {
+  position:absolute; left:calc(var(--x)*100% / 1672); top:calc(var(--y)*100% / 941);
+  width:calc(var(--w)*100% / 1672);
+}
+.scene .table-spot img { position:absolute; height:100%; object-fit:contain; object-position:center bottom; }
+main:not(:has(.carrying)) [data-place]:not([data-occupant]) { visibility:hidden; }
+main:has(.carrying) [data-place]:not([data-occupant])::after {
+  content:""; position:absolute; bottom:5%; width:80%; height:22%; border:1px dashed #ffe7ab;
+  border-radius:50%; background:#ffe7ab25;
+}
+main:has(#near .chest:not([hidden])) #inventory { visibility:visible; }
+#inventory { z-index:3; max-height:78dvh; overflow:auto; scrollbar-width:none; }
+#inventory:has(:nth-child(7)) { display:grid; grid-template-columns:repeat(2,1fr); }
+@media (max-aspect-ratio:10/9),(max-height:620px) {
+  #inventory { max-width:76vw; }
+  #inventory:has(:nth-child(7)) { display:flex; }
+  #inventory button { flex:none; }
+}
 
 /* The pivot on the right and the paper slot match machine.webp. */
 #machine { width:min(83vw,67dvh); translate:-6% 11%; }
@@ -163,17 +193,26 @@ main:has(#near .chest:not([hidden])) .scene { visibility:visible; }
 #inventory button { touch-action:none; }
 #inventory img { pointer-events:none; }
 #clock,#dial {
-  container-type:inline-size; aspect-ratio:1; border-radius:50%; color:#1b140d;
-  background:radial-gradient(circle,#f6ead1,#d6c3a3 61%,#a0886f 64%,#17110c 64.5% 65%,#63503e 66% 68%,#130d09 69%);
+  aspect-ratio:1; border-radius:50%; background:url('../assets/props/clock.webp') center/100% 100%;
 }
-#dial { width:min(79vw,71dvh); touch-action:none; }
-:is(#clock,#dial) span { position:absolute; translate:-50% -50%; font:11cqw Georgia,serif; pointer-events:none; }
-:is(#clock,#dial) :is(.hour,.minute) {
-  position:absolute; left:44%; width:12%; bottom:50%; height:25%; transform-origin:center bottom;
-  background:linear-gradient(90deg,transparent 42%,#19120b 42% 58%,transparent 58%);
+#dial { width:min(79vw,71dvh); }
+:is(#clock,#dial,.carving) :is(.hour,.minute) {
+  position:absolute; left:43%; width:14%; bottom:45%; height:28%; transform-origin:50% 82.14%;
 }
-:is(#clock,#dial) .minute { height:34%; }
-:is(#clock,#dial)::after { content:""; position:absolute; inset:46%; border-radius:50%; background:#17100c; pointer-events:none; }
+:is(#clock,#dial,.carving) .minute { bottom:43%; height:39.2%; }
+:is(#clock,#dial,.carving) svg { width:100%; height:100%; position:absolute; fill:#29231a; stroke:#170d08; stroke-width:2; }
+:is(#clock,#dial,.carving) .minute svg { fill:#9d4834; width:72%; }
+:is(#clock,#dial,.carving) .hour { z-index:1; }
+:is(#clock,#dial,.carving)::after { content:""; position:absolute; inset:47%; z-index:2; border-radius:50%; background:#b0874a; box-shadow:0 0 0 1px #19130b; pointer-events:none; }
+/* Rotate each hit area around the pin, keeping the two tips independently reachable. */
+#dial button.hour, #dial button.minute {
+  top:27%; bottom:auto; height:10%; transform-origin:50% 23cqw;
+}
+#dial button.minute { top:17.8%; transform-origin:50% 32.2cqw; }
+#dial button svg { top:0; height:280%; pointer-events:none; }
+#dial button.minute svg { height:392%; }
+#dial button::before { content:""; position:absolute; inset:0 24% -90%; }
+#dial button.minute::before { bottom:-175%; }
 #dial button:hover { filter:drop-shadow(1px 1px 2px #874919); }
 #fineprint #fp-window::after {
   content:""; position:absolute; inset:11% 5.5% 11%;
@@ -195,9 +234,12 @@ main:has(#near .chest:not([hidden])) .scene { visibility:visible; }
 #islands.zoom a { visibility:hidden; }
 #islands.zoom img { scale:2; }
 #mailbox { width:min(62vw,32dvh); }
-#slot { position:absolute; inset:20% 27% 72%; }
+#slot { position:absolute; inset:22% 27% 71%; }
 #slot img { width:100%; }
 #postcard #take-card { font:inherit; color:#80391d; text-decoration:underline; }
 #inventory:has(:nth-child(5)) button { width:min(11vw,5.8dvh,56px); }
-#take-sheet { font:inherit; text-decoration:underline; color:#733f20; }
-#inventory:has(:nth-child(6)) button { width:min(11vw,4.8dvh,50px); }
+#inventory:has(:nth-child(6)) button { width:clamp(34px,5.4dvh,50px); }
+@media (max-aspect-ratio:10/9) {
+  #inventory:has(:nth-child(7)) { display:grid; grid-template-columns:repeat(6,1fr); }
+  #inventory:has(:nth-child(6)) button { width:min(11vw,44px); }
+}

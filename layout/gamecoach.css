@@ -17,12 +17,8 @@ button:focus-visible, a:focus-visible { outline: 3px solid #fff3af; outline-offs
 #room button, #room > img, #desk { position: absolute; filter: drop-shadow(0 3px 1px #110a062c); }
 #room button { pointer-events: auto; transition: filter .18s, transform .18s; }
 #room button img, #desk img { width: 100%; }
-/* Cover the original bookmark and book edge on the bare table. */
-#desk::before, #desk::after {
-  content:""; position:absolute; left:87%; top:1%; width:6%; height:11%;
-  background:url("../assets/gamecoach/desk.png") 46% 1% / 1667% auto;
-}
-#desk::after { left:83%; top:17%; width:4%; height:7%; background-position:46% 18.3%; background-size:2500% auto; }
+#desk img { height:100%; }
+#desk { height:23.06%; }
 #room button::before { content:""; position:absolute; inset:-3px; }
 #room #keyboard, #room #mouse, #room [id^=drawer] { filter: none; }
 #room #monitor::after {

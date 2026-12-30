@@ -1,4 +1,4 @@
-function createCloseups(inspect, post) {
+function createCloseups(inspect, post, chime) {
   'use strict';
   const $ = selector => document.querySelector(selector);
   const layer = $('#near');
@@ -7,83 +7,164 @@ function createCloseups(inspect, post) {
   let saved;
   try { saved = JSON.parse(localStorage.getItem(storageKey)); } catch {}
   const bag = $('#inventory');
-  const items = ['book', 'fp-lens', 'h-stamp', 'h-passport', 'h-card'];
-  const collected = new Set();
+  const items = ['book','fp-lens','h-stamp','h-passport','h-card'];
+  const props = {
+    disk:['软盘','drawers-0-0'], gear:['齿轮','drawers-1-1'],
+    key:['钥匙','files-0-0'], bottle:['玻璃瓶','files-1-1'],
+    wax:['封蜡','postal-0-0'], compass:['指南针','postal-2-1']
+  };
+  const icons = {};
+  const places = new Map();
   const state = {
     roles: Array.from({length:10},(_,i)=>[0,1,2,3,4].includes(saved?.roles?.[i])?saved.roles[i]:i%5),
-    time: Number.isInteger(saved?.time) ? saved.time : 600,
+    arrows: [0,1].map(i=>Number.isInteger(saved?.arrows?.[i]) ? saved.arrows[i]%12 : [10,0][i]),
     stamped: Boolean(saved?.stamped),
-    sheet: saved?.sheet,
+    locations: {},
     mail: Array.isArray(saved?.mail) && saved.mail.length===9 &&
       saved.mail.filter(Boolean).sort().join(',')==='guest,play,world' ? saved.mail : ['world',null,null,null,'guest',null,null,null,'play']
   };
   function save() {
-    try {
-      localStorage.setItem(storageKey, JSON.stringify({items:[...collected], ...state}));
-    } catch { /* The current visit still works without storage. */ }
+    try { localStorage.setItem(storageKey, JSON.stringify(state)); } catch {}
   }
-
-  const bagClick = id => {
-    if (hand===id) return release();
-    if (hand && [hand,id].includes('h-stamp') && [hand,id].some(item=>['h-card','h-passport'].includes(item))) return use(id);
-    hold(id);
-  };
-  function pickup(id, restoring) {
-    const source = $('#' + id);
-    const from = source.getBoundingClientRect();
-    const slot = document.createElement('button');
-    const icon = source.querySelector('img').cloneNode();
-    icon.alt = icon.alt.replace('拾取','选中');
-    slot.dataset.item = id;
-    slot.append(icon);
-    slot.onclick = () => bagClick(id);
-    slot.setAttribute('aria-pressed','false');
-    bag.append(slot);
-    bag.hidden = false;
-    source.hidden = true;
-    collected.add(id);
-    if (restoring) return;
-    slot.focus({preventScroll:true});
-    save();
-    if (!reduced.matches) {
-      const to = slot.getBoundingClientRect();
-      const dx = from.left + (from.width - to.width) / 2 - to.left;
-      const dy = from.top + (from.height - to.height) / 2 - to.top;
-      icon.animate([{transform:'translate(' + dx + 'px,' + dy + 'px) scale(1.4)'},{transform:'none'}],
-        {duration:410,easing:'ease-in-out'});
+  function register(place, button) {
+    button.dataset.place=place;
+    places.set(place,button);
+    button.onclick=()=>interact(place);
+  }
+  function interact(place) {
+    const occupant=Object.keys(state.locations).find(id=>state.locations[id]===place);
+    if (hand) {
+      if (occupant && use(occupant)) return;
+      if (place==='h-card' && hand!=='h-card') return;
+      if (occupant) state.locations[occupant]='bag';
+      state.locations[hand]=place;
+      release();
+      render();
+    } else if (occupant) {
+      if (occupant==='h-card') inspect('h-card');
+      else pickup(occupant);
     }
   }
-  for (const id of items.slice(0,4)) $('#' + id).onclick = () => pickup(id, false);
-  if (Array.isArray(saved?.items)) {
-    for (const id of new Set(saved.items)) if (items.includes(id)) pickup(id, true);
+  function render() {
+    bag.replaceChildren();
+    for(const [place,button] of places) {
+      button.replaceChildren();
+      button.removeAttribute('data-occupant');
+      button.setAttribute('aria-label','放下道具');
+      if (items.includes(place)) button.hidden=true;
+    }
+    for(const [id,place] of Object.entries(state.locations)) {
+      const icon=icons[id].cloneNode();
+      const original=items.includes(id) && place===id;
+      if (items.includes(id)) $('#'+id).hidden=!original;
+      if (original) continue;
+      if (place==='bag') {
+        const slot=document.createElement('button');
+        slot.dataset.item=id;
+        slot.setAttribute('aria-pressed',String(hand===id));
+        slot.onclick=()=>{
+          if (hand===id) return release();
+          if (hand && use(id)) return;
+          hold(id);
+        };
+        slot.append(icon);
+        bag.append(slot);
+      } else {
+        const button=places.get(place);
+        button.hidden=false;
+        button.dataset.occupant=id;
+        button.setAttribute('aria-label','拾取'+icon.alt);
+        button.append(icon);
+      }
+    }
+    for(const home of items) {
+      places.get(home).hidden=state.locations[home]===home;
+    }
+    bag.hidden=!bag.childElementCount;
+    save();
+  }
+  function pickup(id) {
+    const from=(state.locations[id]===id ? $('#'+id) : places.get(state.locations[id])).getBoundingClientRect();
+    state.locations[id]='bag';
+    render();
+    const slot=$('[data-item="'+id+'"]');
+    slot.focus({preventScroll:true});
+    if (!reduced.matches) {
+      const to=slot.getBoundingClientRect();
+      const dx=from.left+(from.width-to.width)/2-to.left;
+      const dy=from.top+(from.height-to.height)/2-to.top;
+      slot.firstChild.animate([{transform:'translate('+dx+'px,'+dy+'px) scale(1.4)'},{transform:'none'}],
+        {duration:360,easing:'ease-in-out'});
+    }
+  }
+  function restore() {
+    for(const id of items) {
+      const source=$('#'+id);
+      icons[id]=source.querySelector('img').cloneNode();
+      icons[id].alt=icons[id].alt.replace('拾取','');
+      if (id!=='h-card') source.onclick=()=>interact(id);
+      const spot=document.createElement('button');
+      spot.className='table-spot';
+      const style=getComputedStyle(source);
+      for(const name of ['--x','--y','--w']) spot.style.setProperty(name,style.getPropertyValue(name));
+      spot.style.aspectRatio={book:1.55,'h-card':2,'fp-lens':1.74,'h-stamp':.85,'h-passport':1.25}[id];
+      source.after(spot);
+      register(id,spot);
+    }
+    for(const [id,[name]] of Object.entries(props)) {
+      const img=new Image();
+      img.src='assets/props/'+id+'.webp';
+      img.alt=name;
+      icons[id]=img;
+    }
+    const used=new Set();
+    for(const id of Object.keys(icons)) {
+      const fallback=props[id]?.[1] || id;
+      let place=saved?.locations?.[id] ?? (saved?.items?.includes?.(id)?'bag':fallback);
+      if (place!=='bag' && (used.has(place) || (!places.has(place) || (place==='h-card' && id!=='h-card')))) place='bag';
+      state.locations[id]=place;
+      used.add(place);
+    }
+    render();
   }
 
   let origin, current;
   const world = $('.world');
   function frameDrawers(animate=false) {
     if (!current?.classList.contains('chest')) return;
-    world.style.transform = '';
-    const rows = [...current.children];
-    const rects = rows.map(row => $('#'+row.querySelector('.sheet').dataset.source).getBoundingClientRect());
-    const first = rects[0];
-    const height = rects.at(-1).bottom - first.top;
-    const bounds = layer.getBoundingClientRect();
-    const zoom = Math.min(bounds.width*.73/first.width, bounds.height*.54/height);
-    const left = (bounds.width-first.width*zoom)/2;
-    const top = bounds.height*.45-height*zoom/2;
-    const x = left-first.left*zoom, y = top-first.top*zoom;
-    const transform = 'translate('+x+'px,'+y+'px) scale('+zoom+')';
-    world.style.transform = transform;
-    world.inert = true;
-    Object.assign(current.style,{left:left+'px',top:top+'px',width:first.width*zoom+'px',height:height*zoom+'px'});
-    rows.forEach((row,i)=>{
-      row.style.top = (rects[i].top-first.top)*zoom+'px';
-      row.style.height = rects[i].height*zoom+'px';
+    // Measure the unscaled wall even if the last zoom is still in flight.
+    world.getAnimations().forEach(a=>a.cancel());
+    current.getAnimations().forEach(a=>a.cancel());
+    const cupboard=current.id==='files';
+    const rows=cupboard ? [current] : [...current.children];
+    const old=world.style.transform;
+    const oldTop=current.offsetTop;
+    world.style.transform='';
+    const rects=rows.map(row=>$('#'+row.dataset.source).getBoundingClientRect());
+    const first=rects[0];
+    const height=rects.at(-1).bottom-first.top;
+    const bounds=layer.getBoundingClientRect();
+    const zoom=Math.min(bounds.width*(cupboard ? .52:.65)/first.width,bounds.height*(cupboard ? .69:.52)/height);
+    const width=first.width*zoom;
+    const left=(bounds.width-width)/2-(cupboard?width*.32:0);
+    const index=rows.findIndex(row=>row.classList.contains('open'));
+    const top=index<0 ? bounds.height*.45-height*zoom/2 :
+      bounds.height*.45-width*.46-(rects[index].top-first.top)*zoom;
+    const x=left-first.left*zoom, y=top-first.top*zoom;
+    const transform='translate('+x+'px,'+y+'px) scale('+zoom+')';
+    world.style.transform=transform;
+    world.inert=true;
+    Object.assign(current.style,{left:left+'px',top:top+'px',width:width+'px',height:height*zoom+'px'});
+    if (!cupboard) rows.forEach((row,i)=>{
+      row.style.top=(rects[i].top-first.top)*zoom+'px';
+      row.style.height=rects[i].height*zoom+'px';
     });
     if (animate && !reduced.matches) {
-      const timing={duration:320,easing:'ease-out'};
-      world.animate([{transform:'none'},{transform}],timing);
-      current.animate([{transform:'translate('+(first.left-left)+'px,'+(first.top-top)+'px) scale('+1/zoom+')'},{transform:'none'}],timing);
+      const timing={duration:330,easing:'ease-out'};
+      world.animate([{transform:old||'none'},{transform}],timing);
+      const start=old ? 'translateY('+(oldTop-top)+'px)' :
+        'translate('+(first.left-left)+'px,'+(first.top-top)+'px) scale('+1/zoom+')';
+      current.animate([{transform:start},{transform:'none'}],timing);
     }
   }
   window.addEventListener('resize',()=>frameDrawers());
@@ -98,6 +179,7 @@ function createCloseups(inspect, post) {
   }
   function close() {
     if (!current) return;
+    current.getAnimations().forEach(a=>a.cancel());
     layer.hidden = current.hidden = true;
     world.getAnimations().forEach(a=>a.cancel());
     world.style.transform = '';
@@ -120,8 +202,9 @@ function createCloseups(inspect, post) {
     hand = id;
     for (const slot of bag.children) slot.setAttribute('aria-pressed', String(slot.dataset.item===id));
     held.hidden = !id;
-    if (id==='sheet') held.src='assets/fineprint/eob.png';
-    else if (id) held.src = $('#' + id + ' img').src;
+    bag.classList.toggle('carrying',Boolean(id));
+    bag.dataset.hand=id;
+    if (id) held.src=icons[id].src;
   }
   function release() {
     if (!hand) return false;
@@ -155,11 +238,14 @@ function createCloseups(inspect, post) {
     const {moved,slot}=drag;
     drag=null;
     if (!moved) return;
-    const target=document.elementFromPoint(e.clientX,e.clientY)?.closest('.scene button,[data-item]');
+    const target=document.elementFromPoint(e.clientX,e.clientY)?.closest('.scene button,[data-item],[data-place]');
     const skip=event=>{event.stopImmediatePropagation();};
     slot.addEventListener('click',skip,{capture:true,once:true});
     setTimeout(()=>slot.removeEventListener('click',skip,true),350);
-    if (target && target!==slot) use(target.dataset.item || target.id);
+    if (target && target!==slot) {
+      if (target.dataset.place) interact(target.dataset.place);
+      else if (!use(target.dataset.item || target.id) && items.includes(target.id)) interact(target.id);
+    }
   });
   document.addEventListener('pointercancel',()=>{drag=null;});
   document.addEventListener('click',e=>{
@@ -167,23 +253,14 @@ function createCloseups(inspect, post) {
   });
   function use(id) {
     if (!hand) return false;
-    if (hand==='sheet') {
-      const paper = papers.get(state.sheet);
-      if (paper && (id===paper.destination || id===state.sheet)) {
-        const source = state.sheet;
-        release();
-        storeSheet(null);
-        if (id===source) inspect(source);
-        else if (id==='monitor') inspect('book',['训练笔记','book',paper.sheet.textContent+' · 写下下一局的练习目标。','notes']);
-        else if (id==='fp-window') {
-          windowOpen(true);
-          inspect(source==='fp-file0' ? 'receipt' : source);
-        } else inspect('h-box');
-      }
-      return true;
-    }
     const target = hand + ':' + id;
     const action = {
+      'disk:monitor':()=>inspect('drawer0'),
+      'gear:clock':()=>open(clock,dial),
+      'compass:h-map':()=>map(true),
+      'wax:h-card':()=>{post.stamp();inspect('h-card');},
+      'key:fp-window':()=>windowOpen(true),
+      'bottle:fp-contract':()=>policy(true),
       'book:monitor': () => inspect($('#room').classList.contains('off') ? 'monitor' : 'book'),
       'fp-lens:fp-contract': () => policy(true),
       'fp-lens:h-map': () => map(true),
@@ -198,7 +275,7 @@ function createCloseups(inspect, post) {
       release();
       action();
     }
-    return true;
+    return Boolean(action);
   }
   function passport() {
     inspect('h-passport');
@@ -206,12 +283,15 @@ function createCloseups(inspect, post) {
   }
   document.querySelector('main').addEventListener('click', e => {
     const target = e.target.closest('.scene button');
-    if (target && use(target.id)) e.stopPropagation();
+    if (target && hand && !target.dataset.place && !target.hasAttribute('data-drawer')) {
+      if (!use(target.id) && items.includes(target.id)) interact(target.id);
+      e.stopPropagation();
+    }
     else if (e.target.matches('main,#near')) release();
   },true);
   $('#take-card').onclick = () => {
     $('#take-card').closest('dialog').close();
-    if (!collected.has('h-card')) pickup('h-card', false);
+    if (state.locations['h-card']!=='bag') pickup('h-card');
     hold('h-card');
   };
   function deliver() {
@@ -220,11 +300,8 @@ function createCloseups(inspect, post) {
     $('#slot').append(card);
     if (!reduced.matches) card.animate([{translate:'0 80%',rotate:'-9deg'},{translate:'0 0',rotate:'0deg'}],400);
     post.post();
-    collected.delete('h-card');
-    $('[data-item="h-card"]').remove();
-    bag.hidden = !bag.childElementCount;
-    $('#h-card').hidden = false;
-    save();
+    state.locations['h-card']='h-card';
+    render();
     setTimeout(()=>card.remove(),900);
   }
   $('#slot').onclick = () => inspect('h-box');
@@ -301,87 +378,68 @@ function createCloseups(inspect, post) {
   }
   arrange();
 
-  const papers = new Map();
-  const paperSlot = document.createElement('button');
-  paperSlot.dataset.item = 'sheet';
-  paperSlot.innerHTML = '<img src="assets/fineprint/eob.png" alt="">';
-  paperSlot.onclick = () => bagClick('sheet');
-  function storeSheet(id) {
-    state.sheet = id;
-    const paper = papers.get(id);
-    paperSlot.remove();
-    for (const [key, entry] of papers) {
-      entry.sheet.hidden = key===id || !entry.sheet.parentElement.classList.contains('open');
+  function slots(container,name) {
+    for(let i=0;i<2;i++) {
+      const spot=document.createElement('button');
+      register(name+'-'+i,spot);
+      container.append(spot);
     }
-    if (paper) {
-      paperSlot.setAttribute('aria-label',paper.sheet.textContent);
-      bag.append(paperSlot);
-    }
-    bag.hidden = !bag.childElementCount;
-    save();
   }
-  function offerSheet(id) {
-    const button = $('#take-sheet');
-    const paper = papers.get(id);
-    button.hidden = !paper;
-    if (!paper) return;
-    button.textContent = '拿到' + ({monitor:'电脑', 'fp-window':'窗口', 'h-box':'邮筒'})[paper.destination] + '去';
-    button.onclick = () => {
-      button.closest('dialog').close();
-      close();
-      storeSheet(id);
-      hold('sheet');
-    };
-  }
-  // Each drawer reveals a separate sheet. Its handle always stays in reach.
-  function chest(selector, prefix, labels) {
-    const cabinet = $(selector);
+  function chest(id,prefix) {
+    const cabinet=$('#'+id);
     function pull(row) {
-      const previous = cabinet.querySelector('.open');
-      if (previous) {
-        previous.classList.remove('open');
-        previous.querySelector('.front').setAttribute('aria-expanded', 'false');
-        previous.querySelector('.sheet').hidden = true;
-      }
-      if (row && row !== previous) {
-        row.classList.add('open');
-        row.querySelector('.front').setAttribute('aria-expanded', 'true');
-        const sheet = row.querySelector('.sheet');
-        sheet.hidden = sheet.dataset.source===state.sheet;
+      for(const child of cabinet.children) {
+        const opened=child===row && !child.classList.contains('open');
+        child.classList.toggle('open',opened);
+        child.querySelector('.front').setAttribute('aria-expanded',String(opened));
+        child.querySelector('.tray').inert=!opened;
       }
     }
-    labels.forEach((label, i) => {
-      const trigger = $('#' + prefix + i);
-      const row = document.createElement('div');
-      const front = document.createElement('button');
-      const sheet = document.createElement('button');
-      row.className = 'drawer';
-      front.className = 'front';
-      front.setAttribute('aria-label', trigger.querySelector('img').alt);
-      front.setAttribute('aria-expanded','false');
-      trigger.dataset.drawer = '';
+    for(let i=0;i<3;i++) {
+      const trigger=$('#'+prefix+i);
+      const row=document.createElement('div');
+      const front=document.createElement('button');
+      const tray=document.createElement('div');
+      row.className='drawer';
+      row.dataset.source=trigger.id;
+      front.className='front';
+      front.setAttribute('aria-label',['上层抽屉','中层抽屉','下层抽屉'][i]);
+      trigger.dataset.drawer='';
       front.append(trigger.querySelector('img').cloneNode());
-      sheet.className = 'sheet';
-      sheet.textContent = label;
-      sheet.dataset.source = trigger.id;
-      papers.set(trigger.id,{sheet, destination:prefix==='drawer'?'monitor':prefix==='fp-file'?'fp-window':'h-box'});
-      sheet.hidden = true;
-      front.onclick = () => pull(row);
-      sheet.onclick = () => inspect(trigger.id);
-      row.append(front, sheet);
+      tray.className='tray';
+      slots(tray,id+'-'+i);
+      front.onclick=()=>{pull(row);frameDrawers(true);};
+      row.append(tray,front);
       cabinet.append(row);
-      trigger.onclick = () => {
+      trigger.onclick=()=>{
         pull(null);
-        open(trigger, cabinet);
-        pull(row);
+        open(trigger,cabinet);
       };
-    });
+    }
   }
-  chest('#drawers', 'drawer', ['选人手记', '教练手记', '训练手记']);
-  chest('#files', 'fp-file', ['Aurora', 'Mosaic', '治疗费用', '核算方法']);
-
-  chest('#postal', 'h-drawer', ['名片','邮局手记','回程船票']);
-  if (papers.has(state.sheet)) storeSheet(state.sheet);
+  chest('drawers','drawer');
+  chest('postal','h-drawer');
+  const files=$('#files');
+  const door=files.querySelector('.door');
+  files.dataset.source='fp-cabinet';
+  $('#fp-cabinet').dataset.drawer='';
+  for(let i=0;i<3;i++) {
+    const shelf=document.createElement('div');
+    shelf.className='shelf';
+    shelf.style.top=[9,36,64][i]+'%';
+    slots(shelf,'files-'+i);
+    files.append(shelf);
+  }
+  function swing(opened) {
+    door.setAttribute('aria-expanded',String(opened));
+    for(const shelf of files.querySelectorAll('.shelf')) shelf.inert=!opened;
+  }
+  door.onclick=()=>swing(door.getAttribute('aria-expanded')!=='true');
+  $('#fp-cabinet').onclick=()=>{
+    swing(false);
+    open($('#fp-cabinet'),files);
+  };
+  restore();
 
   // Both views use the same fixed sockets and five position symbols.
   const names = ['上单','打野','中单','射手','辅助'];
@@ -413,54 +471,44 @@ function createCloseups(inspect, post) {
 
   const dial=$('#dial');
   const clock=$('#clock');
-  for (const face of [dial,clock]) {
-    for(let i=1;i<=12;i++) {
-      const n=document.createElement('span');
-      n.textContent=i;
-      n.style.left=(50+37*Math.sin(i*Math.PI/6))+'%';
-      n.style.top=(50-37*Math.cos(i*Math.PI/6))+'%';
-      face.append(n);
-    }
-    for(const kind of ['hour','minute']) {
-      const hand=document.createElement(face===dial?'button':'i');
-      hand.className=kind;
-      hand.setAttribute('aria-label',kind==='hour'?'拨动时针':'拨动分针');
-      face.append(hand);
-    }
-  }
-  function showTime() {
+  // The carving in the lower drawer uses the same two arrow shapes.
+  const combination=[8,2];
+  function paintDial() {
+    const aligned=combination.every((value,i)=>state.arrows[i]===value);
+    if (aligned && !dial.classList.contains('aligned') && current===dial) chime();
     for(const face of [dial,clock]) {
-      face.querySelector('.hour').style.rotate=state.time/2+'deg';
-      face.querySelector('.minute').style.rotate=state.time*6+'deg';
+      face.classList.toggle('aligned',aligned);
+      face.querySelector('.hour').style.rotate=state.arrows[0]*30+'deg';
+      face.querySelector('.minute').style.rotate=state.arrows[1]*30+'deg';
     }
-    clock.setAttribute('aria-label','时钟 '+(Math.floor(state.time/60)||12)+'时'+state.time%60+'分');
+    clock.setAttribute('aria-label','机关钟，指向'+state.arrows.map(n=>n||12).join('和'));
   }
-  showTime();
+  for(const face of [dial,clock]) {
+    ['hour','minute'].forEach((kind,i)=>{
+      const arrow=document.createElement(face===dial?'button':'i');
+      arrow.className=kind;
+      arrow.setAttribute('aria-label',i?'转动红箭头':'转动黑箭头');
+      arrow.innerHTML='<svg viewBox="0 0 48 180" preserveAspectRatio="none" aria-hidden="true"><path d="M24 3L44 55 30 46 28 147 37 161 24 177 11 161 20 147 18 47 4 55Z"/></svg>';
+      if (face===dial) arrow.onclick=()=>{
+        state.arrows[i]=(state.arrows[i]+1)%12;
+        paintDial();
+        save();
+      };
+      face.append(arrow);
+    });
+  }
+  const carving=document.createElement('div');
+  carving.className='carving';
+  for(const [i,arrow] of [...dial.children].entries()) {
+    const mark=document.createElement('i');
+    mark.className=arrow.className;
+    mark.style.rotate=combination[i]*30+'deg';
+    mark.append(arrow.firstChild.cloneNode(true));
+    carving.append(mark);
+  }
+  $('#drawers .drawer:last-child .tray').prepend(carving);
+  paintDial();
   clock.onclick=()=>open(clock,dial);
-  let moving;
-  dial.onpointerdown=e=>{
-    if (!e.target.matches('button')) return;
-    delete e.target.dataset.drag;
-    moving=e.target;
-    moving.setPointerCapture(e.pointerId);
-  };
-  dial.onpointermove=e=>{
-    if (!moving || !moving.hasPointerCapture(e.pointerId) || !e.buttons) return;
-    const r=dial.getBoundingClientRect();
-    const angle=Math.atan2(e.clientX-r.x-r.width/2,r.y+r.height/2-e.clientY)/(Math.PI*2)+1;
-    state.time=moving.className==='hour' ? Math.round(angle*12)%12*60+state.time%60 :
-      Math.floor(state.time/60)*60+Math.round(angle*60)%60;
-    moving.dataset.drag='1';
-    showTime();
-  };
-  dial.onpointerup=dial.onpointercancel=()=>{moving=null;save();};
-  dial.onclick=e=>{
-    if (!e.target.matches('button')) return;
-    if (e.target.dataset.drag) { delete e.target.dataset.drag; return; }
-    state.time=(state.time+(e.target.className==='hour'?60:5))%720;
-    showTime();
-    save();
-  };
 
   const machine = $('#machine');
   const slip = $('#receipt');
@@ -493,7 +541,7 @@ function createCloseups(inspect, post) {
     ['账单　$' + printed, 'fp-calculator', 'Fineprint · 模拟账单\n\n手动录入金额　$' + printed] : null);
   return {
     get active() { return Boolean(current); },
-    close, release, offerSheet,
+    close, release,
     ring() { state.waiting = true; windowOpen(true); },
     keydown(e) {
       if (current !== machine) return;

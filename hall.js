@@ -21,9 +21,6 @@ function createHallPost() {
     play: ['来自游戏室', 'play', '上次的游戏还没打完。卡带留给你，下一局你先。', ['Play']],
     cards: ['Tingxu Chen', 'cards', 'RaineyMisty & Co.', ['Profile']],
     card: letter,
-    drawer0: ['名片','cards','Tingxu Chen · RaineyMisty & Co.', ['Profile']],
-    drawer1: ['邮局手记','card','桌上的明信片可以写字。拿起木柄印章，盖在明信片上，再把它投入红色邮筒。', []],
-    drawer2: ['回程船票','map','目的地　Hall', ['Hall']],
     box: ['红色邮筒','box','投入的明信片只留在这台设备。', ['Hall']],
     passport: ['旅行护照', 'passport', '', []]
   };

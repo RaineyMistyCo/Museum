@@ -38,7 +38,7 @@ const assert = require('node:assert/strict');
       else await page.mouse.up();
       await page.waitForSelector('#notes textarea');
       await tap('dialog:not(#menu) form button');
-      for (const [source,prop] of [['drawer0','drawers'],['fp-file0','files'],['h-drawer0','postal']]) {
+      for (const [source,prop] of [['drawer0','drawers'],['fp-cabinet','files'],['h-drawer0','postal']]) {
         await tap('#'+source);
         if (touch) await page.setViewportSize({width:844,height:390});
         await page.waitForFunction(([id,prop])=>{
@@ -48,7 +48,7 @@ const assert = require('node:assert/strict');
           return Math.abs(r.left-p.left)<1 && Math.abs(r.width-p.width)<1 &&
             bg.left<=0 && bg.right>=innerWidth;
         },[source,prop]);
-        assert.equal(await page.locator('#'+prop+' .front img').first().getAttribute('src'),
+        if(prop!=='files') assert.equal(await page.locator('#'+prop+' .front img').first().getAttribute('src'),
           await page.locator('#'+source+' img').getAttribute('src'));
         await tap('#back');
         await page.setViewportSize(viewport);

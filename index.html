@@ -26,7 +26,7 @@
       <svg class="wires" aria-hidden="true" viewBox="0 0 1672 941">
         <path d="M933 547Q946 625 1002 640 M957 548Q946 648 1003 655"/>
       </svg>
-      <div id="desk"><img src="assets/gamecoach/desk.png" alt=""></div>
+      <div id="desk"><img src="assets/props/workdesk.webp" alt=""></div>
       <svg class="wires" aria-hidden="true" viewBox="0 0 1672 941">
         <path d="M650 516C673 528 686 507 700 519Q705 524 696 530 M881 476C897 496 920 479 936 496Q945 508 966 508"/>
       </svg>
@@ -38,9 +38,9 @@
       <button id="headset"><img src="assets/gamecoach/headset.png" alt="教练分析"></button>
       <button id="book"><img src="assets/gamecoach/book.png" alt="拾取训练笔记"></button>
       <button id="tower" aria-pressed="true"><img src="assets/gamecoach/tower.png" alt="主机电源"></button>
-      <button id="drawer0"><img src="assets/gamecoach/drawer0.png" alt="上层抽屉"></button>
-      <button id="drawer1"><img src="assets/gamecoach/drawer1.png" alt="中层抽屉"></button>
-      <button id="drawer2"><img src="assets/gamecoach/drawer2.png" alt="下层抽屉"></button>
+      <button id="drawer0"><img src="assets/props/work0.webp" alt="上层抽屉"></button>
+      <button id="drawer1"><img src="assets/props/work1.webp" alt="中层抽屉"></button>
+      <button id="drawer2"><img src="assets/props/work2.webp" alt="下层抽屉"></button>
     </section>
     <section class="scene" id="fineprint" hidden aria-label="Fineprint">
       <button id="fp-sign"><img src="assets/fineprint/sign.png" alt="Fineprint 项目"></button>
@@ -48,17 +48,16 @@
       <button id="fp-window" aria-label="开关窗口" aria-expanded="false"><img src="assets/fineprint/window.png" alt=""></button>
       <button id="counter-slip" hidden> $120 </button>
       <img id="fp-grille" src="assets/fineprint/grille.png" alt="">
-      <img id="fp-counter" src="assets/fineprint/counter.png" alt="">
+      <img id="fp-counter" src="assets/props/counter.webp" alt="">
       <button id="fp-lens"><img src="assets/fineprint/lens.png" alt="拾取放大镜"></button>
       <button id="fp-eob"><img src="assets/fineprint/eob.png" alt="保险公司结算说明"></button>
       <button id="fp-bill"><img src="assets/fineprint/bill.png" alt="医院账单"></button>
       <button id="fp-calculator"><img src="assets/fineprint/calculator.png" alt="靠近打字机"></button>
       <button id="fp-bell"><img src="assets/fineprint/bell.png" alt="按铃"></button>
-      <img id="fp-cabinet" src="assets/fineprint/cabinet.png" alt="">
-      <button id="fp-file0"><img src="assets/fineprint/file0.png" alt="第一层档案"></button>
-      <button id="fp-file1"><img src="assets/fineprint/file1.png" alt="第二层档案"></button>
-      <button id="fp-file2"><img src="assets/fineprint/file2.png" alt="第三层档案"></button>
-      <button id="fp-file3"><img src="assets/fineprint/file3.png" alt="第四层档案"></button>
+      <button id="fp-cabinet" aria-label="靠近木柜">
+        <img src="assets/props/cupboard.webp" alt="">
+        <img class="door" src="assets/props/door.webp" alt="">
+      </button>
     </section>
     <section class="scene" id="hall" hidden aria-label="Hall">
       <button id="h-sign"><img src="assets/hall/sign.png" alt="RaineyMisty & Co."></button>
@@ -69,16 +68,16 @@
         <img id="h-guest" src="assets/hall/guest.png" alt="">
         <img id="h-play" src="assets/hall/play.png" alt="">
       </button>
-      <img id="h-desk" src="assets/hall/desk.png" alt="">
+      <img id="h-desk" src="assets/props/postdesk.webp" alt="">
       <img id="h-quill" src="assets/hall/quill.png" alt="">
       <button id="h-cards"><img src="assets/hall/cards.png" alt="名片"></button>
       <button id="h-card"><img src="assets/hall/card.png" alt="明信片"></button>
       <button id="h-stamp"><img src="assets/hall/stamp.png" alt="拾取雨云印章"></button>
       <button id="h-passport"><img src="assets/hall/passport.png" alt="拾取旅行护照"></button>
-      <button id="h-box"><img src="assets/hall/box.png" alt="红色邮筒"></button>
-      <button id="h-drawer0"><img src="assets/hall/drawer0.png" alt="抽屉 0"></button>
-      <button id="h-drawer1"><img src="assets/hall/drawer1.png" alt="抽屉 1"></button>
-      <button id="h-drawer2"><img src="assets/hall/drawer2.png" alt="抽屉 2"></button>
+      <button id="h-box"><img src="assets/props/postbox.webp" alt="红色邮筒"></button>
+      <button id="h-drawer0"><img src="assets/props/postal0.webp" alt="抽屉 0"></button>
+      <button id="h-drawer1"><img src="assets/props/postal1.webp" alt="抽屉 1"></button>
+      <button id="h-drawer2"><img src="assets/props/postal2.webp" alt="抽屉 2"></button>
     </section>
     </div>
     <div class="guides" aria-hidden="true"></div>
@@ -98,14 +97,17 @@
         <img src="assets/fineprint/lens.png" alt="" hidden>
       </article>
       <div class="prop" id="mailbox" hidden>
-        <img src="assets/hall/box.png" alt="红色邮筒">
+        <img src="assets/props/postbox.webp" alt="红色邮筒">
         <button id="slot" aria-label="查看投信口"></button>
       </div>
       <div id="tactics" class="prop" hidden role="group" aria-label="战术板">
         <img src="assets/gamecoach/slate.webp" alt="">
       </div>
       <div id="drawers" class="prop chest" hidden role="group" aria-label="书桌抽屉"></div>
-      <div id="files" class="prop chest" hidden role="group" aria-label="档案柜"></div>
+      <div id="files" class="prop chest" hidden role="group" aria-label="木柜">
+        <img src="assets/props/cupboard.webp" alt="">
+        <button class="door" aria-label="开关柜门" aria-expanded="false"><img src="assets/props/door.webp" alt=""></button>
+      </div>
       <div id="machine" class="prop" hidden role="group" aria-label="打字机">
         <img src="assets/fineprint/machine.webp" alt="">
         <button id="receipt" aria-label="查看核对单" disabled><span>Fineprint</span><strong></strong></button>
@@ -142,7 +144,6 @@
       <img id="detail" alt="">
       <h2 id="title"></h2>
       <p id="text"></p>
-      <button id="take-sheet" hidden>拿起</button>
       <div id="fine-links" hidden>
         <a href="https://raineymisty.github.io/Fineprint/" target="_blank" rel="noopener noreferrer">打开 Fineprint ↗</a>
         <a href="https://github.com/RaineyMisty/Fineprint" target="_blank" rel="noopener noreferrer">项目仓库 ↗</a>
@@ -178,7 +179,7 @@
     <nav aria-label="选择作品">
       <button aria-controls="room" aria-current="page"><img src="assets/gamecoach/monitor.png" alt="">GameCoach</button>
       <button aria-controls="fineprint"><img src="assets/fineprint/calculator.png" alt="">Fineprint</button>
-      <button aria-controls="hall"><img src="assets/hall/box.png" alt="">Hall</button>
+      <button aria-controls="hall"><img src="assets/props/postbox.webp" alt="">Hall</button>
     </nav>
     <nav aria-label="跨站导航">
       <a href="https://www.raineymisty.com/">前往 Hall ↗</a>
