@@ -132,7 +132,7 @@
     if (event.key === 'ArrowRight') turn(1);
   });
   let start;
-  $('main').addEventListener('touchstart', e => { start = !near.active && e.touches.length === 1 ? e.touches[0] : null; });
+  $('main').addEventListener('touchstart', e => { start = !near.active && !e.target.closest('#inventory') && e.touches.length === 1 ? e.touches[0] : null; });
   $('main').addEventListener('touchend', e => {
     if (!start) return;
     const dx = e.changedTouches[0].clientX - start.clientX;

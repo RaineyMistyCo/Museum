@@ -59,17 +59,49 @@ function createCloseups(inspect, post) {
   }
 
   let origin, current;
+  const world = $('.world');
+  function frameDrawers(animate=false) {
+    if (!current?.classList.contains('chest')) return;
+    world.style.transform = '';
+    const rows = [...current.children];
+    const rects = rows.map(row => $('#'+row.querySelector('.sheet').dataset.source).getBoundingClientRect());
+    const first = rects[0];
+    const height = rects.at(-1).bottom - first.top;
+    const bounds = layer.getBoundingClientRect();
+    const zoom = Math.min(bounds.width*.73/first.width, bounds.height*.54/height);
+    const left = (bounds.width-first.width*zoom)/2;
+    const top = bounds.height*.45-height*zoom/2;
+    const x = left-first.left*zoom, y = top-first.top*zoom;
+    const transform = 'translate('+x+'px,'+y+'px) scale('+zoom+')';
+    world.style.transform = transform;
+    world.inert = true;
+    Object.assign(current.style,{left:left+'px',top:top+'px',width:first.width*zoom+'px',height:height*zoom+'px'});
+    rows.forEach((row,i)=>{
+      row.style.top = (rects[i].top-first.top)*zoom+'px';
+      row.style.height = rects[i].height*zoom+'px';
+    });
+    if (animate && !reduced.matches) {
+      const timing={duration:320,easing:'ease-out'};
+      world.animate([{transform:'none'},{transform}],timing);
+      current.animate([{transform:'translate('+(first.left-left)+'px,'+(first.top-top)+'px) scale('+1/zoom+')'},{transform:'none'}],timing);
+    }
+  }
+  window.addEventListener('resize',()=>frameDrawers());
   function open(button, prop) {
     origin = button;
     current = prop;
     layer.hidden = prop.hidden = false;
     $('#back').focus({preventScroll:true});
+    if (prop.classList.contains('chest')) return frameDrawers(true);
     if (!reduced.matches) prop.animate([{scale:'.92',opacity:.35},{scale:'1',opacity:1}],
       {duration:220,easing:'ease-out'});
   }
   function close() {
     if (!current) return;
     layer.hidden = current.hidden = true;
+    world.getAnimations().forEach(a=>a.cancel());
+    world.style.transform = '';
+    world.inert = false;
     current = null;
     chosen=-1;
     arrange();
@@ -96,9 +128,42 @@ function createCloseups(inspect, post) {
     hold('');
     return true;
   }
+  function follow(e) {
+    const size=held.offsetWidth;
+    const x=e.clientX + (e.clientX+size+8>innerWidth ? -size-6 : 6);
+    const y=e.clientY - (e.pointerType==='touch' ? size+15 : size*.38);
+    held.style.transform='translate('+Math.max(0,x)+'px,'+Math.max(0,Math.min(innerHeight-size,y))+'px)';
+  }
+  let drag;
+  document.addEventListener('pointerdown',e=>{
+    if (!e.isPrimary || e.button!==0) return;
+    const slot=e.target.closest('[data-item]');
+    if (slot) {
+      drag={slot,x:e.clientX,y:e.clientY,id:e.pointerId};
+      slot.setPointerCapture(e.pointerId);
+    }
+  });
   document.addEventListener('pointermove', e => {
-    held.style.left = e.clientX + 'px';
-    held.style.top = e.clientY + 'px';
+    if (drag?.id===e.pointerId && !drag.moved && Math.hypot(e.clientX-drag.x,e.clientY-drag.y)>5) {
+      drag.moved=true;
+      hold(drag.slot.dataset.item);
+    }
+    if (hand) follow(e);
+  });
+  document.addEventListener('pointerup', e=>{
+    if (drag?.id!==e.pointerId) return;
+    const {moved,slot}=drag;
+    drag=null;
+    if (!moved) return;
+    const target=document.elementFromPoint(e.clientX,e.clientY)?.closest('.scene button,[data-item]');
+    const skip=event=>{event.stopImmediatePropagation();};
+    slot.addEventListener('click',skip,{capture:true,once:true});
+    setTimeout(()=>slot.removeEventListener('click',skip,true),350);
+    if (target && target!==slot) use(target.dataset.item || target.id);
+  });
+  document.addEventListener('pointercancel',()=>{drag=null;});
+  document.addEventListener('click',e=>{
+    if (hand && e.detail) follow(e);
   });
   function use(id) {
     if (!hand) return false;
@@ -294,11 +359,8 @@ function createCloseups(inspect, post) {
       front.className = 'front';
       front.setAttribute('aria-label', trigger.querySelector('img').alt);
       front.setAttribute('aria-expanded','false');
-      if (selector === '#files') {
-        const number = document.createElement('span');
-        number.textContent = '0' + (i + 1);
-        front.append(number);
-      }
+      trigger.dataset.drawer = '';
+      front.append(trigger.querySelector('img').cloneNode());
       sheet.className = 'sheet';
       sheet.textContent = label;
       sheet.dataset.source = trigger.id;
