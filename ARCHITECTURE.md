@@ -1,9 +1,7 @@
 # Museum
 
-首页使用 index.html、layout/foyer.css 和 assets/door.svg。页眉仅保留跨站链接。跨站认证接入见 Estate/README.md。
+直接打开 index.html。发布时保留 index.html、layout/foyer.css 和 assets/door.svg，无需构建。
 
-旧馆藏正文保存在 collection/catalogue.html.txt。此前的展厅代码、素材与预览保留在仓库中，首页不加载这些文件。
+跨站认证由 Estate 提供，接入规范见 Estate/README.md。
 
-- node tests/browser.cjs 使用 Playwright 和 Edge 检查四个视口与认证回退。
-- node tests/reference.cjs 核对归档正文与旧画廊轨迹。
-- node check-modules.cjs 核对模块基线。
+安装 Playwright 和 Edge 后，运行 node tests/browser.cjs 检查四种视口、跨站链接与认证脚本加载失败时的回退。

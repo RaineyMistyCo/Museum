@@ -1,8 +1,0 @@
-body { max-width: 76rem; margin: auto; padding: 3vw; }
-nav, .tools { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; }
-nav a { color: var(--accent); }
-nav a:first-child { margin-right: auto; font: italic 2rem var(--serif); }
-small { font: 1rem var(--sans); color: var(--muted); }
-.sample { position: relative; height: 58svh; min-height: 18rem; background: #222129; margin-bottom: 1rem; }
-.tools button, #open { padding: .45rem 1rem; border: 1px solid var(--line); border-radius: .3rem; background: #302f36; color: var(--text); }
-label { display: flex; align-items: center; gap: .5rem; }

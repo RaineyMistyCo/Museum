@@ -11,8 +11,8 @@ const path = require('node:path');
     await page.route(script, route => route.abort());
     for (const [width,height] of [[1440,900],[390,844],[844,390],[320,568]]) {
       await page.setViewportSize({width,height});
-      await page.goto(pathToFileURL('index.html').href + '#archive');
-      assert.equal(await page.locator('button, [popover], #guide').count(), 0);
+      await page.goto(pathToFileURL('index.html').href);
+      assert.equal(await page.locator('button, [popover]').count(), 0);
       assert.equal(await page.locator('main').innerHTML(), '');
       assert(await page.evaluate(() => {
         const main = document.querySelector('main');

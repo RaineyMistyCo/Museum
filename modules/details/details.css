@@ -1,7 +1,0 @@
-.exhibit-dialog { width: min(48rem, calc(100% - 2rem)); max-height: calc(100svh - 3rem); padding: clamp(1.5rem, 4vw, 3rem); background: #222127; color: var(--text); border: 1px solid #4b4652; border-radius: 4px; overflow-y: auto; overscroll-behavior: contain; }
-.dialog-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; margin-bottom: 1.5rem; }
-.dialog-header > p { color: var(--accent); padding-top: .5rem; }
-.dialog-close { flex-shrink: 0; }
-.exhibit-dialog > h2 { font: 400 clamp(1.8rem, 4vw, 3rem)/1.2 var(--serif); }
-.dialog-content { margin-top: 1.5rem; padding-top: .5rem; border-top: 1px solid var(--line); }
-.dialog-content > p { color: var(--muted); }

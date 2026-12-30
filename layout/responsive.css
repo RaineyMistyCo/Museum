@@ -1,8 +1,0 @@
-@media (max-width: 600px) {
-  .room-caption { bottom: 5rem; }
-  .room-footer { bottom: 1.3rem; flex-wrap: wrap; gap: .35rem 1rem; }
-}
-@media (max-height: 560px) {
-  .room-caption { bottom: 3.5rem; }
-  .room-footer { bottom: 1rem; }
-}
