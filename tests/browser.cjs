@@ -12,30 +12,22 @@ const path = require('node:path');
     for (const [width,height] of [[1440,900],[390,844],[844,390],[320,568]]) {
       await page.setViewportSize({width,height});
       await page.goto(pathToFileURL('index.html').href + '#archive');
-      const guide = page.locator('#guide');
-      assert(!await guide.isVisible());
-      assert.equal(await page.locator('main').innerHTML(), '');
+      assert.equal(await page.locator('button, [popover], #guide').count(), 0);
+      assert.equal(await page.getByRole('main',{name:'展厅'}).count(), 1);
+      assert.deepEqual(await page.locator('a').evaluateAll(links => links.map(a => a.href)),
+        ['https://www.raineymisty.com/', 'https://profile.raineymisty.com/']);
+      const brand = await page.locator('h1').boundingBox();
+      const links = await page.locator('nav').boundingBox();
+      assert(brand.x + brand.width < links.x);
       assert.equal(await page.locator('script').count(), 1);
       assert.equal(await page.locator('script').getAttribute('src'), script);
       assert.equal(await page.locator('[data-estate-member]').innerText(), 'Under Construction');
       assert(await page.locator('[data-estate-member]').isVisible());
       assert(await page.evaluate(() => document.documentElement.scrollHeight === innerHeight
         && document.documentElement.scrollWidth === innerWidth && document.images[0].naturalWidth > 0));
-      if (process.argv[2]) await page.screenshot({path:path.join(process.argv[2], 'foyer-'+width+'.png')});
-      await page.getByRole('button', {name:'展馆导览'}).click();
-      assert(await guide.isVisible());
-      assert.equal(await guide.locator('[aria-current]').count(),1);
-      assert.equal(await guide.locator('a').count(),3);
-      const box = await guide.boundingBox();
-      assert(box.x >= 0 && box.y + box.height <= height);
-      if (process.argv[2]) await page.screenshot({path:path.join(process.argv[2], 'nav-'+width+'.png')});
-      await page.keyboard.press('Escape');
-      assert(!await guide.isVisible());
-      await page.locator('button').click();
-      await page.mouse.click(10, height/2);
-      assert(!await guide.isVisible());
+      if (process.argv[2]) await page.screenshot({path:path.join(process.argv[2], 'gallery-'+width+'.png')});
     }
-    console.log('Foyer, navigation and Estate fallback passed');
+    console.log('Gallery, external links and Estate fallback passed');
   } finally {
     await browser.close();
   }

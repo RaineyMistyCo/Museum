@@ -6,6 +6,7 @@
 }
 body { margin: 0; min-height: 100dvh; }
 header {
+  z-index: 1;
   position: absolute;
   inset: var(--top) var(--edge) auto;
   display: flex;
@@ -25,43 +26,45 @@ small {
   letter-spacing: .27em;
   color: var(--brass);
 }
-button, nav { pointer-events: auto; color: inherit; }
-button {
-  background: transparent;
-  border: 0;
+nav { pointer-events: auto; display: flex; gap: clamp(16px, 3vw, 40px); }
+nav a {
   display: grid;
-  place-items: center;
-  width: 48px;
-  height: 48px;
-  margin-right: -6px;
-  cursor: pointer;
-}
-button:hover, header:has(:popover-open) button, a:hover { color: var(--brass); }
-:focus-visible { outline: 2px solid var(--brass); outline-offset: 2px; }
-nav {
-  inset: calc(var(--top) + 68px) var(--edge) auto auto;
-  margin: 0;
-  box-sizing: border-box;
-  width: min(270px, 100vw - 2 * var(--edge));
-  max-height: calc(100dvh - var(--top) - 100px);
-  overflow: auto;
-  background: #12312d;
-  border: 1px solid #e4c79477;
-  padding: 10px 22px;
-}
-ol { list-style: none; margin: 0; padding: 0; }
-a {
-  color: inherit;
-  text-decoration: none;
-  display: flex;
   align-items: center;
-  gap: 22px;
-  min-height: 48px;
-  font-size: 17px;
+  min-height: 44px;
+  color: var(--brass);
+  font-size: 16px;
+  text-decoration: none;
 }
-a span { color: var(--brass); font-size: 15px; letter-spacing: .12em; }
-nav div { border-top: 1px solid #e4c79455; margin-top: 8px; padding-top: 8px; }
-nav div a { justify-content: space-between; }
+nav a:hover { color: white; }
+nav a:focus-visible { outline: 2px solid var(--brass); outline-offset: 2px; }
+
+main {
+  position: relative;
+
+  height: 100dvh;
+  overflow: hidden;
+  background:
+    linear-gradient(180deg, #071c1a66, transparent 20%, transparent 60%, #06191780),
+    radial-gradient(ellipse 17% 52% at 22% 42%, #eddaa322, transparent),
+    radial-gradient(ellipse 17% 52% at 50% 42%, #eddaa322, transparent),
+    radial-gradient(ellipse 17% 52% at 78% 42%, #eddaa322, transparent),
+    #193b36;
+}
+/* Empty wall, brass skirting and a floor reflecting the three pools of light. */
+main::after {
+  content: "";
+  position: absolute;
+  inset: 81% 0 0;
+  border-top: 1px solid #ac936655;
+  box-shadow: 0 -3px #0c2421, 0 -4px #ac936640, 0 -12px #102d29;
+  background:
+    linear-gradient(#06171488, transparent 22%, #081a1966),
+    repeating-linear-gradient(0deg, transparent 0 5vh, #071d1b55 5vh calc(5vh + 1px)),
+    radial-gradient(ellipse 16% 100% at 22% 0, #e4c79418, transparent),
+    radial-gradient(ellipse 16% 100% at 50% 0, #e4c79418, transparent),
+    radial-gradient(ellipse 16% 100% at 78% 0, #e4c79418, transparent),
+    #142f2c;
+}
 footer {
   position: fixed;
   left: var(--edge);
@@ -75,6 +78,5 @@ footer {
   h1 img { width: 36px; height: 42px; }
   h1 span { font-size: 29px; }
   small { font-size: 9px; letter-spacing: .22em; }
-  button svg { width: 29px; }
-  nav { top: calc(var(--top) + 56px); }
+  nav a { font-size: 14px; }
 }
