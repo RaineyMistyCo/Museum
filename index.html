@@ -13,7 +13,10 @@
   <link rel="stylesheet" href="layout/fineprint.css">
   <link rel="stylesheet" href="layout/hall.css">
   <link rel="preload" as="image" href="assets/hall/wall.webp">
+  <link rel="stylesheet" href="layout/closeups.css">
+  <link rel="preload" as="image" href="assets/drawers.webp">
   <script defer src="hall.js"></script>
+  <script defer src="closeups.js"></script>
   <script defer src="gamecoach.js"></script>
 </head>
 <body>
@@ -23,17 +26,17 @@
       <svg class="wires" aria-hidden="true" viewBox="0 0 1672 941">
         <path d="M933 547Q946 625 1002 640 M957 548Q946 648 1003 655"/>
       </svg>
-      <img id="desk" src="assets/gamecoach/desk.png" alt="">
+      <div id="desk"><img src="assets/gamecoach/desk.png" alt=""></div>
       <svg class="wires" aria-hidden="true" viewBox="0 0 1672 941">
         <path d="M650 516C673 528 686 507 700 519Q705 524 696 530 M881 476C897 496 920 479 936 496Q945 508 966 508"/>
       </svg>
-      <button id="board"><img src="assets/gamecoach/board.png" alt="查看双方阵容"></button>
-      <button id="clock"><img src="assets/gamecoach/clock.png" alt="快速建议"></button>
+      <button id="board"><img src="assets/gamecoach/slate.webp" alt="靠近战术板"></button>
+      <img id="clock" src="assets/gamecoach/clock.png" alt="">
       <button id="monitor"><img src="assets/gamecoach/monitor.png" alt="GameCoach 电脑"></button>
-      <button id="keyboard"><img src="assets/gamecoach/keyboard.png" alt="查看教练终端"></button>
-      <button id="mouse"><img src="assets/gamecoach/mouse.png" alt="打开教练终端"></button>
-      <button id="headset"><img src="assets/gamecoach/headset.png" alt="听取教练分析"></button>
-      <button id="book"><img src="assets/gamecoach/book.png" alt="打开训练笔记"></button>
+      <img id="keyboard" src="assets/gamecoach/keyboard.png" alt="">
+      <img id="mouse" src="assets/gamecoach/mouse.png" alt="">
+      <button id="headset"><img src="assets/gamecoach/headset.png" alt="教练分析"></button>
+      <button id="book"><img src="assets/gamecoach/book.png" alt="拾取训练笔记"></button>
       <button id="tower" aria-pressed="true"><img src="assets/gamecoach/tower.png" alt="主机电源"></button>
       <button id="drawer0"><img src="assets/gamecoach/drawer0.png" alt="上层抽屉"></button>
       <button id="drawer1"><img src="assets/gamecoach/drawer1.png" alt="中层抽屉"></button>
@@ -42,42 +45,82 @@
     <section class="scene" id="fineprint" hidden aria-label="Fineprint">
       <button id="fp-sign"><img src="assets/fineprint/sign.png" alt="Fineprint 项目"></button>
       <button id="fp-contract"><img src="assets/fineprint/contract.png" alt="查看保险合同"></button>
-      <button id="fp-window"><img src="assets/fineprint/window.png" alt="打开 Fineprint"></button>
-      <button id="fp-grille"><img src="assets/fineprint/grille.png" alt="查看核对说明"></button>
+      <img id="fp-window" src="assets/fineprint/window.png" alt="">
+      <img id="fp-grille" src="assets/fineprint/grille.png" alt="">
       <img id="fp-counter" src="assets/fineprint/counter.png" alt="">
-      <button id="fp-lens"><img src="assets/fineprint/lens.png" alt="放大免赔额条款"></button>
+      <button id="fp-lens"><img src="assets/fineprint/lens.png" alt="拾取放大镜"></button>
       <button id="fp-eob"><img src="assets/fineprint/eob.png" alt="保险公司结算说明"></button>
       <button id="fp-bill"><img src="assets/fineprint/bill.png" alt="医院账单"></button>
-      <button id="fp-calculator"><img src="assets/fineprint/calculator.png" alt="重新计算"></button>
-      <button id="fp-bell"><img src="assets/fineprint/bell.png" alt="按铃领取核对单"></button>
+      <button id="fp-calculator"><img src="assets/fineprint/calculator.png" alt="靠近打字机"></button>
+      <button id="fp-bell"><img src="assets/fineprint/bell.png" alt="按铃"></button>
       <img id="fp-cabinet" src="assets/fineprint/cabinet.png" alt="">
       <button id="fp-file0"><img src="assets/fineprint/file0.png" alt="第一层档案"></button>
       <button id="fp-file1"><img src="assets/fineprint/file1.png" alt="第二层档案"></button>
       <button id="fp-file2"><img src="assets/fineprint/file2.png" alt="第三层档案"></button>
       <button id="fp-file3"><img src="assets/fineprint/file3.png" alt="第四层档案"></button>
-      <button id="receipt" hidden aria-label="取出核对单">$120</button>
     </section>
     <section class="scene" id="hall" hidden aria-label="Hall">
       <button id="h-sign"><img src="assets/hall/sign.png" alt="RaineyMisty & Co."></button>
       <button id="h-map"><img src="assets/hall/map.png" alt="站群地图"></button>
-      <img id="h-rack" src="assets/hall/rack.png" alt="">
-      <button id="h-world"><img src="assets/hall/world.png" alt="万象之书的来信"></button>
-      <button id="h-guest"><img src="assets/hall/guest.png" alt="风车岛的来信"></button>
-      <button id="h-play"><img src="assets/hall/play.png" alt="游戏室的来信"></button>
+      <button id="h-rack" aria-label="靠近信格柜">
+        <img src="assets/hall/rack.png" alt="">
+        <img id="h-world" src="assets/hall/world.png" alt="">
+        <img id="h-guest" src="assets/hall/guest.png" alt="">
+        <img id="h-play" src="assets/hall/play.png" alt="">
+      </button>
       <img id="h-desk" src="assets/hall/desk.png" alt="">
-      <button id="h-quill"><img src="assets/hall/quill.png" alt="羽毛笔和墨水瓶"></button>
+      <img id="h-quill" src="assets/hall/quill.png" alt="">
       <button id="h-cards"><img src="assets/hall/cards.png" alt="名片"></button>
       <button id="h-card"><img src="assets/hall/card.png" alt="明信片"></button>
-      <button id="h-stamp"><img src="assets/hall/stamp.png" alt="雨云印章"></button>
-      <button id="h-passport"><img src="assets/hall/passport.png" alt="旅行护照"></button>
-      <button id="h-box"><img src="assets/hall/box.png" alt="红色邮筒"></button>
-      <button id="h-drawer0"><img src="assets/hall/drawer0.png" alt="上层抽屉"></button>
-      <button id="h-drawer1"><img src="assets/hall/drawer1.png" alt="中层抽屉"></button>
-      <button id="h-drawer2"><img src="assets/hall/drawer2.png" alt="下层抽屉"></button>
+      <button id="h-stamp"><img src="assets/hall/stamp.png" alt="拾取雨云印章"></button>
+      <button id="h-passport"><img src="assets/hall/passport.png" alt="拾取旅行护照"></button>
+      <a id="h-box" href="https://www.raineymisty.com/"><img src="assets/hall/box.png" alt="红色邮筒，前往 Hall"></a>
+      <img id="h-drawer0" src="assets/hall/drawer0.png" alt="">
+      <img id="h-drawer1" src="assets/hall/drawer1.png" alt="">
+      <img id="h-drawer2" src="assets/hall/drawer2.png" alt="">
     </section>
     <div class="guides" aria-hidden="true"></div>
     <button id="prev" class="arrow"><img src="assets/gamecoach/prev.png" alt="向左转"></button>
     <button id="next" class="arrow"><img src="assets/gamecoach/next.png" alt="向右转"></button>
+    <aside id="inventory" aria-label="随身道具" hidden></aside>
+    <section id="near" hidden aria-label="物品近景">
+      <div id="tactics" class="prop" hidden role="group" aria-label="战术板">
+        <img src="assets/gamecoach/slate.webp" alt="">
+      </div>
+      <div id="drawers" class="prop chest" hidden role="group" aria-label="书桌抽屉"></div>
+      <div id="files" class="prop chest" hidden role="group" aria-label="档案柜"></div>
+      <div id="machine" class="prop" hidden role="group" aria-label="打字机">
+        <img src="assets/fineprint/machine.webp" alt="">
+        <button id="receipt" aria-label="查看核对单" disabled><span>Fineprint</span><strong></strong></button>
+        <output aria-label="输入金额">$0</output>
+        <div class="keys"></div>
+        <button id="crank" aria-label="摇动手柄，打印账单">
+          <svg viewBox="0 0 150 200" aria-hidden="true">
+            <path d="M3 171H30V41Q30 27 45 27H76V49H52V175Q52 191 36 191H3Z" fill="#b08042"/>
+            <path d="M7 175H34V43Q34 33 43 33H63" fill="none" stroke="#f4d283"/>
+            <path d="M63 19Q99 24 127 15C152 9 152 66 128 61Q98 53 63 58Z" fill="#352f2a"/>
+            <path d="M74 28L126 25" stroke="#8e8066"/>
+            <rect x="55" y="15" width="14" height="46" rx="5" fill="#e6ba66"/>
+            <circle cx="40" cy="180" r="11" fill="#dbb572"/>
+          </svg>
+        </button>
+      </div>
+      <nav id="islands" class="prop" hidden aria-label="岛屿地图">
+        <img src="assets/hall/islands.webp" alt="">
+        <a href="https://world.raineymisty.com/">World</a>
+        <a href="https://www.raineymisty.com/">Hall</a>
+        <a href="https://guest.raineymisty.com/">Guest</a>
+        <a href="https://play.raineymisty.com/">Play</a>
+        <a href="https://profile.raineymisty.com/">Profile</a>
+      </nav>
+      <div id="letters" class="prop" hidden role="group" aria-label="信格柜">
+        <img src="assets/hall/pigeonholes.webp" alt="">
+        <button data-letter="world" aria-label="万象之书的来信"></button>
+        <button data-letter="guest" aria-label="风车岛的来信"></button>
+        <button data-letter="play" aria-label="游戏室的来信"></button>
+      </div>
+      <button id="back" aria-label="返回墙面"><img src="assets/gamecoach/next.png" alt=""></button>
+    </section>
   </main>
 
   <dialog aria-labelledby="title">
@@ -98,7 +141,6 @@
           <small role="status"></small>
         </div>
       </div>
-      <div id="teams" hidden></div>
       <div id="notes" hidden>
         <textarea aria-label="训练笔记" placeholder="写下这局想练习的事……" rows="5"></textarea>
         <small role="status"></small>
@@ -108,7 +150,7 @@
         <a href="https://github.com/RaineyMisty/GameCoach" target="_blank" rel="noopener noreferrer">项目仓库 ↗</a>
       </div>
     </article>
-    <form method="dialog"><button aria-label="返回墙面"><img src="assets/gamecoach/next.png" alt=""></button></form>
+    <form method="dialog"><button aria-label="收起介绍"><img src="assets/gamecoach/next.png" alt=""></button></form>
   </dialog>
   <button id="menu-toggle" aria-label="打开菜单" aria-haspopup="dialog" aria-controls="menu">
     <svg width="32" height="28" viewBox="0 0 32 28" aria-hidden="true">

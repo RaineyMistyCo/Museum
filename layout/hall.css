@@ -1,9 +1,10 @@
 #h-sign { --x:580; --y:206; --w:399.32; }
 #h-map { --x:578; --y:284; --w:213; }
 #h-rack { --x:824; --y:286; --w:158; }
-#h-world { --x:835; --y:314; --w:36.8; }
-#h-guest { --x:884; --y:356; --w:36.8; }
-#h-play { --x:933; --y:400; --w:36.8; }
+#h-rack img[id] { position:absolute; width:23.3%; }
+#h-world { left:7%; top:19%; }
+#h-guest { left:38%; top:48%; }
+#h-play { left:69%; top:78%; }
 #h-desk { --x:466; --y:503; --w:525.22; }
 #h-quill { --x:504; --y:397; --w:56.78; }
 #h-cards { --x:571; --y:482; --w:70.97; }
@@ -16,10 +17,9 @@
 #h-drawer2 { --x:499; --y:622; --w:144.45; }
 
 #hall > * { position:absolute; filter:drop-shadow(0 2px 1px #35240936); }
-#hall button { pointer-events:auto; }
-#hall img:not(#h-rack,#h-desk) { width:100%; }
+#hall button, #h-box { pointer-events:auto; }
+#hall :is(button,a) img:first-child { width:100%; }
 #hall button::before { position:absolute; content:""; inset:-4px; }
-#hall [id^=h-drawer].pulled { transform:translateY(10%) scale(1.02); z-index:1; }
 #h-card.sealed::after {
   content:""; position:absolute; top:10%; right:6%; width:26%; aspect-ratio:1;
   background:url("../assets/hall/rain.svg") center/contain; rotate:-12deg; mix-blend-mode:multiply;
@@ -32,5 +32,5 @@
 #postcard #seal { font:inherit; color:#80391d; text-decoration:underline; text-underline-offset:4px; }
 #postcard small { display:block; font-size:13px; }
 @media (hover:hover) {
-  #hall button:hover { filter:brightness(1.13) drop-shadow(0 2px 2px #25120d66); }
+  #hall :is(button,a):hover { filter:brightness(1.13) drop-shadow(0 2px 2px #25120d66); }
 }

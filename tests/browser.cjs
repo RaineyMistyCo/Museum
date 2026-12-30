@@ -6,8 +6,8 @@ const path = require('node:path');
   const browser = await chromium.launch({channel:'msedge'});
   try {
     for (const [width,height] of [[1440,900],[390,844],[844,390],[320,568],[1672,941]]) {
-      const page = await browser.newPage({ viewport:{width,height}, hasTouch:width<1000 });
-      page.setDefaultTimeout(2000);
+      const page = await browser.newPage({ viewport:{width,height}, hasTouch:width<1000, reducedMotion:width===1440?'no-preference':'reduce' });
+      page.setDefaultTimeout(4000);
       const errors = [];
       page.on('pageerror', error => errors.push(error.message));
       await page.route('https://estate.raineymisty.com/member.js', route=>route.abort());
@@ -41,55 +41,140 @@ const path = require('node:path');
       }
       await checkStage('#room');
       await snap('wall');
-      for(const key of ['board','monitor','mouse','keyboard','headset','book','clock','drawer0','drawer1','drawer2']){
-        await press('#'+key);
-        assert(await page.locator('dialog:not(#menu)').isVisible());
-        if(key==='board') {
-          assert.equal(await page.locator('#teams span').count(),15);
-          await snap('bp');
+      const visible = selector => page.locator(selector).isVisible();
+      const value = selector => page.locator(selector).textContent();
+      const card = 'dialog:not(#menu)';
+      const dismiss = () => press(card + ' form button');
+      const inspect = async (selector, title) => {
+        await press(selector);
+        assert(await visible(card),selector);
+        assert.match(await value('#title'),title);
+      };
+      const near = async (trigger,id) => {
+        await press(trigger);
+        assert(await visible(id),id);
+        assert(!await visible('#next'));
+        assert(!await visible(card));
+        await page.keyboard.press('ArrowRight');
+        assert(await visible(id));
+        const back = await page.locator('#back').boundingBox();
+        const prop = await page.locator(id).boundingBox();
+        assert(prop.y>=0 && prop.y+prop.height<back.y+10, id+' fits above return');
+      };
+      const pickup = async id => {
+        await press('#'+id);
+        assert(!await visible('#'+id));
+        assert(await visible('[data-item="'+id+'"]'));
+        assert(!await visible(card));
+      };
+      async function drawers(id,trigger,labels) {
+        await near(trigger+'0',id);
+        await snap(id.slice(1));
+        for(let i=0;i<labels.length;i++) {
+          const row = id+' .drawer:nth-child('+(i+1)+')';
+          if(i) await press(row+' .front');
+          assert.equal(await page.locator(id+' .open').count(),1);
+          await inspect(row+' .sheet',labels[i]);
+          await dismiss();
+          assert(await visible(id));
+          await press(row+' .front');
+          assert(!await visible(row+' .sheet'));
         }
-        if(key==='monitor') assert.equal(await page.locator('#links a:visible').count(),2);
-        if(key==='book') await page.locator('#notes textarea').fill('小龙团');
-        await press('dialog:not(#menu) form button');
+        await press('#back');
+        assert(!await visible(id));
       }
+      assert(!await visible('#inventory'));
+      await near('#board','#tactics');
+      assert.equal(await page.locator('#tactics .magnet').count(),10);
+      await snap('tactics');
+      const piece = page.locator('#tactics .blue').first();
+      const board = await page.locator('#tactics').boundingBox();
+      if(width>=1000) {
+        const b = await piece.boundingBox();
+        await page.mouse.move(b.x+b.width/2,b.y+b.height/2);
+        await page.mouse.down();
+        await page.mouse.move(board.x+board.width/2,board.y+board.height/2,{steps:8});
+        await page.mouse.up();
+      } else {
+        await piece.tap();
+        await page.locator('#tactics').tap({position:{x:board.width/2,y:board.height/2}});
+      }
+      const x = await piece.evaluate(el=>el.style.left);
+      assert(Math.abs(parseFloat(x)-50)<1,x);
+      await page.keyboard.press('Escape');
+      assert.equal(await page.locator('#board .blue').first().evaluate(el=>el.style.left),x);
+      await drawers('#drawers','#drawer',[/选人/,/教练/,/训练/]);
+      await inspect('#monitor',/GameCoach/);
+      assert.equal(await page.locator('#links a:visible').count(),2);
+      await dismiss();
+      await inspect('#headset',/Coach/);
+      await dismiss();
+      await pickup('book');
+      await inspect('[data-item=book]',/训练笔记/);
+      await page.locator('#notes textarea').fill('小龙团');
+      await dismiss();
       await press('#tower');
-      await press('#monitor');
-      assert.equal(await page.locator('#title').textContent(),'电源已关闭');
+      await inspect('#monitor',/电源已关闭/);
       await page.keyboard.press('Escape');
       await press('#next');
-      assert(await page.locator('#fineprint').isVisible());
       await page.locator('#fineprint').evaluate(el => Promise.all(el.getAnimations().map(a=>a.finished)));
       await checkStage('#fineprint');
       await snap('fineprint');
-      for (const key of ['sign','contract','window','grille','lens','eob','bill','calculator','file0','file1','file2','file3']) {
-        if (key === 'window') await page.locator('#fp-window').click({position:{x:22,y:22}});
-        else await press('#fp-'+key);
-        assert(await page.locator('dialog:not(#menu)').isVisible(),key);
-        if (key==='window') assert.equal(await page.locator('#fine-links a:visible').count(),2);
-        await press('dialog:not(#menu) form button');
+      await inspect('#fp-sign',/Fineprint/);
+      assert.equal(await page.locator('#fine-links a:visible').count(),2);
+      await dismiss();
+      for (const key of ['contract','eob','bill']) {
+        await inspect('#fp-'+key, /合同|结算|账单/);
+        await dismiss();
       }
+      await pickup('fp-lens');
+      await inspect('[data-item=fp-lens]',/条款/);
+      await dismiss();
       await press('#fp-bell');
-      await press('#receipt');
-      assert.match(await page.locator('#title').textContent(),/120/);
-      await press('dialog:not(#menu) form button');
+      assert(!await visible(card));
+      await near('#fp-calculator','#machine');
+      await press('#crank');
+      await snap('machine');
+      await inspect('#receipt',/120/);
+      await dismiss();
+      for(const key of '5C389←5') await press('.keys button:text-is("'+key+'")');
+      assert.equal(await value('#machine output'),'$385');
+      await press('#crank');
+      await inspect('#receipt',/385/);
+      await dismiss();
+      await press('#back');
+      await drawers('#files','#fp-file',[/Aurora/,/Mosaic/,/治疗/,/核算/]);
       await press('#next');
-      assert(await page.locator('#hall').isVisible());
       await page.locator('#hall').evaluate(el => Promise.all(el.getAnimations().map(a=>a.finished)));
       await checkStage('#hall');
       await snap('hall');
-      for (const key of ['sign','map','world','guest','play','quill','stamp','card','passport','cards','box','drawer0','drawer1','drawer2']) {
-        await press('#h-'+key);
-        assert(await page.locator('dialog:not(#menu)').isVisible(),key);
-        assert(await page.locator('#title').innerText());
-        if (key==='map') assert.equal(await page.locator('#post-links a').count(),5);
-        if (key==='quill') await page.locator('#postcard textarea').fill('湖边见');
-        if (key==='stamp') {
-          assert(await page.locator('#postcard img').isVisible());
-          await snap('postcard');
-        }
-        if (key==='passport') assert.match(await page.locator('#text').textContent(),/GameCoach.*Fineprint.*Hall/);
-        await press('dialog:not(#menu) form button');
+      for (const key of ['sign','cards','card']) {
+        await inspect('#h-'+key,/Rainey|Tingxu|明信片/);
+        if (key==='card') await page.locator('#postcard textarea').fill('湖边见');
+        await dismiss();
       }
+      await pickup('h-stamp');
+      await inspect('[data-item=h-stamp]',/明信片/);
+      assert(await visible('#postcard img'));
+      await dismiss();
+      await pickup('h-passport');
+      await inspect('[data-item=h-passport]',/护照/);
+      assert.match(await value('#text'),/GameCoach.*Fineprint.*Hall/);
+      await dismiss();
+      await snap('items');
+      await near('#h-map','#islands');
+      assert.equal(await page.locator('#islands a:visible').count(),5);
+      assert.equal(await page.locator('#h-box').getAttribute('href'),'https://www.raineymisty.com/');
+      await snap('map');
+      await press('#back');
+      await near('#h-rack','#letters');
+      await snap('letters');
+      for(const letter of ['world','guest','play']) {
+        await inspect('[data-letter='+letter+']',/来自/);
+        assert.equal(await page.locator('#post-links a').getAttribute('href'),'https://'+letter+'.raineymisty.com/');
+        await dismiss();
+      }
+      await press('#back');
       await press('#prev');
       assert(await page.locator('#fineprint').isVisible());
       await page.keyboard.press('ArrowRight');
@@ -111,7 +196,9 @@ const path = require('node:path');
       await press('#menu [aria-controls=room]');
       assert(await page.locator('#room').isVisible());
       await page.reload();
-      await press('#book');
+      assert.equal(await page.locator('#inventory button').count(),4);
+      assert.equal(await piece.evaluate(el=>el.style.left),x);
+      await press('[data-item=book]');
       assert.equal(await page.locator('#notes textarea').inputValue(),'小龙团');
       await page.goto(pathToFileURL('fineprint.html').href);
       await page.waitForURL('**/index.html#fineprint');

@@ -1,18 +1,18 @@
-#fp-sign { --x:712; --y:206; --w:247.48; }
-#fp-window { --x:629; --y:286; --w:404.80; }
-#fp-grille { --x:804; --y:351; --w:59.80; }
-#fp-contract { --x:465; --y:321; --w:130.64; }
-#fp-counter { --x:591; --y:567; --w:465.52; }
-#fp-lens { --x:636; --y:539; --w:78.20; }
-#fp-eob { --x:716; --y:539; --w:57.04; }
-#fp-bill { --x:762; --y:546; --w:62.56; }
-#fp-calculator { --x:845; --y:499; --w:112.24; }
-#fp-bell { --x:965; --y:538; --w:56.12; }
-#fp-cabinet { --x:1080; --y:378; --w:122.36; }
-#fp-file0 { --x:1095; --y:398; --w:93.84; }
-#fp-file1 { --x:1095; --y:459; --w:93.84; }
-#fp-file2 { --x:1095; --y:520; --w:93.84; }
-#fp-file3 { --x:1095; --y:581; --w:93.84; }
+#fp-sign { --x:693; --y:206; --w:286; }
+#fp-window { --x:629; --y:282; --w:404.80; }
+#fp-grille { --x:804; --y:347; --w:59.80; }
+#fp-contract { --x:455; --y:282; --w:149; }
+#fp-counter { --x:579; --y:534; --w:490; height:18.916%; }
+#fp-lens { --x:626; --y:504; --w:82.31; }
+#fp-eob { --x:711; --y:504; --w:60.04; }
+#fp-bill { --x:759; --y:512; --w:65.85; }
+#fp-calculator { --x:846; --y:462; --w:118.14; }
+#fp-bell { --x:972; --y:503; --w:59.07; }
+#fp-cabinet { --x:1085; --y:341; --w:136; }
+#fp-file0 { --x:1101; --y:363; --w:104.30; }
+#fp-file1 { --x:1101; --y:431; --w:104.30; }
+#fp-file2 { --x:1101; --y:498; --w:104.30; }
+#fp-file3 { --x:1101; --y:567; --w:104.30; }
 
 #fineprint::before, #fineprint::after {
   content: "";
@@ -22,20 +22,13 @@
   height: 100dvh;
   background: url("../assets/fineprint/chain.png") center bottom / 100% auto repeat-y;
 }
-#fineprint::before { left: 43.67%; }
-#fineprint::after { left: 55.78%; z-index:-1; }
+#fineprint::before { left: 42.78%; }
+#fineprint::after { left: 56.69%; z-index:-1; }
 #fineprint > * { position:absolute; filter:drop-shadow(0 2px 1px #25120d33); }
 #fineprint button { pointer-events:auto; }
 #fineprint button img { width:100%; }
 #fineprint button::before { content:""; position:absolute; inset:-3px; }
-#fineprint [id^=fp-file].pulled { transform:translateY(7%) scale(1.035); z-index:1; }
 #fine-links { display:flex; justify-content:center; gap:16px; flex-wrap:wrap; }
-#receipt {
-  left:47.7%; top:49.1%; width:4.6%; height:6.44%;
-  background:#fff4d8; border:1px solid #443325;
-  color:#752d1b; font: bold 1.45cqw Georgia,serif;
-  rotate:-3deg;
-}
 @media (hover:hover) {
   #fineprint button:hover { filter:brightness(1.13) drop-shadow(0 2px 2px #25120d66); }
 }

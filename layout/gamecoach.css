@@ -14,9 +14,15 @@ button {
   -webkit-tap-highlight-color: transparent;
 }
 button:focus-visible, a:focus-visible { outline: 3px solid #fff3af; outline-offset: 3px; }
-#room button, #desk { position: absolute; filter: drop-shadow(0 3px 1px #110a062c); }
+#room button, #room > img, #desk { position: absolute; filter: drop-shadow(0 3px 1px #110a062c); }
 #room button { pointer-events: auto; transition: filter .18s, transform .18s; }
-#room button img { width: 100%; }
+#room button img, #desk img { width: 100%; }
+/* Cover the original bookmark and book edge on the bare table. */
+#desk::before, #desk::after {
+  content:""; position:absolute; left:87%; top:1%; width:6%; height:11%;
+  background:url("../assets/gamecoach/desk.png") 46% 1% / 1667% auto;
+}
+#desk::after { left:83%; top:17%; width:4%; height:7%; background-position:46% 18.3%; background-size:2500% auto; }
 #room button::before { content:""; position:absolute; inset:-3px; }
 #room #keyboard, #room #mouse, #room [id^=drawer] { filter: none; }
 #room #monitor::after {
@@ -25,7 +31,6 @@ button:focus-visible, a:focus-visible { outline: 3px solid #fff3af; outline-offs
 }
 #room.off #monitor::after { opacity: 1; }
 #room.off #tower::after { content:""; position:absolute; left:78%; top:44%; width:11%; aspect-ratio:1; background:#272019; border-radius:50%; }
-#room [id^=drawer].pulled { transform:translateY(18%) scale(1.035); z-index:1; box-shadow:0 -5px #2c1b12; }
 .arrow {
   position:absolute; top:50%; transform:translateY(-50%);
   width:clamp(48px,3.6vw,84px); height:72px;
@@ -53,9 +58,6 @@ dialog:not(#menu) form { position:sticky; bottom:0; background:#e3d1ac; }
 dialog:not(#menu) button { width:100%; height:46px; }
 dialog:not(#menu) button img { width:18px; transform:rotate(90deg); }
 textarea { width:100%; resize:vertical; font:inherit; background:#fff8e055; border:1px solid #896b48; padding:10px; }
-#teams div { display:grid; grid-template-columns:1fr 1fr 1fr; border-top:1px solid #442a1844; padding:5px 0; }
-#teams span:first-child { color:#234766; }
-#teams span:last-child { color:#7c2922; }
 footer { position:fixed; bottom:2dvh; left:2vw; background:#fff9ee; padding:4px 10px; border-radius:24px; }
 @media (max-aspect-ratio: 10/9) {
   .arrow { top:84%; }

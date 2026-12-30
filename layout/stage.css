@@ -12,7 +12,8 @@ main {
 }
 main:has(#fineprint:not([hidden])) {
   --paper: url("../assets/fineprint/wall.webp");
-  --floor-size: max(100vw, 265dvh) 150dvh;
+  --boards: url("../assets/fineprint/tiles.svg");
+  --floor-size: min(13.6dvh, 21vw) min(4.25dvh, 6.56vw);
 }
 main:has(#hall:not([hidden])) {
   --paper: url("../assets/hall/wall.webp");
@@ -36,10 +37,14 @@ main:has(#hall:not([hidden])) {
   inset:var(--floor-line) 0 0;
   background:var(--boards) center bottom / var(--floor-size) repeat;
 }
-/* Let the short strip of Hall boards widen towards the viewer. */
-main:has(#hall:not([hidden])) .floor {
+/* Both flat textures use one projection. GameCoach already has perspective baked in. */
+main:has(:is(#fineprint,#hall):not([hidden])) .floor {
   transform-origin: center top;
-  transform: perspective(65dvh) rotateX(31deg);
+  transform: perspective(130dvh) rotateX(31deg) scaleY(1.12);
+}
+main:has(#fineprint:not([hidden])) .floor {
+  background-position: center top;
+  box-shadow: inset 0 1.2dvh 2dvh -1dvh #31251585;
 }
 .scene, .guides {
   position:absolute;
