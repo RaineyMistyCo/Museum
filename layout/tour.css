@@ -1,0 +1,110 @@
+.is-immersive {
+  --text: #fff0cb;
+  --muted: #e4cfa7;
+  --line: #826342;
+  --accent: #ffdc89;
+  --serif: Georgia, "Songti SC", SimSun, serif;
+  background: #17110c;
+}
+.is-immersive .museum-header {
+  padding: clamp(12px,3vh,34px) 3vw 6vh;
+  background: linear-gradient(#100c09cc,transparent);
+  text-shadow: 0 2px 4px #120b06;
+  gap: 2vw;
+}
+.is-immersive .museum-brand span { font: 14px Georgia; letter-spacing: .12em; }
+.is-immersive .museum-brand strong { font-size: 34px; }
+.is-immersive .estate-nav a { color: var(--text); font-family: Georgia; font-size: 16px; }
+.is-immersive .index-toggle, .tour div, .tour button, .spot span {
+  background: #291c14f5;
+  border: 1px solid #e1b570;
+  box-shadow: 0 0 0 3px #2a1b10, 0 4px 10px #130901aa;
+  color: var(--text);
+}
+.is-immersive .index-toggle { padding: 9px 15px; gap: 10px; letter-spacing: .1em; }
+.panorama { position:absolute; inset:0; overflow:auto hidden; scrollbar-width:none; }
+.scene { width:100%; min-width:135dvh; height:100%; position:relative; }
+.scene img { width:100%; height:100%; display:block; user-select:none; }
+.spot {
+  position:absolute; transform:translate(-50%,-50%); padding:0; border:0;
+  background:transparent; display:grid; place-items:center;
+}
+.spot::before {
+  content:""; position:absolute; width:9px; height:9px;
+  background:#fff7cb; border:1px solid #402916; border-radius:50%;
+  outline:1px solid #fff4cd; outline-offset:5px;
+  box-shadow:0 0 4px 6px #32190199,0 0 14px 8px #ffd87899;
+}
+.spot:last-child::before {
+  width:28px; height:28px; border-radius:0; transform:rotate(45deg);
+  background:#402414d9; border-color:#ffda90; outline:none;
+}
+.spot:last-child::after { content:"↑"; position:absolute; color:#ffe6ab; font:22px Georgia; }
+.spot span { opacity:0; transform:translateY(44px); padding:4px 12px; white-space:nowrap; font-size:14px; }
+.spot:is(:hover,:focus-visible) span { opacity:1; }
+.spot:is(:hover,:focus-visible)::before { box-shadow:0 0 30px 12px #ffda83; }
+.tour {
+  position:absolute; left:50%; transform:translateX(-50%); bottom:4%;
+  display:flex; align-items:center; gap:22px; text-align:center;
+}
+.tour div { padding:8px 34px; white-space:nowrap; }
+.tour small { font:12px Georgia; letter-spacing:.18em; color:#e7bd7e; display:block; }
+.tour strong { font: bold 22px/1.5 var(--serif); letter-spacing:.24em; padding-left:.24em; }
+.tour button { width:44px; height:44px; border-radius:50%; font:24px Georgia; }
+.tour button:hover,.is-immersive .index-toggle:hover { background:#634124; }
+.is-immersive .museum-room { height:100dvh; }
+.is-immersive .room-footer {
+  inset:auto 3vw 3%; flex-direction:row-reverse; color:#fff4d9; font-size:14px;
+}
+#gallery-instructions { text-shadow:0 1px 4px black,0 0 8px black; letter-spacing:.1em; }
+.is-immersive dialog { background:#261d16; border:1px solid #ba935a; }
+.cabinet { width:min(690px,92vw); padding:0; color:var(--text); }
+.cabinet[open] { display:grid; grid-template-columns:40% 1fr; }
+.cabinet::backdrop { background:#100c09c9; backdrop-filter:blur(4px); }
+.closeup { container-type:size; min-height:330px; }
+.closeup::before { content:""; display:block; width:100%; height:100%; background:var(--crop) no-repeat var(--point) / cover; background-size:max(475cqw,260cqh) auto; }
+.inventory { padding:24px; max-height:75dvh; overflow:auto; }
+.inventory h2 { font-size:24px; }
+.works a { display:block; padding:12px 0; text-decoration:none; border-top:1px solid var(--line); }
+.works a:hover { color:var(--accent); text-decoration:underline; }
+@media (max-aspect-ratio: 1/1) {
+  .panorama { top:15%; bottom:21%; }
+  .scene { min-width:104dvh; }
+  .tour { bottom:10%; gap:16px; }
+  .tour div { padding:6px 18px; }
+  .is-immersive .room-footer { justify-content:center; bottom:2%; }
+  #gallery-instructions { position:fixed; bottom:22%; font-size:12px; }
+  #gallery-instructions::before { content:"左右滑动 · "; }
+  .is-immersive .estate-nav { position:absolute; top:calc(15dvh - 36px); right:4vw; }
+  .is-immersive .museum-header { padding:2vh 4vw 0; justify-content:space-between; }
+  .is-immersive .index-toggle { padding:6px 10px; }
+  .cabinet[open] { grid-template-columns:1fr; }
+  .closeup { min-height:30dvh; }
+  .inventory { max-height:50dvh; }
+}
+@media (max-height:600px) and (orientation:landscape) {
+  .is-immersive .museum-brand strong { font-size:22px; }
+  .is-immersive .index-toggle { padding:4px 8px; }
+  .tour div { padding:4px 16px; }
+  .tour strong { font-size:16px; }
+  .tour button { width:36px; height:36px; }
+  #gallery-instructions { display:none; }
+  .is-immersive .room-footer { justify-content:flex-end; }
+  .closeup { min-height:65dvh; }
+}
+@media (max-width:720px) and (orientation:landscape) {
+  .tour { left:auto; right:4%; transform:none; gap:12px; }
+}
+@media (min-aspect-ratio: 19/10) {
+  .panorama { inset:0 auto 0 50%; width:190dvh; transform:translateX(-50%); }
+}
+@media (aspect-ratio > 1/1) and (max-aspect-ratio: 135/100) {
+  .panorama { top:50%; height:74vw; transform:translateY(-50%); }
+  .scene { min-width:100%; }
+}
+@media (max-aspect-ratio: 1/1) and (max-height:720px) {
+  .is-immersive .museum-brand strong { font-size:24px; }
+  .is-immersive .estate-nav { top:calc(15dvh - 32px); }
+  .tour div { padding:3px 14px; }
+  .tour strong { font-size:18px; }
+}

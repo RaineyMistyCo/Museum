@@ -4,8 +4,8 @@ const vm = require('node:vm');
 const assert = require('node:assert/strict');
 const read = file => fs.readFileSync(file,'utf8').replaceAll('\r','');
 const original = file => execFileSync('git',['show','fee122f:'+file],{encoding:'utf8'}).replaceAll('\r','');
-const catalogue = html => html.match(/<details class="catalogue"[^]*?<\/main>/)[0];
-assert.equal(catalogue(read('index.html')),catalogue(original('index.html')));
+const catalogue = html => html.match(/<details class="catalogue"[^]*?(?=<\/main>)/)[0].trimEnd();
+assert.equal(read('collection/catalogue.html.txt').trimEnd(),catalogue(original('index.html')));
 function load(code) {
   const window = {};
   vm.runInNewContext(read('collection/collection.js')+'\n'+code,{window});

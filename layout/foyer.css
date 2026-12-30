@@ -1,0 +1,80 @@
+:root {
+  --edge: clamp(20px, 3.5vw, 64px);
+  --top: clamp(18px, 4vh, 48px);
+  --brass: #e4c794;
+  background: #193b36;
+}
+body { margin: 0; min-height: 100dvh; }
+header {
+  position: absolute;
+  inset: var(--top) var(--edge) auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: #f6ebd4;
+  font-family: Georgia, "Times New Roman", serif;
+  pointer-events: none;
+}
+h1 { margin: 0; display: flex; align-items: center; gap: 14px; }
+h1 span { font: 400 38px/1 Georgia, serif; letter-spacing: -.035em; }
+small {
+  display: block;
+  margin: 0 0 5px 2px;
+  font: 11px/1 Georgia, serif;
+  text-transform: uppercase;
+  letter-spacing: .27em;
+  color: var(--brass);
+}
+button, nav { pointer-events: auto; color: inherit; }
+button {
+  background: transparent;
+  border: 0;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  margin-right: -6px;
+  cursor: pointer;
+}
+button:hover, header:has(:popover-open) button, a:hover { color: var(--brass); }
+:focus-visible { outline: 2px solid var(--brass); outline-offset: 2px; }
+nav {
+  inset: calc(var(--top) + 68px) var(--edge) auto auto;
+  margin: 0;
+  box-sizing: border-box;
+  width: min(270px, 100vw - 2 * var(--edge));
+  max-height: calc(100dvh - var(--top) - 100px);
+  overflow: auto;
+  background: #12312d;
+  border: 1px solid #e4c79477;
+  padding: 10px 22px;
+}
+ol { list-style: none; margin: 0; padding: 0; }
+a {
+  color: inherit;
+  text-decoration: none;
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  min-height: 48px;
+  font-size: 17px;
+}
+a span { color: var(--brass); font-size: 15px; letter-spacing: .12em; }
+nav div { border-top: 1px solid #e4c79455; margin-top: 8px; padding-top: 8px; }
+nav div a { justify-content: space-between; }
+footer {
+  position: fixed;
+  left: var(--edge);
+  bottom: var(--top);
+  padding: 5px 12px;
+  background: #fff9ee;
+  border-radius: 24px;
+}
+@media (max-width: 600px), (max-height: 480px) {
+  h1 { gap: 10px; }
+  h1 img { width: 36px; height: 42px; }
+  h1 span { font-size: 29px; }
+  small { font-size: 9px; letter-spacing: .22em; }
+  button svg { width: 29px; }
+  nav { top: calc(var(--top) + 56px); }
+}

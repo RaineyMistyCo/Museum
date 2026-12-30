@@ -8,31 +8,34 @@
   },
   "app.js": {
     "status": "editable",
-    "version": "1.0.0",
+    "version": "1.1.0",
     "files": {
-      "app.js": "ec53cf45056cce4072d11ae5d8c2d89dbc5f11cdaddd3d4f59b58de06acc65c7"
+      "app.js": "6935b994a19a0904dd4183cd1a63f5ff5eb5ed481020407ee2af8735dc351ee5"
     }
   },
   "collection": {
     "status": "preserve",
-    "version": "1.0.0",
+    "version": "1.3.1",
     "files": {
+      "collection/catalogue.html.txt": "08ed3dc48be73bf72b287d06534c115e31f9e01260d95af8f81f6546aa9db881",
       "collection/collection.js": "7f437bb76d031b9f16161c0820a70b83481c40405d73c626fe8e09992e1a7552"
     }
   },
   "index.html": {
     "status": "editable",
-    "version": "1.0.1",
+    "version": "1.3.0",
     "files": {
-      "index.html": "5ddfc38efdfc1bf655d49f13fcad88d6538c94bee0e4e04e3e0e690708bc0008"
+      "index.html": "b2ef367a5ea9d86ac531653ffad76d2a0541dc15d97be138bd0f0db2231b93b0"
     }
   },
   "layout": {
     "status": "editable",
-    "version": "1.0.0",
+    "version": "1.3.1",
     "files": {
+      "layout/foyer.css": "7b1c69576264e947c5889a9becdc20693f3902be032561ff2387151f8946bd49",
       "layout/layout.css": "35628cd815a2eb7ca1a97e7a08cf6fc51bfa6aece46d9995c0990d76df2e2c78",
-      "layout/responsive.css": "2800884c055235e6158a6ce35474fc56bc0b93318a4f065a6e1e497a525f94f8"
+      "layout/responsive.css": "2800884c055235e6158a6ce35474fc56bc0b93318a4f065a6e1e497a525f94f8",
+      "layout/tour.css": "03023eedde5aedf6ccfc298e58e77bb7e0a6e96840ef18c776d20a1806cbf8ad"
     }
   },
   "backdrop": {
@@ -123,9 +126,9 @@
   },
   "museum.css": {
     "status": "editable",
-    "version": "1.0.0",
+    "version": "1.1.0",
     "files": {
-      "museum.css": "6c78708364653305fc2621843bd79e37fe990573083bed039011b4aa87a608e9"
+      "museum.css": "abcc423dd3eff3f65aaefd6a117f032470040d6cfc36441bde95bb8c303c4b1e"
     }
   },
   "shared": {
@@ -135,6 +138,18 @@
       "shared/base.css": "0b62e4f1891d2f25495f6f8eb7dae099b50c5f1e273251f7a112ef6d5457f25a",
       "shared/tokens.css": "73267988ffeafed2e7e25f3d56872070a7d87c9efe4c539e2d4a85aa1f3a9e70",
       "shared/typography.css": "08f7b90b4c687c12533b20b54c02c20fd674dbaa9c3440cefc811933add1ee43"
+    }
+  },
+  "assets": {
+    "status": "editable",
+    "version": "1.3.0",
+    "files": {
+      "assets/academic-portfolio.webp": "57eac66d3f215752e8555b82c3d01b13314c56f41e2d4a28110cf6474f4ff7b8",
+      "assets/archive.webp": "328bc4a1a82a5757f20e2762c09fb8f66f48b279a9019f396365ce2fa3187a0a",
+      "assets/door.svg": "e704922f24a3ef62ab2406b6c400783754c2e0eccef236fdbafffec18b033dc9",
+      "assets/engineering.webp": "e54ad8677b4ee2e6d2beb88d5854ae373547add6139574617350d396c31ed4ed",
+      "assets/literature.webp": "99af47293e1d8e41b83d69df3b1bf81d7521108cf5079f9ce054b055050e23a5",
+      "assets/playground.webp": "5f0997857a508f35ebc2eb74b8a97a617406b28036ffcc1ae467aa14d8fd5fe6"
     }
   }
 }
