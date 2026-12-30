@@ -4,7 +4,7 @@
 
 ## 墙面与部件
 
-- 默认显示 GameCoach。左右箭头、方向键与触屏滑动依次切换 GameCoach、Fineprint 和馆名墙。馆名墙保留 Hall 与 Profile 链接。
+- 默认显示 GameCoach。左右箭头、方向键与触屏滑动在 GameCoach 和 Fineprint 之间循环。右上角菜单可直接选择作品或前往 Hall 和 Profile。
 - assets/gamecoach/ 下的 14 个透明 PNG 从用户提供的插画提取，wall.webp 是补绘的背景。桌面遮挡处做了填补，连接线由 index.html 中的 SVG 绘制。
 - layout/parts.css 使用原图 1672 × 941 的百分比坐标，layout/gamecoach.css 控制交互和缩放。替换等比例素材无需改变坐标。
 - gamecoach.js 包含示例阵容、预写的 Quick 与 Coach 示例、抽屉手记和电脑入口。笔记仅保存在当前浏览器的 localStorage 中，不上传或同步。电脑中的链接通往真实项目和源码。

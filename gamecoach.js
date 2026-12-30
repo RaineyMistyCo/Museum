@@ -2,8 +2,8 @@
   'use strict';
   const $ = selector => document.querySelector(selector);
   const room = $('#room');
-  const museum = $('#museum');
-  const dialog = $('dialog');
+  const menu = $('#menu');
+  const dialog = $('dialog[aria-labelledby=title]');
   const note = $('textarea');
   const noteKey = 'museum.gamecoach.note';
   let active;
@@ -73,11 +73,11 @@
       $('#fp-bell').focus({preventScroll:true});
     }
   };
-  dialog.onclick = event => {
-    if (event.target !== dialog) return;
-    const box = dialog.getBoundingClientRect();
+  for (const panel of [dialog, menu]) panel.onclick = event => {
+    if (event.target !== panel) return;
+    const box = panel.getBoundingClientRect();
     if (event.clientX < box.left || event.clientX > box.right ||
-        event.clientY < box.top || event.clientY > box.bottom) dialog.close();
+        event.clientY < box.top || event.clientY > box.bottom) panel.close();
   };
   try { note.value = localStorage.getItem(noteKey) || ''; } catch {}
   note.oninput = () => {
@@ -98,15 +98,25 @@
     if (!matchMedia('(prefers-reduced-motion: reduce)').matches)
       slip.animate([{clipPath:'inset(0 0 100%)'},{clipPath:'inset(0)'}],{duration:480});
   };
-  const walls = [room, fineprint, museum];
+  const choices = [...menu.querySelectorAll('button[aria-controls]')];
+  const walls = choices.map(choice => document.getElementById(choice.getAttribute('aria-controls')));
+  $('#menu-toggle').onclick = () => menu.showModal();
+  choices.forEach((choice,index) => {
+    choice.onclick = () => {
+      menu.close();
+      if (current !== index) turn(index - current);
+    };
+  });
   let current = 0;
   function turn(delta) {
-    if (dialog.open) return;
+    if (dialog.open || menu.open) return;
     walls[current].hidden = true;
     current = (current + delta + walls.length) % walls.length;
     const next = walls[current];
     next.hidden = false;
-    document.title = next === museum ? 'RaineyMisty Museum' : next.getAttribute('aria-label') + ' · RaineyMisty Museum';
+    menu.querySelector('[aria-current]').removeAttribute('aria-current');
+    choices[current].setAttribute('aria-current','page');
+    document.title = next.getAttribute('aria-label') + ' · RaineyMisty Museum';
     const folder = next === fineprint ? 'fineprint' : 'gamecoach';
     $('#prev img').src = 'assets/' + folder + (next === fineprint ? '/left.png' : '/prev.png');
     $('#next img').src = 'assets/' + folder + (next === fineprint ? '/right.png' : '/next.png');
@@ -120,7 +130,7 @@
   $('#prev').onclick = () => turn(-1);
   $('#next').onclick = () => turn(1);
   document.addEventListener('keydown', event => {
-    if (event.altKey || event.ctrlKey || event.metaKey || dialog.open) return;
+    if (event.altKey || event.ctrlKey || event.metaKey || menu.open || dialog.open) return;
     if (event.key === 'ArrowLeft') turn(-1);
     if (event.key === 'ArrowRight') turn(1);
   });

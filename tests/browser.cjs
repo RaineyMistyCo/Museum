@@ -24,14 +24,14 @@ const path = require('node:path');
       await snap('wall');
       for(const key of ['board','monitor','mouse','keyboard','headset','book','clock','drawer0','drawer1','drawer2']){
         await press('#'+key);
-        assert(await page.locator('dialog').isVisible());
+        assert(await page.locator('dialog:not(#menu)').isVisible());
         if(key==='board') {
           assert.equal(await page.locator('#teams span').count(),15);
           await snap('bp');
         }
         if(key==='monitor') assert.equal(await page.locator('#links a:visible').count(),2);
         if(key==='book') await page.locator('textarea').fill('小龙团');
-        await press('dialog button');
+        await press('dialog:not(#menu) button');
       }
       await press('#tower');
       await press('#monitor');
@@ -44,20 +44,34 @@ const path = require('node:path');
       for (const key of ['sign','contract','window','grille','lens','eob','bill','calculator','file0','file1','file2','file3']) {
         if (key === 'window') await page.locator('#fp-window').click({position:{x:22,y:22}});
         else await press('#fp-'+key);
-        assert(await page.locator('dialog').isVisible(),key);
+        assert(await page.locator('dialog:not(#menu)').isVisible(),key);
         if (key==='window') assert.equal(await page.locator('#fine-links a:visible').count(),2);
-        await press('dialog button');
+        await press('dialog:not(#menu) button');
       }
       await press('#fp-bell');
       await press('#receipt');
       assert.match(await page.locator('#title').textContent(),/120/);
-      await press('dialog button');
+      await press('dialog:not(#menu) button');
       await press('#next');
-      assert(await page.locator('#museum').isVisible());
+      assert(await page.locator('#room').isVisible());
       await press('#prev');
       assert(await page.locator('#fineprint').isVisible());
       await page.keyboard.press('ArrowRight');
-      assert(await page.locator('#museum').isVisible());
+      assert(await page.locator('#room').isVisible());
+      await press('#menu-toggle');
+      assert.equal(await page.locator('#menu [aria-current]').textContent(),'GameCoach');
+      await snap('menu');
+      await page.keyboard.press('ArrowRight');
+      assert(await page.locator('#room').isVisible());
+      await press('#menu [aria-controls=fineprint]');
+      assert(await page.locator('#fineprint').isVisible());
+      await press('#menu-toggle');
+      assert.equal(await page.locator('#menu [aria-current]').textContent(),'Fineprint');
+      await page.keyboard.press('Escape');
+      assert(!await page.locator('#menu').isVisible());
+      await press('#menu-toggle');
+      await press('#menu [aria-controls=room]');
+      assert(await page.locator('#room').isVisible());
       await page.reload();
       await press('#book');
       assert.equal(await page.locator('textarea').inputValue(),'小龙团');
