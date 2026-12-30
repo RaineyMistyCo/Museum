@@ -7,6 +7,9 @@
   <title>GameCoach · RaineyMisty Museum</title>
   <link rel="icon" href="assets/door.svg" type="image/svg+xml">
   <link rel="stylesheet" href="layout/gamecoach.css">
+  <link rel="preload" as="image" href="assets/fineprint/wall.webp">
+  <link rel="preload" as="image" href="assets/fineprint/chain.png">
+  <link rel="stylesheet" href="layout/fineprint.css">
   <script defer src="gamecoach.js"></script>
 </head>
 <body>
@@ -31,6 +34,24 @@
       <button id="drawer1"><img src="assets/gamecoach/drawer1.png" alt="中层抽屉"></button>
       <button id="drawer2"><img src="assets/gamecoach/drawer2.png" alt="下层抽屉"></button>
     </section>
+    <section id="fineprint" hidden aria-label="Fineprint">
+      <button id="fp-sign"><img src="assets/fineprint/sign.png" alt="Fineprint 项目"></button>
+      <button id="fp-contract"><img src="assets/fineprint/contract.png" alt="查看保险合同"></button>
+      <button id="fp-window"><img src="assets/fineprint/window.png" alt="打开 Fineprint"></button>
+      <button id="fp-grille"><img src="assets/fineprint/grille.png" alt="查看核对说明"></button>
+      <img id="fp-counter" src="assets/fineprint/counter.png" alt="">
+      <button id="fp-lens"><img src="assets/fineprint/lens.png" alt="放大免赔额条款"></button>
+      <button id="fp-eob"><img src="assets/fineprint/eob.png" alt="保险公司结算说明"></button>
+      <button id="fp-bill"><img src="assets/fineprint/bill.png" alt="医院账单"></button>
+      <button id="fp-calculator"><img src="assets/fineprint/calculator.png" alt="重新计算"></button>
+      <button id="fp-bell"><img src="assets/fineprint/bell.png" alt="按铃领取核对单"></button>
+      <img id="fp-cabinet" src="assets/fineprint/cabinet.png" alt="">
+      <button id="fp-file0"><img src="assets/fineprint/file0.png" alt="第一层档案"></button>
+      <button id="fp-file1"><img src="assets/fineprint/file1.png" alt="第二层档案"></button>
+      <button id="fp-file2"><img src="assets/fineprint/file2.png" alt="第三层档案"></button>
+      <button id="fp-file3"><img src="assets/fineprint/file3.png" alt="第四层档案"></button>
+      <button id="receipt" hidden aria-label="取出核对单">$120</button>
+    </section>
     <section id="museum" hidden aria-label="RaineyMisty Museum">
       <img src="assets/door.svg" alt="" width="56">
       <h1><small>RaineyMisty</small>Museum</h1>
@@ -48,6 +69,10 @@
       <img id="detail" alt="">
       <h2 id="title"></h2>
       <p id="text"></p>
+      <div id="fine-links" hidden>
+        <a href="https://raineymisty.github.io/Fineprint/" target="_blank" rel="noopener noreferrer">打开 Fineprint ↗</a>
+        <a href="https://github.com/RaineyMisty/Fineprint" target="_blank" rel="noopener noreferrer">项目仓库 ↗</a>
+      </div>
       <div id="teams" hidden></div>
       <div id="notes" hidden>
         <textarea aria-label="训练笔记" placeholder="写下这局想练习的事……" rows="5"></textarea>

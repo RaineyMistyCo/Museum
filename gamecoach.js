@@ -21,7 +21,20 @@
     $('#teams').append(line);
   }
   const terminal = ['GameCoach', 'monitor', '', 'links'];
+  const project = ['Fineprint', 'fp-sign', '从保单条款出发，核对保险公司的计算和医院账单。', 'fine-links'];
   const objects = {
+    'fp-sign': project, 'fp-window': project,
+    'fp-grille': ['核对顺序', 'fp-grille', '先看左边墙上的保单，再对照柜台上的两张单据。转动计算器，最后按铃取回核对单。'],
+    'fp-contract': ['保险合同', 'fp-contract', 'Aurora · 虚构案例\n\n网络内年度免赔额为 $1,000。本年度已经计入 $800。MRI 在扣除剩余免赔额后，由患者承担余下费用的 20%。'],
+    'fp-lens': ['条款 D-in', 'fp-lens', 'Aurora · 虚构案例\n\n年度免赔额还剩 $200。保险公司却按 $300 计入这次 MRI，连带改变了后续分摊的金额。'],
+    'fp-eob': ['保险结算说明', 'fp-eob', 'Aurora · 虚构案例\n\n门诊　$25\nMRI 免赔额　$300\nMRI 共同保险　$140\n患者责任合计　$465'],
+    'fp-bill': ['医院账单', 'fp-bill', 'Aurora · 虚构案例\n\n医院列出的个人承担额　$505\n保险结算说明　$465\n两张单据相差　$40'],
+    'fp-calculator': ['重新计算', 'fp-calculator', 'Aurora · 虚构案例\n\nMRI 协议价　$1,000\n剩余免赔额　$200\n共同保险　$800 × 20% = $160\n加上门诊　$25\n\n按保单计算　$385'],
+    receipt: ['核对单　$120', 'fp-bell', 'Aurora · 虚构案例\n\n保险结算与独立计算相差 $80。医院账单又多列了 $40。\n\n$505 − $385 = $120\n这是需要核实的差额。'],
+    'fp-file0': ['01　Aurora', 'fp-eob', '模拟档案 · 免赔额\n\n保险公司和医院分别列出了 $465 和 $505。柜台上的合同与单据能解释两笔差额。'],
+    'fp-file1': ['02　Mosaic', 'fp-bill', '模拟档案 · 自付上限\n\n核对年度自付上限后，这份模拟结算出现了 $150 的差额。'],
+    'fp-file2': ['03　治疗费用', 'fp-contract', '模拟档案 · 条款歧义\n\n确认就诊网络、协议价和既往支出后，仍有两种条款解释。最低估算不能当作确定的应付金额。'],
+    'fp-file3': ['核算方法', 'fp-calculator', '先从保单中提取规则并保留对应原文，再由程序独立计算金额。最后才与保险结算和医院账单逐项对照。', 'fine-links'],
     monitor: terminal, keyboard: terminal, mouse: terminal,
     board: ['蓝方　·　红方', 'board', '英雄联盟　／　示例阵容', 'teams'],
     book: ['训练笔记','book','','notes'],
@@ -34,12 +47,12 @@
   function inspect(button) {
     const [title, art, text, panel] = objects[button.id];
     active = button;
-    if (button.id.startsWith('drawer')) button.classList.add('pulled');
+    if (button.id.startsWith('drawer') || button.id.startsWith('fp-file')) button.classList.add('pulled');
     const off = panel === 'links' && room.classList.contains('off');
     $('#detail').src = $('#' + (off ? 'tower' : art) + ' img').src;
     $('#title').textContent = off ? '电源已关闭' : title;
     $('#text').textContent = off ? '按下桌下主机的电源键。' : text;
-    for (const section of ['teams','links','notes']) {
+    for (const section of ['teams','links','notes','fine-links']) {
       $('#' + section).hidden = off || panel !== section;
     }
     dialog.showModal();
@@ -53,7 +66,13 @@
     const off = room.classList.toggle('off');
     $('#tower').setAttribute('aria-pressed', String(!off));
   };
-  dialog.onclose = () => active?.classList.remove('pulled');
+  dialog.onclose = () => {
+    active?.classList.remove('pulled');
+    if (active === slip) {
+      slip.hidden = true;
+      $('#fp-bell').focus({preventScroll:true});
+    }
+  };
   dialog.onclick = event => {
     if (event.target !== dialog) return;
     const box = dialog.getBoundingClientRect();
@@ -70,7 +89,16 @@
     }
   };
 
-  const walls = [room, museum];
+  const fineprint = $('#fineprint');
+  const slip = $('#receipt');
+  $('#fp-bell').onclick = () => {
+    if (!slip.hidden) return inspect(slip);
+    slip.hidden = false;
+    slip.focus({preventScroll:true});
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches)
+      slip.animate([{clipPath:'inset(0 0 100%)'},{clipPath:'inset(0)'}],{duration:480});
+  };
+  const walls = [room, fineprint, museum];
   let current = 0;
   function turn(delta) {
     if (dialog.open) return;
@@ -78,12 +106,17 @@
     current = (current + delta + walls.length) % walls.length;
     const next = walls[current];
     next.hidden = false;
-    document.title = current ? 'RaineyMisty Museum' : 'GameCoach · RaineyMisty Museum';
+    document.title = next === museum ? 'RaineyMisty Museum' : next.getAttribute('aria-label') + ' · RaineyMisty Museum';
+    const folder = next === fineprint ? 'fineprint' : 'gamecoach';
+    $('#prev img').src = 'assets/' + folder + (next === fineprint ? '/left.png' : '/prev.png');
+    $('#next img').src = 'assets/' + folder + (next === fineprint ? '/right.png' : '/next.png');
+    if (next !== fineprint) slip.hidden = true;
     if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
       next.animate([{opacity:0, transform:'translateX(' + delta * 8 + 'vw)'}, {opacity:1,transform:'none'}],
         {duration:300,easing:'ease-out'});
     }
   }
+  if (location.hash === '#fineprint') turn(1);
   $('#prev').onclick = () => turn(-1);
   $('#next').onclick = () => turn(1);
   document.addEventListener('keydown', event => {
