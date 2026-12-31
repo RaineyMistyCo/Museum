@@ -172,15 +172,15 @@ function createTown() {
     const art = painting.getBoundingClientRect();
     const dx = innerWidth/2 - (art.left + art.width/2);
     const dy = innerHeight/2 - (art.top + art.height/2);
-    const duration = 290 + Math.min(180, Math.hypot(dx,dy)*.75);
+    const duration = 620 + Math.min(230, Math.hypot(dx,dy));
     const closed = {clipPath:'ellipse(50vmin 0vmin at center)'};
     const align = world.animate([
       {transform:world.style.transform},
       {transform:'translate('+(dx-x)+'px,'+(dy-y)+'px) scale('+zoom+')'}
-    ], {duration,easing:'cubic-bezier(.3,0,.15,1)',fill:'forwards'});
+    ], {duration,easing:'cubic-bezier(.4,0,.3,1)',fill:'forwards'});
     const close = main.animate([
       {clipPath:'ellipse(50vmin 44vmin at center)'}, closed
-    ], {delay:duration+90,duration:165,easing:'ease-in',fill:'forwards'});
+    ], {delay:duration+160,duration:480,easing:'ease-in',fill:'forwards'});
     blink = close;
     try {
       await close.finished;
@@ -190,7 +190,7 @@ function createTown() {
         closed,
         {clipPath:'ellipse(max(60vw,52dvh) 29dvh at center)',offset:.58},
         {clipPath:'ellipse(max(76vw,86dvh) 76dvh at center)'}
-      ], {delay:90,duration:345,easing:'cubic-bezier(.22,.5,.3,1)',fill:'both'});
+      ], {delay:260,duration:900,easing:'cubic-bezier(.22,.5,.3,1)',fill:'both'});
       await blink.finished;
     } catch (error) {
       if (error.name !== 'AbortError') throw error;
