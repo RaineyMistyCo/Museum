@@ -26,6 +26,30 @@ const { pathToFileURL } = require('node:url');
           await page.mouse.up();
         }
       };
+      if (touch) {
+        await click('#sconce');
+        await click('#next');
+        await page.emulateMedia({reducedMotion:'no-preference'});
+        const positions=await page.evaluate(async()=>{
+          document.querySelector('#prev').click();
+          const frames=[];
+          const start=performance.now();
+          do {
+            await new Promise(requestAnimationFrame);
+            frames.push(['#painting','#painting > svg','#cage-door'].map(selector=>
+              document.querySelector(selector).getBoundingClientRect().top));
+          } while (performance.now()-start<500);
+          return frames;
+        });
+        assert(positions.length>1);
+        for (const frame of positions) assert.deepEqual(frame,positions[0]);
+        await page.emulateMedia({reducedMotion:'reduce'});
+        await click('#sconce');
+        await click('#inspect-lake');
+        assert(await page.isVisible('#lake-view #painting'));
+        await click('#back');
+        assert.equal((await page.locator('#painting').boundingBox()).y,positions[0][0]);
+      }
       await click('#cage-door');
       await click('#sconce');
       await click('#sconce');
