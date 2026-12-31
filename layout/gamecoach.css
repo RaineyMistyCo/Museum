@@ -1,4 +1,4 @@
-@import "./parts.css";
+@import "./parts.css?v=c6826d6";
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
 body { margin: 0; background: #748871; }

@@ -91,7 +91,7 @@ main:has(#near .chest:not([hidden])) .scene { visibility:visible; }
 .tray [data-place] img { rotate:-12deg; }
 :is(#dial,#clock).aligned::before {
   content:""; position:absolute; inset:57% 39% 24%;
-  background:url("../assets/hall/rain.svg") center/contain no-repeat;
+  background:url("../assets/hall/rain.svg?v=c6826d6") center/contain no-repeat;
   mix-blend-mode:multiply;
 }
 main:not(:has([data-hand=h-card])) [data-place=h-card] { visibility:hidden; }

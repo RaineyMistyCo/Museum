@@ -24,7 +24,7 @@
 .postmarked::after,
 main.sealed :is(#h-card,[data-item=h-card],[data-occupant=h-card])::after {
   content:""; position:absolute; top:10%; right:6%; width:26%; aspect-ratio:1;
-  background:url("../assets/hall/rain.svg") center/contain; rotate:-12deg; mix-blend-mode:multiply;
+  background:url("../assets/hall/rain.svg?v=c6826d6") center/contain; rotate:-12deg; mix-blend-mode:multiply;
 }
 #held.postmarked::after { top:30%; right:12%; width:20%; }
 #slot .postmarked { position:relative; width:100%; }
