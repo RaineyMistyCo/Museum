@@ -51,6 +51,8 @@
   background:radial-gradient(circle at center, transparent 24vmin, #0c0a0c16 31vmin,
     #21161077 37vmin,#120e09e6 39.7vmin,#060504 var(--radius),black 42vmin);
 }
+main.looking, #scope-view::before, #scope-view::after { cursor:none; user-select:none; }
+#scope-view::before, #scope-view::after { pointer-events:none; }
 #scope-view.drag-only { cursor:grab; }
 #scope-view.drag-only:active { cursor:grabbing; }
 #scope-view::before {
@@ -63,7 +65,7 @@
   backdrop-filter:blur(.55vmin);
   mask-image:radial-gradient(circle,transparent 29vmin,black 39vmin);
 }
-main.looking .world { will-change:transform; }
+main.looking .world { transform-origin:center; will-change:transform; }
 main[inert] { visibility:hidden; }
 body:has(#town:not([hidden])) { background:#060504; }
 main.looking :is(.arrow,#held,#inventory), main.looking ~ #menu-toggle,

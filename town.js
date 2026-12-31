@@ -9,20 +9,40 @@ function createTown() {
   const buildings = [...town.querySelectorAll('.building')];
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const zoom = 2.65;
-  let x, y, halfWidth, previous, looking = false;
+  let x, y, reachX, reachY, gain, previous, looking = false;
   let drag, dragged, locked = false;
 
   function measureWall() {
     // On narrow screens part of the wall lies beyond both viewport edges.
-    halfWidth = Math.max(innerWidth, $('.scene:not([hidden])').offsetWidth)/2;
+    const width = Math.max(innerWidth, $('.scene:not([hidden])').offsetWidth);
+    // All distances are screen pixels after zoom, measured from the wall center.
+    const radius = Math.min(innerWidth,innerHeight)*.42;
+    reachX = width*zoom/2-radius;
+    reachY = innerHeight*zoom/2-radius;
+    gain = Math.max(reachX/innerWidth,reachY/innerHeight)/.45;
   }
 
   function pan(dx=0,dy=0) {
-    const margin = Math.min(innerWidth,innerHeight)*.42 / zoom;
-    const reach = halfWidth-margin;
-    x = Math.max(innerWidth/2-reach, Math.min(innerWidth/2+reach, x+dx/zoom));
-    y = Math.max(margin, Math.min(innerHeight-margin, y+dy/zoom));
-    world.style.transform = 'translate('+(innerWidth/2-x*zoom)+'px,'+(innerHeight/2-y*zoom)+'px) scale('+zoom+')';
+    x = Math.max(-reachX,Math.min(reachX,x+dx));
+    y = Math.max(-reachY,Math.min(reachY,y+dy));
+    world.style.transform = 'translate('+(-x)+'px,'+(-y)+'px) scale('+zoom+')';
+  }
+
+  function aim(e) {
+    if (!looking || document.pointerLockElement!==lens) return;
+    if (!e.movementX && !e.movementY) return;
+    // Allow a grab when the physical mouse runs out of room. Use the same
+    // threshold as touch so a small tremor during a click still lowers the lens.
+    if (e.buttons & 1 && drag) {
+      drag.x+=e.movementX;
+      drag.y+=e.movementY;
+      if (!dragged && Math.hypot(drag.x,drag.y)<5) return;
+      dragged=true;
+      pan(-drag.x,-drag.y);
+      drag.x=drag.y=0;
+      return;
+    }
+    pan(e.movementX*gain,e.movementY*gain);
   }
   function look(pointerType) {
     if (looking || !town.hidden) return;
@@ -31,9 +51,8 @@ function createTown() {
     lens.hidden = false;
     main.classList.add('looking');
     world.inert = true;
-    x = innerWidth/2;
-    const painting = $('#painted-town').getBoundingClientRect();
-    y = $('#museum').hidden ? innerHeight/2 : painting.bottom;
+    x = 0;
+    y = $('#museum').hidden ? 0 : ($('#painted-town').getBoundingClientRect().bottom-innerHeight/2)*zoom;
     measureWall();
     dragged = false;
     pan();
@@ -41,15 +60,26 @@ function createTown() {
     // Request in the original activation, even on touch-primary laptops.
     if (pointerType==='mouse') requestLock();
   }
-  function requestLock() {
+  async function requestLock() {
     lens.classList.remove('drag-only');
-    const fallback = ()=>{
-      if (looking && document.pointerLockElement!==lens) lens.classList.add('drag-only');
-    };
-    if (!lens.requestPointerLock) return fallback();
+    if (!lens.requestPointerLock) {
+      lens.classList.add('drag-only');
+      return;
+    }
     try {
-      lens.requestPointerLock()?.catch(fallback);
-    } catch { fallback(); }
+      // On Windows the ordinary lock can report cursor recentering as a
+      // large movement. Read device deltas instead, without clipping fast turns.
+      await lens.requestPointerLock({unadjustedMovement:true});
+    } catch (error) {
+      if (!looking || document.pointerLockElement===lens) return;
+      if (error?.name==='NotSupportedError') {
+        try {
+          await lens.requestPointerLock();
+          return;
+        } catch { /* The embed may also forbid ordinary pointer lock. */ }
+      }
+      if (looking && document.pointerLockElement!==lens) lens.classList.add('drag-only');
+    }
   }
   function onMuseum() {
     if ($('#museum').hidden) return false;
@@ -108,15 +138,15 @@ function createTown() {
   document.addEventListener('pointerlockerror',()=>{
     if (looking && !locked) lens.classList.add('drag-only');
   });
-  // Locked mouse coordinates never represent aim. Use one relative stream only.
-  document.addEventListener('mousemove', e=>{
-    if (!looking || document.pointerLockElement!==lens) return;
-    pan(e.movementX*.8,e.movementY*.8);
-  });
+  document.addEventListener('mousemove',aim);
   // Touch and restricted embeds can clutch: release, reposition, drag again.
   lens.onpointerdown = e=>{
-    if (!e.isPrimary || e.button!==0 || document.pointerLockElement===lens) return;
+    if (!e.isPrimary || e.button!==0) return;
     dragged=false;
+    if (document.pointerLockElement===lens) {
+      drag={id:e.pointerId,x:0,y:0};
+      return;
+    }
     lens.setPointerCapture(e.pointerId);
     drag={id:e.pointerId,x:e.clientX,y:e.clientY};
   };

@@ -43,6 +43,15 @@ const { pathToFileURL } = require('node:url');
         assert(await page.isVisible('#'+id));
         if (id!=='museum') await click('#prev');
       }
+      if (!touch) await page.evaluate(()=>{
+        const lens=document.querySelector('#scope-view');
+        const request=lens.requestPointerLock.bind(lens);
+        lens.requestPointerLock=options=>{
+          window.rawRequested=options?.unadjustedMovement;
+          return request(options);
+        };
+      });
+      const origin=await page.locator(scope).boundingBox();
       await click(scope);
       const offset = () => page.evaluate(()=>{
         const r = document.querySelector('#painted-town').getBoundingClientRect();
@@ -55,17 +64,41 @@ const { pathToFileURL } = require('node:url');
           const point = {x:width/2-d.x*t,y:height*.2-d.y*t};
           await session.send('Input.dispatchTouchEvent',{type,touchPoints:type==='touchEnd'?[]:[point]});
         }
+        await page.waitForFunction(()=>{
+          const r=document.querySelector('#painted-town').getBoundingClientRect();
+          return Math.abs(r.top+r.height/2-innerHeight/2)<3;
+        });
         await page.touchscreen.tap(width/2,height/2);
       } else {
         await page.waitForFunction(()=>document.pointerLockElement?.id==='scope-view');
+        assert.equal(await page.locator('#scope-view').evaluate(el=>getComputedStyle(el).cursor),'none');
+        // Reaching the right edge from the inventory must never start auto-pan.
+        const y=origin.y+origin.height/2;
+        await page.mouse.move(width-6,y,{steps:6});
+        const paused=await offset();
+        await page.waitForTimeout(400);
+        assert.deepEqual(await offset(),paused);
+        await page.mouse.down();
+        await page.mouse.move(width-106,y,{steps:5});
+        await page.mouse.up();
+        assert(await page.isVisible('#scope-view'));
+        const pulled=await offset();
+        assert(Math.abs(paused.x-pulled.x-100)<2);
+        // A bounded mouse can reach both extremes in a single sweep each.
+        await page.mouse.move(20,y,{steps:20});
+        const farLeft=await offset();
+        await page.mouse.move(width-20,y,{steps:22});
+        const farRight=await offset();
+        assert(farLeft.x>width && farRight.x < -width);
         // Move well past the window in both directions. The system pointer stays
         // locked while the view reaches each edge, then responds to a reversal.
         await page.evaluate(()=>{
           window.samples=[];
           document.addEventListener('mousemove',e=>samples.push([e.clientX,e.clientY]));
         });
-        const slot=await page.evaluate(()=>document.pointerLockElement.id);
-        assert.equal(slot,'scope-view');
+        // Playwright input alone skips the OS cursor warp, so also check
+        // the requested lock mode and every step across the painting.
+        assert.equal(await page.evaluate(()=>window.rawRequested),true);
         await page.mouse.move(4500,450,{steps:15});
         const right=await offset();
         assert(right.x < -width);
@@ -73,8 +106,19 @@ const { pathToFileURL } = require('node:url');
         const left=await offset();
         assert(left.x > width);
         assert.equal(await page.evaluate(()=>new Set(samples.map(String)).size),1);
+        const gain=(left.x-right.x)/(width*.9);
         const d=await offset();
-        await page.mouse.move(-4500+d.x/.8,450+d.y/.8,{steps:22});
+        const cx=-4500+d.x/gain, cy=450+d.y/gain;
+        await page.mouse.move(cx,cy,{steps:22});
+        for (const direction of [1,-1]) {
+          for (let dx=-80;dx<=80;dx+=8) {
+            await page.mouse.move(cx+direction*dx,cy);
+            const target=await offset();
+            assert(Math.abs(target.x+direction*dx*gain)<4 && Math.abs(target.y)<4,
+              'Unexpected displacement crossing the center at '+dx);
+          }
+        }
+        await page.mouse.move(cx,cy);
         await page.mouse.down();
         await page.mouse.up();
       }
