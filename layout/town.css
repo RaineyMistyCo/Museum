@@ -112,23 +112,32 @@ body:has(#town:not([hidden])) #menu-toggle { visibility:hidden; }
   position:absolute; left:50%; translate:-50% 0; top:calc(50% - 19.3vmin);
   width:61vmin; height:33.6vmin;
 }
-#town:not([data-step]) #enter-museum, #town[data-step=court] #enter-museum {
+#town:not([data-step]) #enter-museum {
   clip-path:polygon(50% 0,79% 20%,79% 27%,100% 35%,100% 76%,80% 76%,82% 100%,18% 100%,20% 76%,0 76%,0 35%,21% 27%,21% 20%);
 }
 /* Each stop is a complete still, including the paving in the illustration. */
 #town[data-step] .square { display:none; }
-#town[data-step=court] .panorama {
-  background:url("../assets/museum/island-forecourt.webp") center / cover no-repeat;
+/* Camera positions in the 3128 × 768 painting. Clamp at the canvas edges. */
+#town[data-step=court] {
+  --px:max(calc(100dvh / 768),calc(100vw / 3128));
+  --travel:max(0px,calc(1564 * var(--px) - 50vw));
+  --offset:0px;
 }
-@media (aspect-ratio > 8/5) {
-  #town[data-step=court] .panorama {
-    background-image:url("../assets/museum/island-forecourt-wide.webp");
-    background-size:max(100vw,280dvh) 104dvh;
-    background-position:center bottom;
-  }
+#town[data-step=court] .panorama {
+  background:url("../assets/museum/lakeside-panorama.webp")
+    calc(50% + var(--offset)) center / calc(3128 * var(--px)) auto no-repeat;
+}
+#town[data-facing=left] { --offset:min(var(--travel),calc(881 * var(--px))); }
+#town[data-facing=right] { --offset:max(calc(-1 * var(--travel)),calc(-881 * var(--px))); }
+@media (orientation:portrait) {
+  /* Keep the iron gate and the lighthouse in the centre. */
+  #town[data-facing=left] { --offset:calc(724 * var(--px)); }
+  #town[data-facing=right] { --offset:calc(-856 * var(--px)); }
 }
 #town[data-step=court] #enter-museum {
-  top:10.5dvh; width:123dvh; height:70dvh;
+  top:calc(50% - 371 * var(--px));
+  width:calc(1014 * var(--px)); height:calc(644 * var(--px));
+  clip-path:polygon(50% 0,62% 10%,67% 24%,74% 24%,74% 31%,87% 31%,100% 42%,98% 74%,82% 77%,82% 100%,18% 100%,18% 77%,2% 74%,0 42%,13% 31%,26% 31%,26% 24%,33% 24%,38% 10%);
 }
 #town:is([data-step=door],[data-step=open]) {
   --unit:min(calc(72dvh / 74),calc(66vw / 32));
@@ -145,24 +154,8 @@ body:has(#town:not([hidden])) #menu-toggle { visibility:hidden; }
   width:calc(32 * var(--unit)); height:calc(74 * var(--unit));
   clip-path:polygon(0 0,100% 0,100% 85%,94% 90%,87% 92%,87% 100%,13% 100%,13% 92%,6% 90%,0 85%);
 }
-/* Turn in place. Keep the portico at the near edge on narrow screens. */
-#town[data-facing=left] .panorama {
-  background:url("../assets/museum/island-left.webp") right center / cover no-repeat;
-}
-#town[data-facing=right] .panorama {
-  background:url("../assets/museum/island-right.webp") left center / cover no-repeat;
-}
-@media (orientation:portrait) {
-  #town[data-facing=left] .panorama {
-    background-image:url("../assets/museum/island-left-tall.webp");
-    background-position:22% 65%;
-  }
-  #town[data-facing=right] .panorama {
-    background-image:url("../assets/museum/island-right-tall.webp");
-    background-position:35% 65%;
-  }
-}
-#town .arrow { top:min(90%,calc(100% - 84px)); }
+#town .arrow { top:50%; }
+#town :is(#court-left,#court-right) img { filter:drop-shadow(0 0 2px #f5ead6bb); }
 #court-left { left:0; }
 #court-right { right:0; }
 #town #town-back {

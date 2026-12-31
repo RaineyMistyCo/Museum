@@ -7,7 +7,6 @@ function createTown() {
   const museum = $('#enter-museum');
   const left = $('#court-left'), right = $('#court-right');
   const back = $('#town-back');
-  const wide = matchMedia('(aspect-ratio > 8/5)');
   const painting = $('#painted-town');
   let zoom;
   let x, y, reachX, reachY, gain, previous, looking = false;
@@ -114,10 +113,8 @@ function createTown() {
     if (!outside) return previous?.focus({preventScroll:true});
     main.inert = true;
     town.hidden = false;
-    // Warm the two close views only once the visitor reaches the lake.
-    for (const view of [wide.matches ? 'forecourt-wide' : 'forecourt','threshold']) {
-      new Image().src = 'assets/museum/island-' + view + '.webp';
-    }
+    new Image().src = 'assets/museum/lakeside-panorama.webp';
+    new Image().src = 'assets/museum/island-threshold.webp';
     museum.focus({preventScroll:true});
   }
   function face(direction) {
@@ -153,12 +150,6 @@ function createTown() {
   museum.onclick = () => {
     if (town.dataset.step === 'open') return returnInside();
     const step = town.dataset.step;
-    if (!step) {
-      const suffix = matchMedia('(orientation:portrait)').matches ? '-tall' : '';
-      for (const side of ['left','right']) {
-        new Image().src = 'assets/museum/island-' + side + suffix + '.webp';
-      }
-    }
     town.dataset.step = !step ? 'court' : step === 'court' ? 'door' : 'open';
     museum.setAttribute('aria-label', !step ? '走到门前' : step === 'court' ? '打开双门' : '走进大厅');
     face(null);

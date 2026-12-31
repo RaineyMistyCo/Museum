@@ -15,7 +15,6 @@ const { pathToFileURL } = require('node:url');
       await page.goto(pathToFileURL('index.html').href+'#dusk');
       const click = selector => page.locator(selector)[touch?'tap':'click']();
       async function checkDetail(name) {
-        const tall = ['left','right'].includes(name) && height >= width;
         const dimensions = await page.evaluate(async () => {
           const layer = getComputedStyle(document.querySelector('.panorama'));
           const image = new Image();
@@ -23,12 +22,13 @@ const { pathToFileURL } = require('node:url');
           await image.decode();
           return [image.src.split('/').pop(),image.naturalWidth,image.naturalHeight];
         });
-        assert.equal(dimensions[0], 'island-'+name+(tall ? '-tall' : '')+'.webp');
-        if (name==='forecourt') return assert.deepEqual(dimensions.slice(1),[1586,992]);
-        if (name==='forecourt-wide') return assert.deepEqual(dimensions.slice(1),[2041,770]);
-        if (name==='threshold') return assert.deepEqual(dimensions.slice(1),[3840,1040]);
-        assert.equal(dimensions[2], tall ? 1672 : 992);
-        assert(dimensions[1] >= (tall ? 940 : 1580));
+        if (name==='threshold') return assert.deepEqual(dimensions,['island-threshold.webp',3840,1040]);
+        assert.deepEqual(dimensions,['lakeside-panorama.webp',3128,768]);
+        const position=await page.locator('.panorama').evaluate(el=>getComputedStyle(el).backgroundPositionX);
+        const offset=Number(position.match(/([\d.]+)px/)?.[1] || 0);
+        const centre=1564+(position.includes('-') ? offset : -offset)*768/height;
+        const target={left:840,forecourt:1564,right:2420}[name];
+        assert(Math.abs(centre-target)<width*768/height*.2, name+' framing: '+position);
       }
       const scope = '[data-item=scope]';
       assert(!await page.isVisible('#hidden-scope'));
@@ -182,7 +182,7 @@ const { pathToFileURL } = require('node:url');
       assert.equal(await page.locator('#town button:visible').count(),1);
       await click('#enter-museum');
       assert.equal(await page.getAttribute('#town','data-step'),'court');
-      await checkDetail(width/height>1.6 ? 'forecourt-wide' : 'forecourt');
+      await checkDetail('forecourt');
       await click('#town-back');
       assert.equal(await page.getAttribute('#town','data-step'),null);
       assert(!await page.isVisible('#town-back'));
