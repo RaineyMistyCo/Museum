@@ -58,10 +58,23 @@ const { pathToFileURL } = require('node:url');
         await page.touchscreen.tap(width/2,height/2);
       } else {
         await page.waitForFunction(()=>document.pointerLockElement?.id==='scope-view');
-        const x = width-40, y = height/2;
-        await page.mouse.move(x,y);
-        const d = await offset();
-        await page.mouse.move(x+d.x/.8,y+d.y/.8,{steps:15});
+        // Move well past the window in both directions. The system pointer stays
+        // locked while the view reaches each edge, then responds to a reversal.
+        await page.evaluate(()=>{
+          window.samples=[];
+          document.addEventListener('mousemove',e=>samples.push([e.clientX,e.clientY]));
+        });
+        const slot=await page.evaluate(()=>document.pointerLockElement.id);
+        assert.equal(slot,'scope-view');
+        await page.mouse.move(4500,450,{steps:15});
+        const right=await offset();
+        assert(right.x < -width);
+        await page.mouse.move(-4500,450,{steps:30});
+        const left=await offset();
+        assert(left.x > width);
+        assert.equal(await page.evaluate(()=>new Set(samples.map(String)).size),1);
+        const d=await offset();
+        await page.mouse.move(-4500+d.x/.8,450+d.y/.8,{steps:22});
         await page.mouse.down();
         await page.mouse.up();
       }
@@ -99,7 +112,13 @@ const { pathToFileURL } = require('node:url');
     await page.mouse.move(720,450);
     const stable=await position();
     assert(Math.abs(stable.x-initial.x)<2 && stable.y===initial.y);
-    await page.mouse.move(720,450-stable.height*.5/.8,{steps:18});
+    await page.waitForSelector('#scope-view.drag-only');
+    for(let n=0;n<2;n++){
+      await page.mouse.move(720,350);
+      await page.mouse.down();
+      await page.mouse.move(720,350+stable.height*.25,{steps:6});
+      await page.mouse.up();
+    }
     const aimed=await position();
     assert(Math.abs(aimed.y+aimed.height/2-450)<2);
     await page.waitForTimeout(250);

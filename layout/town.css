@@ -51,6 +51,8 @@
   background:radial-gradient(circle at center, transparent 24vmin, #0c0a0c16 31vmin,
     #21161077 37vmin,#120e09e6 39.7vmin,#060504 var(--radius),black 42vmin);
 }
+#scope-view.drag-only { cursor:grab; }
+#scope-view.drag-only:active { cursor:grabbing; }
 #scope-view::before {
   content:""; position:absolute; left:50%; top:50%; translate:-50% -50%;
   width:1.3vmin; aspect-ratio:1; border:1px solid #301c10a6;

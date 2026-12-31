@@ -8,15 +8,23 @@ function createTown() {
   const museum = $('#enter-museum');
   const buildings = [...town.querySelectorAll('.building')];
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-  let x, y, zoom, touch, mouse, previous, looking = false;
+  const zoom = 2.65;
+  let x, y, halfWidth, previous, looking = false;
+  let drag, dragged, locked = false;
+
+  function measureWall() {
+    // On narrow screens part of the wall lies beyond both viewport edges.
+    halfWidth = Math.max(innerWidth, $('.scene:not([hidden])').offsetWidth)/2;
+  }
 
   function pan(dx=0,dy=0) {
     const margin = Math.min(innerWidth,innerHeight)*.42 / zoom;
-    x = Math.max(margin, Math.min(innerWidth-margin, x+dx/zoom));
+    const reach = halfWidth-margin;
+    x = Math.max(innerWidth/2-reach, Math.min(innerWidth/2+reach, x+dx/zoom));
     y = Math.max(margin, Math.min(innerHeight-margin, y+dy/zoom));
     world.style.transform = 'translate('+(innerWidth/2-x*zoom)+'px,'+(innerHeight/2-y*zoom)+'px) scale('+zoom+')';
   }
-  function look() {
+  function look(pointerType) {
     if (looking || !town.hidden) return;
     previous = document.activeElement;
     looking = true;
@@ -26,14 +34,22 @@ function createTown() {
     x = innerWidth/2;
     const painting = $('#painted-town').getBoundingClientRect();
     y = $('#museum').hidden ? innerHeight/2 : painting.bottom;
-    zoom = 2.65;
-    mouse = null;
+    measureWall();
+    dragged = false;
     pan();
     lens.focus({preventScroll:true});
-    // Relative input keeps the optical axis stationary even at the screen edge.
-    if (matchMedia('(pointer:fine)').matches && lens.requestPointerLock) {
-      try { lens.requestPointerLock()?.catch(()=>{}); } catch {}
-    }
+    // Request in the original activation, even on touch-primary laptops.
+    if (pointerType==='mouse') requestLock();
+  }
+  function requestLock() {
+    lens.classList.remove('drag-only');
+    const fallback = ()=>{
+      if (looking && document.pointerLockElement!==lens) lens.classList.add('drag-only');
+    };
+    if (!lens.requestPointerLock) return fallback();
+    try {
+      lens.requestPointerLock()?.catch(fallback);
+    } catch { fallback(); }
   }
   function onMuseum() {
     if ($('#museum').hidden) return false;
@@ -42,11 +58,13 @@ function createTown() {
     const v = (innerHeight/2-r.top)/r.height;
     return u < .27 && v < .81 && v > (u < .175 ? .15 + u*.66 : .37);
   }
-  function lower() {
+  function lower(commit=true) {
     if (!looking) return;
-    const outside = onMuseum();
+    const outside = commit && onMuseum();
     looking = false;
-    touch = null;
+    locked = false;
+    drag = null;
+    lens.classList.remove('drag-only');
     if (document.pointerLockElement===lens) document.exitPointerLock();
     world.style.transform = '';
     world.inert = false;
@@ -80,54 +98,58 @@ function createTown() {
   buildings.forEach(b=>b.onclick=()=>approach(b.classList.contains('nearby') ? null : b));
   back.onclick = () => approach(null);
   document.addEventListener('pointerlockchange',()=>{
-    mouse = null;
-    if (document.pointerLockElement===lens && !looking) document.exitPointerLock();
-    else if (document.pointerLockElement!==lens && looking) lower();
+    if (document.pointerLockElement===lens) {
+      if (!looking) return document.exitPointerLock();
+      locked = true;
+      drag = null;
+      lens.classList.remove('drag-only');
+    } else if (locked) lower(false);
   });
+  document.addEventListener('pointerlockerror',()=>{
+    if (looking && !locked) lens.classList.add('drag-only');
+  });
+  // Locked mouse coordinates never represent aim. Use one relative stream only.
+  document.addEventListener('mousemove', e=>{
+    if (!looking || document.pointerLockElement!==lens) return;
+    pan(e.movementX*.8,e.movementY*.8);
+  });
+  // Touch and restricted embeds can clutch: release, reposition, drag again.
   lens.onpointerdown = e=>{
-    if (e.pointerType==='mouse' && document.pointerLockElement===lens) return;
+    if (!e.isPrimary || e.button!==0 || document.pointerLockElement===lens) return;
+    dragged=false;
     lens.setPointerCapture(e.pointerId);
-    touch={x:e.clientX,y:e.clientY,distance:0};
+    drag={id:e.pointerId,x:e.clientX,y:e.clientY};
   };
-  lens.onpointermove = e=>{
-    if (!looking) return;
-    if (e.pointerType==='mouse' && !touch) {
-      // Never mix a screen coordinate with the optical axis. The first unlocked
-      // sample merely anchors the mouse, including after re-entering the window.
-      const locked = document.pointerLockElement===lens;
-      const last = mouse;
-      mouse = e;
-      if (!locked && !last) return;
-      const dx = locked ? e.movementX : e.clientX-last.clientX;
-      const dy = locked ? e.movementY : e.clientY-last.clientY;
-      // Ignore cursor warps and bound the effect of batched input on fast mice.
-      const span = Math.min(innerWidth,innerHeight);
-      const distance = Math.hypot(dx,dy);
-      if (!distance || distance > span*.25) return;
-      const speed = Math.min(.8,span*.065/distance);
-      return pan(dx*speed,dy*speed);
-    }
-    if (!touch) return;
-    const dx=e.clientX-touch.x, dy=e.clientY-touch.y;
-    touch={x:e.clientX,y:e.clientY,distance:touch.distance+Math.hypot(dx,dy)};
-    pan(-dx,-dy);
+  function moveDrag(e) {
+    if (drag?.id!==e.pointerId || document.pointerLockElement===lens) return;
+    const dx=drag.x-e.clientX, dy=drag.y-e.clientY;
+    if (!dragged && Math.hypot(dx,dy)<5) return;
+    dragged=true;
+    pan(dx,dy);
+    drag.x=e.clientX;
+    drag.y=e.clientY;
+  }
+  lens.onpointermove=moveDrag;
+  lens.onpointerup=e=>{
+    if (drag?.id!==e.pointerId) return;
+    moveDrag(e);
+    drag=null;
   };
-  lens.onpointerleave = ()=>{ mouse=null; };
-  lens.onpointercancel = ()=>{ touch=mouse=null; };
-  let dragged=false;
-  lens.onpointerup = ()=>{
-    dragged = touch?.distance>6;
-    touch=mouse=null;
-  };
-  lens.onclick = ()=>{
+  lens.onpointercancel=()=>{ drag=null; dragged=false; };
+  lens.onclick=()=>{
     if (dragged) { dragged=false; return; }
     lower();
   };
-  window.addEventListener('resize',()=>{ if (looking) pan(); });
+  window.addEventListener('blur',()=>{ if (looking) lower(false); });
+  window.addEventListener('resize',()=>{
+    if (!looking) return;
+    measureWall();
+    pan();
+  });
   document.addEventListener('keydown', e=>{
     if (!looking && town.hidden) return;
     if (e.key==='Escape') {
-      if (looking) lower();
+      if (looking) lower(false);
       else if (back.hidden) returnInside();
       else approach(null);
     } else if (looking) {

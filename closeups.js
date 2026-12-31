@@ -93,9 +93,9 @@ function createCloseups(inspect, post, chime, town) {
         const slot=document.createElement('button');
         slot.dataset.item=id;
         slot.setAttribute('aria-pressed',String(hand===id));
-        slot.onclick=()=>{
+        slot.onclick=event=>{
           if (hand && use(id)) return;
-          if (id==='scope') return viewScope(slot);
+          if (id==='scope') return viewScope(slot,event);
           if (id==='h-card') return editCard();
           if (hand===id) return release();
           hold(id);
@@ -222,10 +222,10 @@ function createCloseups(inspect, post, chime, town) {
     if (editing) hold('h-card');
   }
   $('#back').onclick = close;
-  function viewScope(slot) {
+  function viewScope(slot,event) {
     if (current) close();
     release();
-    if (state.assembled) town.look();
+    if (state.assembled) town.look(event.pointerType || (event.sourceCapabilities?.firesTouchEvents ? 'touch' : 'mouse'));
     else open(slot,bench);
   }
   function fitLens() {
@@ -243,7 +243,7 @@ function createCloseups(inspect, post, chime, town) {
     bench.querySelector('img').src=icons.scope.src;
   }
   fitting.onanimationend=e=>{ if (e.animationName==='mount') finishMount(); };
-  $('#raise').onclick=()=>viewScope(origin);
+  $('#raise').onclick=event=>viewScope(origin,event);
   $('#socket').onclick=()=>use('socket');
   $('#inspect-lake').onclick = () => {
     $('#lake-view').append($('#painting'));
