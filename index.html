@@ -8,7 +8,7 @@
   <link rel="preload" as="image" href="assets/museum/island.webp">
   <link rel="preload" as="image" href="assets/museum/wall.webp">
   <link rel="preload" as="image" href="assets/museum/floor.webp">
-  <link rel="stylesheet" href="layout/museum.css?v=island2">
+  <link rel="stylesheet" href="layout/museum.css?v=island3">
   <link rel="icon" href="assets/door.svg" type="image/svg+xml">
   <link rel="stylesheet" href="layout/stage.css?v=keepsake1">
   <link rel="stylesheet" href="layout/gamecoach.css?v=keepsake1">
@@ -18,11 +18,11 @@
   <link rel="stylesheet" href="layout/hall.css?v=keepsake1">
   <link rel="preload" as="image" href="assets/hall/wall.webp">
   <link rel="stylesheet" href="layout/closeups.css?v=keepsake1">
-  <link rel="stylesheet" href="layout/dusk.css">
-  <script defer src="dusk.js"></script>
+  <link rel="stylesheet" href="layout/dusk.css?v=flight2">
+  <script defer src="dusk.js?v=flight2"></script>
   <script defer src="post-office.js?v=2"></script>
   <script defer src="hall.js?v=keepsake1"></script>
-  <script defer src="closeups.js?v=keepsake1"></script>
+  <script defer src="closeups.js?v=flight2"></script>
   <script defer src="gamecoach.js?v=dusk1"></script>
 </head>
 <body>
@@ -46,12 +46,12 @@
       </svg>
       <button id="board"><img src="assets/gamecoach/slate.webp" alt="靠近战术板"></button>
       <button id="clock" aria-label="调整时钟"></button>
-      <button id="monitor"><img src="assets/props/monitor.webp" alt="GameCoach 电脑"></button>
+      <button id="monitor"><img src="assets/props/monitor.webp" alt="GameCoach 电脑"><span class="led"></span></button>
       <img id="keyboard" src="assets/props/keyboard.webp" alt="">
       <img id="mouse" src="assets/props/mouse.webp" alt="">
       <button id="headset"><img src="assets/props/headset.webp" alt="教练分析"></button>
       <button id="book"><img src="assets/gamecoach/book.png" alt="拾取训练笔记"></button>
-      <button id="tower" aria-pressed="true"><img src="assets/props/tower.webp" alt="主机电源"></button>
+      <button id="tower" aria-pressed="true"><img src="assets/props/tower.webp" alt="主机电源"><span class="led"></span></button>
       <button id="drawer0"><img src="assets/props/work0.webp" alt="上层抽屉"></button>
       <button id="drawer1"><img src="assets/props/work1.webp" alt="中层抽屉"></button>
       <button id="drawer2"><img src="assets/props/work2.webp" alt="下层抽屉"></button>
@@ -96,9 +96,10 @@
       <button id="sconce" aria-label="全馆灯光" aria-pressed="true">
         <img src="assets/dusk/lamp.webp" alt="">
         <svg viewBox="0 0 80 200" aria-hidden="true">
-          <path d="M65 75V187" stroke="#130f0b" stroke-width="5"/>
-          <path d="M65 75V187" stroke="#f4cf86" stroke-width="3" stroke-dasharray="3 2"/>
-          <ellipse cx="65" cy="185" rx="4" ry="9" fill="#dfb567" stroke="#170f08" stroke-width="2"/>
+          <path d="M49 73H78V85H71V80H49Z" fill="#ad7539" stroke="#130f0b" stroke-width="2"/>
+          <path d="M75 84V187" stroke="#130f0b" stroke-width="5"/>
+          <path d="M75 84V187" stroke="#f4cf86" stroke-width="3" stroke-dasharray="3 2"/>
+          <ellipse cx="75" cy="185" rx="4" ry="9" fill="#dfb567" stroke="#170f08" stroke-width="2"/>
         </svg>
       </button>
       <div id="hours"><span>OPEN</span></div>
@@ -106,8 +107,10 @@
       <div id="moth"><img src="assets/dusk/moth.webp" alt="飞蛾标本"></div>
       <img id="marble" src="assets/dusk/bust.webp" alt="石膏像">
       <img id="dusk-bench" src="assets/dusk/bench.webp" alt="长椅">
-      <img id="quill" src="assets/dusk/feather.webp" alt="黑羽毛">
-      <button id="lake" aria-label="打开画中的鸟笼" aria-expanded="false">
+      <img id="quill" src="assets/dusk/feather.webp" alt="黑羽毛" hidden>
+      <div id="lake">
+        <button id="inspect-lake" aria-label="靠近湖景画"></button>
+        <div id="painting">
         <svg viewBox="0 0 430 404" aria-hidden="true">
           <defs>
             <linearGradient id="brass">
@@ -121,9 +124,9 @@
             </radialGradient>
             <path id="ribs" d="M116 273V146A62 55 0 0 1 240 146V273 M128 273V146C128 73 228 73 228 146V273 M142 273V146C142 73 214 73 214 146V273 M157 273V146C157 73 199 73 199 146V273 M178 91V273"/>
             <g id="gate" fill="url(#brass)" stroke="#201408" stroke-width="2">
-              <path fill-rule="evenodd" d="M149 168h58v77h-58z M155 174v65h46v-65z"/>
-              <path d="M165 174h4v65h-4z M187 174h4v65h-4z"/>
-              <circle cx="152" cy="206" r="4"/>
+              <path fill-rule="evenodd" d="M220 168h21v77h-21z M224 173v67h13v-67z"/>
+              <path d="M229 173h3v67h-3z"/>
+              <circle cx="220" cy="206" r="4"/>
             </g>
             <g id="cage" stroke="#1c140c" stroke-width="2" fill="url(#brass)">
               <circle cx="178" cy="60" r="11" fill="none" stroke-width="7"/>
@@ -140,11 +143,13 @@
               <path d="M120 149H239M119 264H241" stroke="#513216" stroke-width="6" stroke-linecap="round" stroke-dasharray=".2 10"/>
               <path d="M120 149H239M119 264H241" stroke="#ecc16d" stroke-linecap="round" stroke-dasharray=".2 10"/>
               <path d="M114 275h12l-4 9h-6z M230 275h12l-3 9h-6z"/>
+              <path d="M214 165H242V169H214Z M214 244H242V248H214Z"/>
               <use href="#gate" class="gate"/>
+              <path d="M238 168h5v8h-5z M238 237h5v8h-5z"/>
             </g>
             <mask id="hatch" maskUnits="userSpaceOnUse" x="100" y="80" width="160" height="200">
               <rect x="100" y="80" width="160" height="200" fill="white"/>
-              <rect x="149" y="168" width="58" height="77" fill="black"/>
+              <rect x="220" y="168" width="24" height="77" fill="black"/>
             </mask>
           </defs>
           <g clip-path="url(#canvas)">
@@ -161,8 +166,9 @@
           </g>
           <image href="assets/dusk/frame.webp" width="430" height="404"/>
         </svg>
-      </button>
-      <button id="blackbird" aria-label="让黑鸟回到画里" hidden><img src="assets/dusk/bird.webp" alt=""></button>
+          <button id="cage-door" aria-label="打开鸟笼侧门" aria-expanded="false"></button>
+        </div>
+      </div>
       <img id="flying" src="assets/dusk/flight.webp" alt="" hidden>
     </section>
     </div>
@@ -172,6 +178,7 @@
     <span id="held" aria-hidden="true" hidden><img alt=""></span>
     <aside id="inventory" aria-label="随身道具" hidden></aside>
     <section id="near" hidden aria-label="物品近景">
+      <div class="prop" id="lake-view" hidden aria-label="湖景画近景"></div>
       <div class="prop" id="dial" hidden></div>
       <div class="prop chest" id="postal" hidden aria-label="邮局抽屉"></div>
       <article class="prop" id="policy" hidden>

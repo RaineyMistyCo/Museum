@@ -165,6 +165,7 @@ function createCloseups(inspect, post, chime) {
   }
   function close() {
     if (!current) return;
+    if (current.id === 'lake-view') $('#lake').append($('#painting'));
     current.getAnimations().forEach(a=>a.cancel());
     layer.hidden = current.hidden = true;
     world.getAnimations().forEach(a=>a.cancel());
@@ -178,6 +179,10 @@ function createCloseups(inspect, post, chime) {
     if (editing) hold('h-card');
   }
   $('#back').onclick = close;
+  $('#inspect-lake').onclick = () => {
+    $('#lake-view').append($('#painting'));
+    open($('#inspect-lake'), $('#lake-view'));
+  };
   for (const [source, prop] of Object.entries({
     board:'tactics', 'h-rack':'letters'
   })) {

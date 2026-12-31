@@ -6,7 +6,7 @@
 
 - 默认显示 Museum。点击湖心岛画作进入 GameCoach，点击铜牌查看 Museum 介绍。左右箭头、方向键与触屏滑动按 Museum、GameCoach、Fineprint、Hall、After Hours 的顺序循环。右上角菜单可直接选择作品或前往 Hall 和 Profile。
 - After Hours 在首页左侧，可通过 index.html#dusk 直达。dusk.js 控制全馆壁灯、笼门与黑鸟。layout/dusk.css 在 main.night 上叠加统一夜色，换墙保留，刷新后默认亮灯。灯光与网址无关，墙纸保持不变。物品栏和站点认证位于遮罩外。
-- assets/dusk/ 中的日景和夜景共用画框。画内的鸟笼与倒影引用同一组 SVG，沿水面翻转。熄灯时黑鸟出现在倒影中，开着笼门重新亮灯就能放飞它。点长椅上的黑鸟可复原。
+- assets/dusk/ 中的日景和夜景共用画框。点击画框可凑近，远近景共用同一幅画，只有侧门可切换开合。画内的鸟笼与倒影引用同一组 SVG，沿水面翻转。熄灯时黑鸟出现在倒影中，开着侧门重新亮灯，鸟会飞走，羽毛落到长椅上。再次关灯复原。夜间 GameCoach 的屏幕和指示灯跟随主机电源。
 - assets/museum/ 保存独立的画灯、湖心岛画作、铜牌、围绳、长椅、墙纸和木地板。layout/museum.css 让围绳底座对齐公共地板。gamecoach.html 直达 index.html#room。
 - assets/gamecoach/ 下的 14 个透明 PNG 从用户提供的插画提取，wall.webp 是补绘的背景。桌面遮挡处做了填补，连接线由 index.html 中的 SVG 绘制。
 - layout/parts.css 保留 GameCoach 的原图坐标，layout/gamecoach.css 控制交互。替换等比例素材无需改变坐标。
@@ -35,7 +35,7 @@
 在 index.html 地址末尾加 `?guides` 即可边切墙边检查。青线是踢脚线下沿，虚线框是主要物件的范围。直接对照 Fineprint 可打开 `index.html?guides#fineprint`。
 
 - layout/stage.css 统一墙纸、踢脚线、地板和主体缩放。以 GameCoach 的 1672 × 941 画布为基准，踢脚线从 y=664 延伸到 y=690，地板从屏幕高度 73.33% 处开始。换墙时只换纸面和地板材质。
-- 主体框 x=449–1223，y=206–712。桌脚或柜台底边落在 y=712 左右。吊链可以伸出框顶。竖屏时主体等比缩小，仍以踢脚线下沿为锚点。
+- 主体框 x=449–1223，y=206–712。桌脚或柜台底边落在 y=712 左右。首页围栏和长椅位于前景，底边分别在 y=735 和 y=767。吊链可以伸出框顶。竖屏时主体等比缩小，仍以踢脚线下沿为锚点。
 - 新墙使用 class="scene"，设置独立的 --paper、--boards 和 --floor-size。在部件样式中用 --x、--y、--w 指定设计画布上的左边、顶边、宽度，图片按原比例显示。桌面、抽屉和摆件成组调整，墙上挂件可以另排。
 - 在 tests/browser.cjs 中切换到新墙后调用 checkStage，核对边界、基线和交互。
 

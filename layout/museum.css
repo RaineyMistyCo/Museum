@@ -6,7 +6,7 @@ main:has(#museum:not([hidden])) {
 main:has(#museum:not([hidden])) .backdrop {
   background: #713539 var(--paper) center top / 29.3dvh 26.5dvh repeat;
 }
-/* Use the shared 1672 × 941 stage, from the lamp at 206 to the bench feet at 712. */
+/* The seating and barrier stand in front of the shared wall plane. */
 #museum > * {
   position: absolute;
   left: 50%;
@@ -20,8 +20,8 @@ main:has(#museum:not([hidden])) .backdrop {
 #museum .lamp { --y:206; --w:186; }
 #museum #island { --y:275; --w:484; }
 #museum #plaque { --y:544; --w:184; }
-#museum .rope { --y:541; --w:530; }
-#museum .bench { --y:620; --w:372; }
+#museum .rope { --y:572; --w:530; }
+#museum .bench { --y:675; --w:372; }
 #museum button::before { content:""; position:absolute; inset:-4px; }
 @media (hover:hover) {
   #museum button:hover { filter: brightness(1.08) drop-shadow(0 .3cqw .12cqw #230d0a66); }

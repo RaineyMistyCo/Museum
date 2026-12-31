@@ -9,6 +9,27 @@ main.night::after {
   background:radial-gradient(ellipse at 50% 45%,#06183159,#04122891 75%,#030d20b0);
 }
 main.night .arrow { z-index:3; }
+/* The phosphor and power LEDs still emit light under the shared night layer. */
+.night #room:not(.off) #monitor::after {
+  inset:0;
+  opacity:1;
+  background:url("../assets/props/monitor.webp") center / 100% 100%;
+  clip-path:inset(13.6% 12.5% 29% round 10% / 8%);
+  filter:brightness(2.45) saturate(1.5);
+}
+.night #room:not(.off) #monitor::before {
+  inset:13% 12% 29%;
+  border-radius:12%;
+  box-shadow:0 0 1.1cqw .4cqw #95ffada3,0 .6cqw 3.8cqw 1.3cqw #71ffa754;
+}
+.night #room:not(.off) :is(#tower,#monitor) .led {
+  position:absolute;
+  width:6%; aspect-ratio:1;
+  top:44%; left:81.2%;
+  background:#ecff99; border-radius:50%;
+  box-shadow:0 0 .36cqw .16cqw #aeff54,0 0 .94cqw .4cqw #85ff4266;
+}
+.night #room:not(.off) #monitor .led { width:2.9%; top:77.7%; left:84.7%; }
 main.night .arrow img, main.night ~ #menu-toggle,
 main:has(#dusk:not([hidden])) .arrow img { filter:invert(.85); }
 main:has(#dusk:not([hidden])) {
@@ -54,20 +75,32 @@ main:has(#dusk:not([hidden])) .backdrop {
 }
 #pear { --x:588; --y:279; --w:104; }
 #moth { --x:1026; --y:277; --w:110; }
-#dusk #moth::before { height:2.1cqw; }
+#dusk #moth::before { height:2.42cqw; width:48%; left:26%; }
 #marble { --x:1106; --y:447; --w:115; }
 #dusk-bench { --x:623; --y:601; --w:430; }
-#quill { --x:778; --y:593; --w:51; }
-#lake { --x:704; --y:206; --w:308; padding-top:1.53cqw; }
+#quill { --x:862; --y:593; --w:51; }
+#lake { --x:704; --y:206; --w:308; aspect-ratio:308/315; padding-top:1.53cqw; }
 #dusk #lake::before { top:0; width:36%; left:32%; height:2.3cqw; }
-#lake .moon, #lake .shadow-bird, .night #lake .captive,
-#dusk.free #lake :is(.captive,.shadow-bird) { visibility:hidden; }
-.night #lake :is(.moon,.shadow-bird) { visibility:visible; }
-.night #lake .moon { filter:brightness(1.47); }
-#lake .shadow-bird image { filter:brightness(.48); }
-#blackbird { --x:817; --y:550; --w:76; transform:scaleX(-1); }
-#blackbird::before { content:""; position:absolute; inset:-12%; }
-#flying { --x:795; --y:340; --w:78; pointer-events:none; }
+#inspect-lake { position:absolute; inset:1.53cqw 0 0; }
+#painting { position:relative; pointer-events:none; }
+#painting svg { display:block; width:100%; }
+#cage-door {
+  position:absolute; pointer-events:auto; left:50.9%; top:41%;
+  width:6.4%; height:20%;
+}
+#cage-door[aria-expanded=true] { left:55%; width:13%; top:40%; height:22%; }
+#cage-door:hover { background:#ffdc8626; }
+#lake-view { width:min(90vw,81dvh); }
+#near:has(#lake-view:not([hidden])) {
+  background:#334854 var(--paper) center / 28dvh 22.6dvh repeat;
+  background-blend-mode:screen;
+}
+#painting .moon, #painting .shadow-bird, .night #painting .captive,
+#painting.free :is(.captive,.shadow-bird) { visibility:hidden; }
+.night #painting:not(.free) .shadow-bird, .night #painting .moon { visibility:visible; }
+.night #painting .moon { filter:brightness(1.47); }
+#painting .shadow-bird image { filter:brightness(.48); }
+#flying { --x:838; --y:336; --w:78; pointer-events:none; }
 @media (hover:hover) {
   #dusk button:hover { filter:brightness(1.09) drop-shadow(0 .22cqw .12cqw #0d101455); }
 }
