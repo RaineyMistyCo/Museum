@@ -64,7 +64,7 @@ function createCloseups(inspect, post, chime, town) {
     const magnifier = $('#fp-lens img');
     magnifier.src = icons['fp-lens'].src;
     magnifier.alt = '拾取'+icons['fp-lens'].alt;
-    icons.scope.src = ready ? 'assets/props/spyglass-full.webp' : 'assets/props/spyglass.webp';
+    icons.scope.src = ready ? 'assets/props/spyglass-full.webp?v=2' : 'assets/props/spyglass.webp?v=2';
     icons.scope.alt = ready ? '使用望远镜' : '查看缺少镜片的望远镜';
     bench.querySelector('img').src = icons.scope.src;
     bench.querySelector('img').alt = icons.scope.alt;

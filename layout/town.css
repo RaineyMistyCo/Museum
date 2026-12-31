@@ -17,7 +17,7 @@
 }
 #raise { position:absolute; inset:0; }
 #socket {
-  position:absolute; inset:10% 3% 10% 78%;
+  position:absolute; inset:11% 3% 11% 77%;
   border-radius:50%;
 }
 #inventory[data-hand=fp-lens] ~ #near #socket:hover {
@@ -26,7 +26,7 @@
 /* The loose glass starts in the hand ring and seats in the front brass rim. */
 #fitting { position:absolute; inset:0; pointer-events:none; }
 #fitting img:first-child {
-  position:absolute; width:40%; left:43%; top:87%;
+  position:absolute; width:40%; left:43%; top:31.19cqw;
   animation:withdraw 1s ease-in both;
 }
 #fitting .glass {
@@ -40,7 +40,7 @@
 @keyframes mount {
   0%,18% { transform:none; }
   47% { transform:translate(7cqw,-16cqw) scale(.97,1.18); }
-  92%,100% { transform:translate(31.96cqw,-25.38cqw) scale(.842,1.39); }
+  92%,100% { transform:translate(31.94cqw,-24.07cqw) scale(.998,1.52); }
 }
 #inventory [data-item=scope] img { rotate:-28deg; width:113%; }
 #inventory [data-item=scope] { place-content:center; }
