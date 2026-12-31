@@ -2,6 +2,9 @@ function createTown() {
   const $ = selector => document.querySelector(selector);
   const main = $('main');
   const world = $('.world');
+  const plane = $('.wall-plane');
+  const island = $('#island');
+  const slot = $('#island-slot');
   const lens = $('#scope-view');
   const town = $('#town');
   const museum = $('#enter-museum');
@@ -60,9 +63,17 @@ function createTown() {
     const shortSide = Math.min(innerWidth,innerHeight);
     const radius = shortSide*.42;
     // Fit the 84vmin aperture inside the artwork with 6vmin spare above and below.
-    // Computed height excludes the frame and the current camera transform.
-    const artHeight = parseFloat(getComputedStyle(painting).height);
-    zoom = !$('#museum').hidden && artHeight > 0 ? shortSide*.96/artHeight : 2.65;
+    // Measure the wall before magnification, including after a rotation.
+    world.style.transform = plane.style.transform = '';
+    zoom = 2.65;
+    if (!museumWall.hidden) {
+      const box = slot.getBoundingClientRect();
+      zoom = shortSide*1.2/box.height;
+      const centre = innerHeight/2 + (box.top + box.height/2 - innerHeight/2)*zoom;
+      island.style.setProperty('--art-centre',centre+'px');
+      if (island.parentNode !== world) world.append(island);
+    }
+    plane.style.transform = 'scale('+zoom+')';
     reachX = width*zoom/2-radius;
     reachY = innerHeight*zoom/2-radius;
     gain = Math.max(reachX/innerWidth,reachY/innerHeight)/.45;
@@ -71,7 +82,7 @@ function createTown() {
   function pan(dx=0,dy=0) {
     x = Math.max(-reachX,Math.min(reachX,x+dx));
     y = Math.max(-reachY,Math.min(reachY,y+dy));
-    world.style.transform = 'translate('+(-x)+'px,'+(-y)+'px) scale('+zoom+')';
+    world.style.transform = 'translate('+(-x)+'px,'+(-y)+'px)';
   }
 
   function aim(e) {
@@ -110,7 +121,7 @@ function createTown() {
     measureWall();
     x = 0;
     const art = painting.getBoundingClientRect();
-    y = $('#museum').hidden ? 0 : (art.top+art.height*.81-innerHeight/2)*zoom;
+    y = museumWall.hidden ? 0 : art.top+art.height*.81-innerHeight/2;
     dragged = false;
     pan();
     lens.focus({preventScroll:true});
@@ -155,7 +166,11 @@ function createTown() {
   }
   function finishLook(outside) {
     looking = false;
-    world.style.transform = '';
+    world.style.transform = plane.style.transform = '';
+    if (island.parentNode === world) {
+      slot.append(island);
+      island.style.removeProperty('--art-centre');
+    }
     world.inert = false;
     lens.hidden = true;
     main.classList.remove('looking');
@@ -176,7 +191,7 @@ function createTown() {
     const closed = {clipPath:'ellipse(50vmin 0vmin at center)'};
     const align = world.animate([
       {transform:world.style.transform},
-      {transform:'translate('+(dx-x)+'px,'+(dy-y)+'px) scale('+zoom+')'}
+      {transform:'translate('+(dx-x)+'px,'+(dy-y)+'px)'}
     ], {duration,easing:'cubic-bezier(.4,0,.3,1)',fill:'forwards'});
     const close = main.animate([
       {clipPath:'ellipse(50vmin 44vmin at center)'}, closed

@@ -6,10 +6,10 @@
   <meta name="theme-color" content="#713539">
   <title>RaineyMisty Museum</title>
   <link rel="preload" as="image" href="assets/museum/lake-dome-cover.webp">
-  <link rel="stylesheet" href="layout/town.css?v=18">
+  <link rel="stylesheet" href="layout/town.css?v=19">
   <link rel="preload" as="image" href="assets/museum/wall.webp">
   <link rel="preload" as="image" href="assets/museum/floor.webp">
-  <link rel="stylesheet" href="layout/museum.css?v=island3">
+  <link rel="stylesheet" href="layout/museum.css?v=island4">
   <link rel="icon" href="assets/door.svg" type="image/svg+xml">
   <link rel="stylesheet" href="layout/stage.css?v=keepsake1">
   <link rel="stylesheet" href="layout/gamecoach.css?v=keepsake1">
@@ -24,19 +24,22 @@
   <script defer src="dusk.js?v=escape1"></script>
   <script defer src="post-office.js?v=2"></script>
   <script defer src="hall.js?v=keepsake1"></script>
-  <script defer src="town.js?v=19"></script>
+  <script defer src="town.js?v=20"></script>
   <script defer src="closeups.js?v=scope4"></script>
   <script defer src="gamecoach.js?v=gallery2"></script>
 </head>
 <body>
   <main>
     <div class="world">
+      <div class="wall-plane">
     <div class="backdrop" aria-hidden="true"><div class="skirting"></div><div class="floor"></div></div>
     <section class="scene" id="museum" aria-label="Museum">
       <img class="lamp" src="assets/museum/lamp.webp" alt="">
-      <div id="island">
-        <img id="painted-town" src="assets/museum/lake-dome-cover.webp" alt="古画中的湖心岛，尖柏环绕着博物馆与灯塔">
-        <img class="island-frame" src="assets/museum/island-frame.webp" alt="">
+      <div id="island-slot">
+        <div id="island">
+          <img id="painted-town" src="assets/museum/lake-dome-cover.webp" alt="古画中的湖心岛，尖柏环绕着博物馆与灯塔">
+          <img class="island-frame" src="assets/museum/island-frame.webp" alt="">
+        </div>
       </div>
       <button id="plaque"><img src="assets/museum/plaque.webp" alt="关于 Museum"></button>
       <img class="rope" src="assets/museum/rope.webp" alt="">
@@ -207,6 +210,7 @@
         </div>
       </div>
     </section>
+      </div>
     </div>
     <div class="guides" aria-hidden="true"></div>
     <button id="prev" class="arrow"><img src="assets/gamecoach/prev.png" alt="向左转"></button>
@@ -283,6 +287,13 @@
       </div>
       <button id="back" aria-label="返回墙面"><img src="assets/gamecoach/next.png" alt=""></button>
     </section>
+    <svg width="0" height="0" aria-hidden="true" style="position:absolute">
+      <defs>
+        <filter id="scope-ink" color-interpolation-filters="sRGB" x="0" y="0" width="100%" height="100%">
+          <feConvolveMatrix order="3" kernelMatrix="0 -.17 0  -.17 1.68 -.17  0 -.17 0" preserveAlpha="true"/>
+        </filter>
+      </defs>
+    </svg>
     <button id="scope-view" aria-label="收起望远镜" hidden></button>
   </main>
   <section id="town" aria-label="湖心岛" hidden>

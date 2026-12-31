@@ -18,7 +18,6 @@ main:has(#museum:not([hidden])) .backdrop {
 #museum button { pointer-events: auto; }
 #museum button img { width: 100%; }
 #museum .lamp { --y:206; --w:186; }
-#museum #island { --y:275; --w:484; }
 #museum #plaque { --y:544; --w:184; }
 #museum .rope { --y:572; --w:530; }
 #museum .bench { --y:675; --w:372; }

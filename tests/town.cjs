@@ -76,6 +76,11 @@ const { pathToFileURL } = require('node:url');
       // The hillside beside the facade is outside the exit.
       await click(scope);
       assert.deepEqual(await layers(),normal);
+      const checkArtScale = () => page.locator('#painted-town').evaluate(img=>{
+        const rect=img.getBoundingClientRect();
+        return Math.abs(img.offsetWidth-rect.width)<1 && Math.abs(img.offsetHeight-rect.height)<1;
+      });
+      assert(await checkArtScale(),'Lens painting must render at its final size');
       for (let i=0;i<4;i++) await page.keyboard.press('ArrowUp');
       for (let i=0;i<6;i++) await page.keyboard.press('ArrowRight');
       await page.keyboard.press('Enter');
@@ -88,6 +93,7 @@ const { pathToFileURL } = require('node:url');
           return request(options);
         };
       });
+      assert(await page.isVisible('#island-slot > #island'));
       const origin=await page.locator(scope).boundingBox();
       await click(scope);
       const offset = () => page.evaluate(()=>{
@@ -354,6 +360,11 @@ const { pathToFileURL } = require('node:url');
     await page.keyboard.press('Enter');
     await page.evaluate(async()=>{
       const align=document.querySelector('.world').getAnimations()[0];
+      {
+        const img=document.querySelector('#painted-town');
+        if (Math.abs(img.offsetWidth-img.getBoundingClientRect().width)>1)
+          throw Error('Blink must only translate the artwork');
+      }
       await align.finished;
     });
     const centred=await position();
