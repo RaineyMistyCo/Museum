@@ -66,7 +66,9 @@ async function checkClosing(page) {
       assert(await page.isVisible('[data-item=fp-lens] img[src$="magnifier-frame.webp"]'));
       await click('#back');
       await page.reload();
-
+      assert(await page.isVisible('#fineprint'));
+      await click('#next');
+      await click('#next');
       for (const id of ['dusk','hall','fineprint','room','museum']) {
         await click(scope);
         assert(await page.isVisible('#scope-view'));

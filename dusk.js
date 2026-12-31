@@ -20,11 +20,14 @@ function createDusk(released, onRelease, onLightChange) {
     setDoor(!open);
     checkEscape();
   };
-  lamp.onclick = () => {
-    const dark = main.classList.toggle('night');
+  function setLight(dark) {
+    main.classList.toggle('night',dark);
     onLightChange();
     lamp.setAttribute('aria-pressed', String(!dark));
     room.querySelector('#hours span').textContent = dark ? 'CLOSED' : 'OPEN';
+  }
+  lamp.onclick = () => {
+    setLight(!main.classList.contains('night'));
     checkEscape();
   };
 
@@ -63,4 +66,8 @@ function createDusk(released, onRelease, onLightChange) {
       feather.hidden = false;
     };
   }
+  return function restoreDusk({night,cage}) {
+    setLight(Boolean(night));
+    setDoor(Boolean(cage));
+  };
 }

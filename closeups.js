@@ -594,7 +594,7 @@ function createCloseups(inspect, post, chime, town) {
   };
   restore();
   // Any saved feather, including one in an older inventory, means the bird has flown.
-  createDusk(Boolean(state.locations.feather), () => {
+  const restoreDusk = createDusk(Boolean(state.locations.feather), () => {
     state.locations.feather = 'bench';
     save();
   }, town.restorePainting);
@@ -717,6 +717,51 @@ function createCloseups(inspect, post, chime, town) {
     ['账单　$' + printed, 'counter-slip', 'Fineprint · 模拟账单\n\n手动录入金额　$' + printed] : null);
   return {
     get active() { return Boolean(current); },
+    view() {
+      const view = {
+        night:$('main').classList.contains('night'),
+        cage:$('#cage-door').getAttribute('aria-expanded')==='true'
+      };
+      if (!current) return view;
+      view.prop=current.id;
+      view.zoom=current.classList.contains('read') || current.classList.contains('zoom');
+      if (current.classList.contains('chest')) {
+        view.opened=[...current.querySelectorAll('[aria-expanded]')].map(el=>el.getAttribute('aria-expanded')==='true');
+      }
+      if (current===machine && !slip.disabled) view.printed=printed;
+      return view;
+    },
+    restoreView(view) {
+      restoreDusk(view);
+      // Restore presentation only. Never repeat a pickup, stamp, unlock or delivery.
+      const sources = {
+        tactics:'board', letters:'h-rack', dial:'clock', machine:'fp-calculator',
+        drawers:'drawer0', postal:'h-drawer0', files:'fp-cabinet',
+        mailbox:'h-box', 'lake-view':'inspect-lake', islands:'h-map', policy:'fp-contract'
+      };
+      const id=view.prop;
+      if (id==='workbench' || id==='postcard') {
+        const slot=$(id==='workbench'?'[data-item=scope]':'[data-item=h-card]');
+        if (slot) open(slot,document.getElementById(id));
+        return;
+      }
+      if (!Object.hasOwn(sources,id)) return;
+      const source=document.getElementById(sources[id]);
+      if (source.closest('.scene').hidden) return;
+      if (id==='policy') policy(Boolean(view.zoom));
+      else if (id==='islands') map(Boolean(view.zoom));
+      else source.onclick();
+      if (id==='machine' && typeof view.printed==='string') {
+        printed=view.printed;
+        slip.querySelector('strong').textContent='$'+(printed || '120');
+        slip.disabled=false;
+      }
+      if (id==='files') doors.forEach((show,i)=>show(Boolean(view.opened?.[i]) && (!locks[i] || state.unlocked.includes(locks[i]))));
+      if (id==='drawers' || id==='postal') {
+        const row=current.children[view.opened?.indexOf(true)];
+        if (row) row.querySelector('.front').click();
+      }
+    },
     close, release,
     ring() { $('#counter-slip').hidden=false; },
     keydown(e) {

@@ -22,6 +22,7 @@
     drawer0: ['软盘里的阵容', 'board', '蓝方　　位置　　红方\n奥恩　　上路　　鳄鱼\n蔚　　　打野　　盲僧\n阿狸　　中路　　辛德拉\n金克丝　下路　　卡莎\n锤石　　辅助　　芮尔'],
   };
   function inspect(id, detail) {
+    dialog.dataset.detail = id;
     const [title, art, text, panel] = detail || (id.startsWith('h-') ? hallPost.open(id.slice(2)) : objects[id]);
     const off = panel === 'links' && room.classList.contains('off');
     $('#detail').src = $('#' + (off ? 'tower' : art)).querySelector('img')?.src || $('#' + art).src;
@@ -95,7 +96,7 @@
     };
   });
   let current = 0;
-  function turn(delta) {
+  function turn(delta, initial=false) {
     if (dialog.open || menu.open || near.active || town.active) return;
     walls[current].hidden = true;
     current = (current + delta + walls.length) % walls.length;
@@ -111,15 +112,42 @@
     const folder = next === room || cover || next.id === 'dusk' ? 'gamecoach' : next.id;
     $('#prev img').src = 'assets/' + folder + (folder === 'gamecoach' ? '/prev.png' : '/left.png');
     $('#next img').src = 'assets/' + folder + (folder === 'gamecoach' ? '/next.png' : '/right.png');
-    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    if (!initial && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
       next.animate([{opacity:0, transform:'translateX(' + delta * 8 + 'vw)'}, {opacity:1,transform:'none'}],
         {duration:300,easing:'ease-out'});
     }
   }
-  const entry = town.restoreOutside() ? 0 : walls.findIndex(wall => '#' + wall.id === location.hash);
+  // A fresh link uses its fragment. A reload belongs to the existing history entry.
+  const saved = history.state?.museumView;
+  const entry = town.restoreOutside() ? 0 : walls.findIndex(wall => wall.id === (saved?.wall ?? location.hash.slice(1)));
   let seenMuseum = entry <= 0;
-  if (entry > 0) turn(entry);
+  if (entry > 0) turn(entry,Boolean(saved));
   else hallPost.visit(walls[0]);
+  if (saved && !town.active && saved.wall === walls[current].id) {
+    if (saved.off) $('#tower').click();
+    if (saved.blind) $('#fp-window').click();
+    near.restoreView(saved);
+    if (saved.detail === 'receipt' && saved.prop === 'machine') $('#receipt').click();
+    else if (Object.hasOwn(objects,saved.detail) || ['h-sign','h-world','h-guest','h-play','h-cards','h-box','h-passport'].includes(saved.detail)) {
+      inspect(saved.detail);
+    }
+    if (saved.menu) menu.showModal();
+  }
+  function rememberView() {
+    if (town.active) return;
+    const museumView = {
+      wall:walls[current].id, off:room.classList.contains('off'),
+      blind:$('#fp-window').getAttribute('aria-expanded')==='true',
+      detail:dialog.open ? dialog.dataset.detail : null, menu:menu.open,
+      ...near.view()
+    };
+    try { history.replaceState({...history.state,museumView},''); } catch {}
+  }
+  const changes = new MutationObserver(rememberView);
+  for (const el of [...walls,menu,dialog,$('#tower'),$('#sconce'),$('#cage-door'),$('#fp-window')]) {
+    changes.observe(el,{attributes:true,attributeFilter:['hidden','open','aria-pressed','aria-expanded']});
+  }
+  changes.observe($('#near'),{subtree:true,attributes:true,attributeFilter:['hidden','aria-expanded','disabled']});
   $('#prev').onclick = () => turn(-1);
   $('#next').onclick = () => turn(1);
   document.addEventListener('keydown', event => {

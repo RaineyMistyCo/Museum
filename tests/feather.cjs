@@ -81,13 +81,15 @@ const { pathToFileURL } = require('node:url');
       await page.reload();
       assert(!await page.isVisible('#perched'));
       assert(!await page.isVisible('#quill'));
-      await click('#prev');
+      assert(await page.isVisible('#hall'));
       assert.equal(await page.locator('#inkwell img').count(),1);
       await click('#inkwell.full');
       assert.equal(await page.locator(feather+' img').getAttribute('alt'),'黑羽毛');
       assert.equal(await page.locator(feather+' img').getAttribute('src'),'assets/dusk/feather.webp');
       assert(!await page.isVisible('#inkwell.full'));
       await page.reload();
+      assert(await page.isVisible('#hall'));
+      await click('#next');
       if (!touch) {
         await page.emulateMedia({reducedMotion:'no-preference'});
         await use('#nose');
