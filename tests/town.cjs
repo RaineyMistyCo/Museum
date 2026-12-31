@@ -349,7 +349,7 @@ const { pathToFileURL } = require('node:url');
     const blink = page.locator('#scope-blink');
     assert.match(await blink.evaluate(el=>getComputedStyle(el).filter),/blur\([1-9]/);
     const outlines = await blink.evaluate(el=>el.firstElementChild.getAnimations()[0].effect.getKeyframes());
-    assert(outlines.length>=4 && outlines.every(frame=>frame.clipPath.startsWith('polygon(')));
+    assert.deepEqual(outlines.map(frame=>frame.maskSize),['100% 100%, 84vmin 84vmin','100% 100%, 100vmin 0px']);
     assert.equal(await page.locator('main').evaluate(el=>getComputedStyle(el).clipPath),'none');
     const waitForLake=()=>page.waitForSelector('#town:not([inert]):visible');
     await waitForLake();

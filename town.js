@@ -188,24 +188,6 @@ function createTown() {
     }
     if (!blink) museum.focus({preventScroll:true});
   }
-  // The lids meet below the pupil on a shallow curve. Sample both edges
-  // with the same point count so the browser can interpolate their outlines.
-  function eyelids(upper, lower, radius) {
-    const w = shutter.offsetWidth, h = shutter.offsetHeight;
-    const unit = Math.min(innerWidth,innerHeight);
-    const top = [], bottom = [];
-    for (let i=0; i<=48; i++) {
-      const x = i/48;
-      const u = (x-.5)*w/radius;
-      const seam = h/2 + unit*(.125 - .095*Math.min(1,u*u));
-      const gap = Math.max(0,1-u*u);
-      top.push((100*x)+'% '+(seam-upper*gap)+'px');
-      bottom.push((100*x)+'% '+(seam+lower*gap)+'px');
-    }
-    // Trace the black perimeter, then cut back along the two lid contours.
-    return {clipPath:'polygon(0 0,100% 0,100% 100%,0 100%,'+
-      bottom.join(',')+','+top.reverse().join(',')+')'};
-  }
   // Both views use the same painting scale. Align the actual rendered centre
   // before closing the lids, then reveal the lake only after the cut.
   async function blinkOutside() {
@@ -213,36 +195,28 @@ function createTown() {
     const dx = innerWidth/2 - (art.left + art.width/2);
     const dy = innerHeight/2 - (art.top + art.height/2);
     const duration = 620 + Math.min(230, Math.hypot(dx,dy));
+    // Only the opening in a separate black layer changes. Never clip the
+    // composited wall or lake while the browser prepares the first frame.
     const lids = shutter.firstElementChild;
-    const unit = Math.min(innerWidth,innerHeight);
-    const closed = eyelids(0,0,unit);
+    const aperture = size => ({maskSize:'100% 100%, '+size});
+    const closed = aperture('100vmin 0px');
     const align = world.animate([
       {transform:world.style.transform},
       {transform:'translate('+(dx-x)+'px,'+(dy-y)+'px)'}
     ], {duration,easing:'cubic-bezier(.4,0,.3,1)',fill:'forwards'});
-    // The upper lid sweeps down first. The lower lid follows more gently.
     const close = lids.animate([
-      eyelids(.77*unit,.53*unit,.59*unit),
-      {...eyelids(.52*unit,.43*unit,.49*unit),offset:.27},
-      {...eyelids(.17*unit,.24*unit,.42*unit),offset:.58},
-      {...eyelids(.035*unit,.065*unit,.36*unit),offset:.82},
-      closed
-    ], {delay:duration+160,duration:480,easing:'ease-in-out',fill:'forwards'});
+      aperture('84vmin 84vmin'), closed
+    ], {delay:duration+160,duration:480,easing:'ease-in',fill:'forwards'});
     blink = close;
     try {
       await close.finished;
       town.inert = true;
       finishLook(true);
-      // Open from the same seam, first exposing the entrance, then the sky.
-      const w = innerWidth, h = innerHeight;
       blink = lids.animate([
         closed,
-        {...eyelids(.08*unit,.035*unit,.38*unit),offset:.13},
-        {...eyelids(.36*unit,.18*unit,.61*unit),offset:.34},
-        {...eyelids(.36*h+.12*unit,.24*h,Math.max(.65*w,Math.min(.53*h,1.05*w))),offset:.59},
-        {...eyelids(.56*h+.14*unit,.49*h,Math.max(.91*w,Math.min(.7*h,1.2*w))),offset:.83},
-        eyelids(.89*h,.82*h,1.3*w)
-      ], {delay:260,duration:900,easing:'cubic-bezier(.27,.07,.27,1)',fill:'both'});
+        {...aperture('max(120vw,104dvh) 58dvh'),offset:.58},
+        aperture('max(152vw,172dvh) 152dvh')
+      ], {delay:260,duration:900,easing:'cubic-bezier(.22,.5,.3,1)',fill:'both'});
       await blink.finished;
     } catch (error) {
       if (error.name !== 'AbortError') throw error;
