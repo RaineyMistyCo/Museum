@@ -7,6 +7,9 @@ function createCloseups(inspect, post, chime) {
   let saved;
   try { saved = JSON.parse(localStorage.getItem(storageKey)); } catch {}
   const bag = $('#inventory');
+  const statue = $('#marble');
+  const ink = $('#inkwell');
+  const feather = $('#quill');
   const items = ['book','fp-lens','h-stamp','h-passport','h-card'];
   const props = {
     winder:['发条钥匙',null], disk:['软盘','drawers-0-0'], gear:['齿轮','drawers-1-1'],
@@ -20,6 +23,8 @@ function createCloseups(inspect, post, chime) {
     roles: Array.from({length:10},(_,i)=>[0,1,2,3,4].includes(saved?.roles?.[i])?saved.roles[i]:i%5),
     arrows: [0,1].map(i=>Number.isInteger(saved?.arrows?.[i]) ? saved.arrows[i]%12 : [10,0][i]),
     stamped: Boolean(saved?.stamped),
+    moved: Boolean(saved?.moved),
+    inked: Boolean(saved?.inked),
     unlocked: ['key','silver'].filter(id=>saved?.unlocked?.includes?.(id)),
     locations: {},
     mail: Array.isArray(saved?.mail) && saved.mail.length===9 &&
@@ -48,6 +53,16 @@ function createCloseups(inspect, post, chime) {
   }
   function render() {
     bag.replaceChildren();
+    const dipped = state.locations.feather === 'inkwell';
+    ink.querySelector('.pen').hidden = !dipped;
+    ink.disabled = !dipped && hand !== 'feather';
+    ink.setAttribute('aria-label', dipped ? '取出羽毛笔' : '墨水瓶');
+    icons.feather.src = state.inked ? 'assets/props/pen.webp' : 'assets/dusk/feather.webp';
+    icons.feather.alt = state.inked ? '羽毛笔' : '黑羽毛';
+    if (state.locations.feather) {
+      feather.hidden = true;
+      $('#dusk').classList.add('collected');
+    }
     for(const [place,button] of places) {
       button.replaceChildren();
       button.removeAttribute('data-occupant');
@@ -55,6 +70,7 @@ function createCloseups(inspect, post, chime) {
       if (items.includes(place)) button.hidden=true;
     }
     for(const [id,place] of Object.entries(state.locations)) {
+      if (place==='inkwell') continue;
       const icon=icons[id].cloneNode();
       const original=items.includes(id) && place===id;
       if (items.includes(id)) $('#'+id).hidden=!original;
@@ -112,15 +128,22 @@ function createCloseups(inspect, post, chime) {
       img.alt=name;
       icons[id]=img;
     }
+    icons.feather = feather.querySelector('img').cloneNode();
+    feather.onclick = () => pickup('feather');
+    ink.onclick = () => {
+      if (state.locations.feather==='inkwell') pickup('feather');
+    };
+    statue.classList.toggle('moved',state.moved);
     const used=new Set();
     for(const id of Object.keys(icons)) {
-      if (id==='winder' && !saved?.locations?.winder) continue;
+      if ((id==='winder' || id==='feather') && !saved?.locations?.[id]) continue;
       const fallback=props[id]?.[1] || id;
       let place=saved?.locations?.[id] ?? (saved?.items?.includes?.(id)?'bag':fallback);
       // Old saves could have stored the only key behind a newly locked door.
       if (id==='key' && !state.unlocked.includes(id) && /^files-[23]-/.test(place)) place='bag';
       if (id==='key' && saved?.unlocked===undefined && place==='files-0-0') place=fallback;
-      if (place!=='bag' && (used.has(place) || (!places.has(place) || (place==='h-card' && id!=='h-card')))) place='bag';
+      const inBottle = id==='feather' && place==='inkwell';
+      if (place!=='bag' && !inBottle && (used.has(place) || (!places.has(place) || (place==='h-card' && id!=='h-card')))) place='bag';
       state.locations[id]=place;
       used.add(place);
     }
@@ -193,6 +216,8 @@ function createCloseups(inspect, post, chime) {
   let hand = '';
   function hold(id) {
     hand = id;
+    $('#nose').disabled = id!=='feather' || state.moved;
+    ink.disabled = id!=='feather' && state.locations.feather!=='inkwell';
     for (const slot of bag.children) slot.setAttribute('aria-pressed', String(slot.dataset.item===id));
     held.hidden = !id;
     bag.classList.toggle('carrying',Boolean(id));
@@ -239,6 +264,7 @@ function createCloseups(inspect, post, chime) {
     if (target && target!==slot) {
       if (target.matches('#files .door')) target.click();
       else if (target.id==='postcard' && hand==='h-stamp') stampCard();
+      else if (target.id==='postcard' && hand==='feather' && state.inked) writeCard();
       else if (target.dataset.place) interact(target.dataset.place);
       else if (!use(target.dataset.item || target.id) && items.includes(target.id)) interact(target.id);
     }
@@ -250,7 +276,17 @@ function createCloseups(inspect, post, chime) {
   function use(id) {
     if (!hand) return false;
     const target = hand + ':' + id;
+    if (target==='feather:h-card' && state.inked) {
+      writeCard();
+      return true;
+    }
     const action = {
+      'feather:nose': sneeze,
+      'feather:inkwell': () => {
+        state.inked=true;
+        state.locations.feather='inkwell';
+        render();
+      },
       'disk:monitor':()=>inspect('drawer0'),
       'gear:clock':()=>open(clock,dial),
       'winder:clock':()=>{open(clock,dial);chime();},
@@ -276,7 +312,28 @@ function createCloseups(inspect, post, chime) {
     inspect('h-passport');
     if (state.stamped) $('#text').textContent += '\n\n☂　RaineyMisty · Hall 邮戳';
   }
+  function sneeze() {
+    if (state.moved) return;
+    state.moved = true;
+    save();
+    if (!reduced.matches) {
+      statue.classList.add('sneezing');
+      statue.onanimationend = statue.onanimationcancel = event => {
+        if (event.target===statue) statue.classList.remove('sneezing');
+      };
+    }
+    statue.classList.add('moved');
+  }
+  function writeCard() {
+    release();
+    if (current!==$('#postcard')) editCard();
+    $('#postcard textarea').focus();
+  }
   document.querySelector('main').addEventListener('click', e => {
+    if (hand==='feather' && state.inked && e.target.closest('#postcard')) {
+      writeCard();
+      return;
+    }
     if (hand==='h-stamp' && e.target.closest('#postcard')) {
       e.preventDefault();
       e.stopPropagation();

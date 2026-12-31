@@ -15,14 +15,14 @@
   <link rel="preload" as="image" href="assets/fineprint/wall.webp">
   <link rel="preload" as="image" href="assets/fineprint/chain.png">
   <link rel="stylesheet" href="layout/fineprint.css?v=keepsake1">
-  <link rel="stylesheet" href="layout/hall.css?v=keepsake1">
+  <link rel="stylesheet" href="layout/hall.css?v=ink1">
   <link rel="preload" as="image" href="assets/hall/wall.webp">
   <link rel="stylesheet" href="layout/closeups.css?v=keepsake1">
-  <link rel="stylesheet" href="layout/dusk.css?v=flight3">
-  <script defer src="dusk.js?v=flight3"></script>
+  <link rel="stylesheet" href="layout/dusk.css?v=ink1">
+  <script defer src="dusk.js?v=ink1"></script>
   <script defer src="post-office.js?v=2"></script>
   <script defer src="hall.js?v=keepsake1"></script>
-  <script defer src="closeups.js?v=flight2"></script>
+  <script defer src="closeups.js?v=ink1"></script>
   <script defer src="gamecoach.js?v=dusk1"></script>
 </head>
 <body>
@@ -95,7 +95,10 @@
         <img id="h-play" src="assets/hall/play.png" alt="">
       </button>
       <img id="h-desk" src="assets/props/postdesk.webp" alt="">
-      <img id="h-quill" src="assets/props/quill.webp" alt="">
+      <button id="inkwell" aria-label="墨水瓶" disabled>
+        <img src="assets/props/inkwell.webp" alt="">
+        <img class="pen" src="assets/props/pen.webp" alt="" hidden>
+      </button>
       <button id="h-cards"><img src="assets/hall/cards.png" alt="名片"></button>
       <button id="h-card"><img src="assets/props/postcard.webp" alt="拾取明信片"></button>
       <button id="h-stamp"><img src="assets/props/stamp.webp" alt="拾取雨云印章"></button>
@@ -118,9 +121,14 @@
       <div id="hours"><span>OPEN</span></div>
       <div id="pear"><img src="assets/dusk/pear.webp" alt="梨的静物画"></div>
       <div id="moth"><img src="assets/dusk/moth.webp" alt="飞蛾标本"></div>
-      <img id="marble" src="assets/dusk/bust.webp" alt="石膏像">
+      <div id="marble">
+        <img src="assets/dusk/bust.webp" alt="石膏像">
+        <img class="sneeze" src="assets/props/sneeze.webp" alt="">
+        <img class="tickle" src="assets/dusk/feather.webp" alt="">
+        <button id="nose" aria-label="雕像的鼻子" disabled></button>
+      </div>
       <img id="dusk-bench" src="assets/dusk/bench.webp" alt="长椅">
-      <img id="quill" src="assets/dusk/feather.webp" alt="黑羽毛" hidden>
+      <button id="quill" hidden><img src="assets/dusk/feather.webp" alt="拾取黑羽毛"></button>
       <div id="lake">
         <button id="inspect-lake" aria-label="靠近湖景画"></button>
         <div id="painting">

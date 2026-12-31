@@ -73,8 +73,43 @@ main:has(#dusk:not([hidden])) .backdrop {
 #moth { --x:1026; --y:277; --w:110; }
 #dusk #moth::before { height:2.42cqw; width:48%; left:26%; }
 #marble { --x:1106; --y:447; --w:115; }
+#marble.moved { transform:translateX(34%); }
+#nose {
+  position:absolute; left:3%; top:3%; width:52%; height:25%;
+  min-width:28px; min-height:30px;
+}
+#dusk #nose:disabled { pointer-events:none; }
+#marble .sneeze, #marble .tickle { position:absolute; opacity:0; }
+#marble .sneeze { inset:0; height:100%; }
+#marble img.tickle {
+  right:72%; top:13%; width:65%;
+  transform-origin:96% 23%;
+}
+#marble.sneezing { animation:recoil 950ms both; }
+#marble.sneezing .tickle { animation:tickle 400ms; }
+#marble.sneezing .sneeze { animation:achoo 950ms step-end; }
+#marble.sneezing > img:first-child { animation:resting 950ms step-end; }
+@keyframes resting {
+  0%, 78% { opacity:1; }
+  42% { opacity:0; }
+}
+@keyframes tickle {
+  0%, 50%, 100% { opacity:1; transform:rotate(-12deg); }
+  25%, 75% { opacity:1; transform:rotate(13deg); }
+}
+@keyframes achoo {
+  0%, 78% { opacity:0; }
+  42% { opacity:1; }
+}
+@keyframes recoil {
+  0%, 44% { transform:translateX(0); }
+  64% { transform:translateX(36%); }
+  82%, 100% { transform:translateX(34%); }
+}
 #dusk-bench { --x:623; --y:601; --w:430; }
 #quill { --x:862; --y:593; --w:51; }
+#quill img, #inventory [data-item=feather] img { filter:drop-shadow(0 0 1px #f2d8a5aa); }
+#quill::before { content:""; position:absolute; inset:-10px -6px; }
 #lake { --x:704; --y:206; --w:308; aspect-ratio:308/315; padding-top:1.53cqw; }
 #dusk #lake::before { top:0; width:36%; left:32%; height:2.3cqw; }
 #inspect-lake { position:absolute; inset:1.53cqw 0 0; }

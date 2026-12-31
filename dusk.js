@@ -40,11 +40,12 @@
   function checkEscape() {
     if (!open || !main.classList.contains('night') || painting.classList.contains('free')) return;
     painting.classList.add('free');
+    const collected = room.classList.contains('collected');
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      feather.hidden = false;
+      feather.hidden = collected;
       return;
     }
-    flight.hidden = drifting.hidden = false;
+    flight.hidden = false;
     const escape = flight.animate([
       {left:'34%', top:'39%'},
       {left:'48%', top:'39%', offset:.18},
@@ -54,6 +55,8 @@
       {left:'calc(100% + 55vw)', top:'-45dvh'}
     ], {duration:1300, easing:'ease-in'});
     escape.onfinish = () => { flight.hidden = true; };
+    if (collected) return;
+    drifting.hidden = false;
 
     // Start at the tail on the same frame. The final position follows the bench.
     const fall = drifting.animate([

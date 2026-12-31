@@ -11,7 +11,12 @@
 #h-guest { left:38%; top:48%; }
 #h-play { left:69%; top:78%; }
 #h-desk { height:22.21%; --x:466; --y:503; --w:525.22; }
-#h-quill { --x:503; --y:398; --w:63; }
+#inkwell { --x:503; --y:462; --w:47; }
+#inkwell .pen {
+  position:absolute; left:42%; bottom:87%; width:124%;
+  transform-origin:4% 96%; rotate:-14deg;
+}
+#hall #inkwell:disabled { pointer-events:none; }
 #h-cards { --x:571; --y:482; --w:70.97; }
 #h-card { --x:661; --y:456; --w:114.39; }
 #h-stamp { --x:792; --y:441; --w:59.28; }
