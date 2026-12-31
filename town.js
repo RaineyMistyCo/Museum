@@ -197,25 +197,24 @@ function createTown() {
     const duration = 620 + Math.min(230, Math.hypot(dx,dy));
     // Only the opening in a separate black layer changes. Never clip the
     // composited wall or lake while the browser prepares the first frame.
-    const lids = shutter.firstElementChild;
-    const aperture = size => ({maskSize:'100% 100%, '+size});
-    const closed = aperture('100vmin 0px');
+    const aperture = (rx,ry,soft) => ({'--blink-x':rx,'--blink-y':ry,'--blink-soft':soft});
     const align = world.animate([
       {transform:world.style.transform},
       {transform:'translate('+(dx-x)+'px,'+(dy-y)+'px)'}
     ], {duration,easing:'cubic-bezier(.4,0,.3,1)',fill:'forwards'});
-    const close = lids.animate([
-      aperture('84vmin 84vmin'), closed
+    // Narrow the ellipse as it closes so its tips stay inside the circular lens.
+    const close = shutter.animate([
+      aperture('42vmin','42vmin','18%'), aperture('26vmin','0px','38%')
     ], {delay:duration+160,duration:480,easing:'ease-in',fill:'forwards'});
     blink = close;
     try {
       await close.finished;
       town.inert = true;
       finishLook(true);
-      blink = lids.animate([
-        closed,
-        {...aperture('max(120vw,104dvh) 58dvh'),offset:.58},
-        aperture('max(152vw,172dvh) 152dvh')
+      blink = shutter.animate([
+        aperture('50vmin','0px','38%'),
+        {...aperture('max(60vw,52dvh)','29dvh','16%'),offset:.58},
+        aperture('max(76vw,86dvh)','76dvh','6%')
       ], {delay:260,duration:900,easing:'cubic-bezier(.22,.5,.3,1)',fill:'both'});
       await blink.finished;
     } catch (error) {

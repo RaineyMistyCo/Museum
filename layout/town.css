@@ -58,20 +58,19 @@ main:has(.world > #island) #scope-view::after { backdrop-filter:none; }
 #inventory [data-item=scope] img { rotate:-28deg; width:113%; }
 #inventory [data-item=scope] { place-content:center; }
 main.looking { isolation:isolate; }
-/* Blur the silhouette, never the painting. Overscan keeps the viewport
-   edges opaque when the lids meet, even on a tall screen. */
+/* Keep the black field fixed. Only the transparent centre changes size. */
+@property --blink-x { syntax:"<length>"; inherits:false; initial-value:0px; }
+@property --blink-y { syntax:"<length>"; inherits:false; initial-value:0px; }
+@property --blink-soft { syntax:"<percentage>"; inherits:false; initial-value:18%; }
 #scope-blink {
-  position:fixed; inset:-12vmin; pointer-events:none;
-  filter:blur(2.6vmin);
+  position:fixed; inset:-2px; pointer-events:none;
+  --blink-x:42vmin; --blink-y:42vmin;
+  background:radial-gradient(ellipse var(--blink-x) var(--blink-y) at center,
+    transparent calc(100% - var(--blink-soft)),
+    #0002 calc(100% - var(--blink-soft) / 2), #0008 100%,
+    #000e calc(100% + var(--blink-soft) / 2), black calc(100% + var(--blink-soft)));
 }
-#scope-blink > div {
-  position:absolute; inset:0;
-  background:black;
-  mask:linear-gradient(black,black) center / 100% 100% no-repeat,
-    radial-gradient(ellipse closest-side,black 99.5%,transparent) center / 84vmin 84vmin no-repeat;
-  -webkit-mask-composite:xor;
-  mask-composite:exclude;
-}
+html:has(#scope-blink:not([hidden])) { background:black; }
 #scope-view {
   --radius:40vmin;
   position:absolute; inset:0; z-index:6; width:100%; height:100%;

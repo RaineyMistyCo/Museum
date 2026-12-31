@@ -2,6 +2,21 @@ const { chromium } = require('playwright');
 const assert = require('node:assert/strict');
 const { pathToFileURL } = require('node:url');
 
+async function checkClosing(page) {
+  const result = await page.locator('#scope-blink').evaluate(el=>{
+    const rect=el.getBoundingClientRect();
+    const frames=el.getAnimations()[0].effect.getKeyframes();
+    return {
+      covers:rect.left<=0 && rect.top<=0 && rect.right>=innerWidth && rect.bottom>=innerHeight,
+      gradient:getComputedStyle(el).backgroundImage,
+      radii:frames.map(f=>[f['--blink-x'],f['--blink-y']])
+    };
+  });
+  assert(result.covers);
+  assert.match(result.gradient,/radial-gradient/);
+  assert.deepEqual(result.radii,[['42vmin','42vmin'],['26vmin','0px']]);
+}
+
 (async () => {
   const browser = await chromium.launch({channel:'msedge'});
   try {
@@ -124,7 +139,13 @@ const { pathToFileURL } = require('node:url');
         });
         await checkFraming();
         assert(await page.isVisible('#scope-view'));
+        if (width < height) await page.emulateMedia({reducedMotion:'no-preference'});
         await page.touchscreen.tap(width/2,height/2);
+        if (width < height) {
+          await checkClosing(page);
+          await page.waitForSelector('#town:not([inert]):visible');
+          await page.emulateMedia({reducedMotion:'reduce'});
+        }
       } else {
         await page.waitForFunction(()=>document.pointerLockElement?.id==='scope-view');
         assert.equal(await page.locator('#scope-view').evaluate(el=>getComputedStyle(el).cursor),'none');
@@ -346,10 +367,7 @@ const { pathToFileURL } = require('node:url');
     await page.mouse.down();
     await page.mouse.up();
     assert(await page.isVisible('#scope-blink'));
-    const blink = page.locator('#scope-blink');
-    assert.match(await blink.evaluate(el=>getComputedStyle(el).filter),/blur\([1-9]/);
-    const outlines = await blink.evaluate(el=>el.firstElementChild.getAnimations()[0].effect.getKeyframes());
-    assert.deepEqual(outlines.map(frame=>frame.maskSize),['100% 100%, 84vmin 84vmin','100% 100%, 100vmin 0px']);
+    await checkClosing(page);
     assert.equal(await page.locator('main').evaluate(el=>getComputedStyle(el).clipPath),'none');
     const waitForLake=()=>page.waitForSelector('#town:not([inert]):visible');
     await waitForLake();
