@@ -92,11 +92,12 @@ function createTown() {
   function museumView() {
     if ($('#museum').hidden) return false;
     const r = painting.getBoundingClientRect();
-    const u = Math.abs((innerWidth/2-r.left)/r.width-.5);
-    const v = (innerHeight/2-r.top)/r.height;
-    // Only the island museum, not the rocks, lake or reflected facade.
-    const roof = u < .089 ? .30 + u*.78 : .395 + (u-.089)*.45;
-    return u < .15 && v > roof && v < (u < .093 ? .645 : .56);
+    // Coordinates in the 1817 × 866 master, measured from the centre line.
+    const dx = Math.abs((innerWidth/2-r.left)/r.width-.5)*1817;
+    const py = (innerHeight/2-r.top)/r.height*866;
+    const roof = dx < 7 ? 224 : dx < 100 ? 312-56*Math.sqrt(1-(dx/100)**2)
+      : dx < 132 ? 325 : 345+Math.max(0,dx-202)*.53;
+    return dx < 272 && py >= roof && py < (dx < 168 ? 570 : 502);
   }
   function lower(commit=true) {
     if (!looking) return;

@@ -65,7 +65,7 @@ const { pathToFileURL } = require('node:url');
         return [img.currentSrc,style.clipPath,style.maskImage,style.visibility,style.opacity,style.zIndex];
       }));
       const normal=await layers();
-      assert(normal[0][0].endsWith('/island-lake.webp'));
+      assert(normal[0][0].endsWith('/lake-dome.webp'));
       assert(normal[1][0].endsWith('/island-frame.webp'));
       assert.deepEqual(normal[1].slice(1),['none','none','visible','1','1']);
       // The hillside beside the facade is outside the exit.
@@ -176,6 +176,8 @@ const { pathToFileURL } = require('node:url');
         await page.mouse.up();
       }
       await page.waitForSelector('#town:visible');
+      assert.deepEqual(await page.locator('.vista img').evaluate(img=>[img.naturalWidth,img.naturalHeight]),[1817,866]);
+      if (process.argv[2]) await page.screenshot({path:process.argv[2]+'/lake-dome'+width+'.png'});
       const landscape=await page.locator('.vista img').boundingBox();
       assert(Math.abs(landscape.height-Math.min(width,height)*.96)<1);
       assert.equal(await page.getAttribute('.vista img','src'),await page.getAttribute('#painted-town','src'));

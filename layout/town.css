@@ -85,12 +85,11 @@ body:has(#town:not([hidden])) #menu-toggle { visibility:hidden; }
 /* Continue the sky and the lake past the short edges on portrait screens. */
 .square {
   inset:-50vmin;
-  background:#efd3ae url("../assets/town/sky.webp") center top / auto 6vmin repeat;
-  background-blend-mode:luminosity;
+  background:#b8b7b8 url("../assets/museum/lake-grey-sky.webp") center top / auto 14vmin repeat;
 }
 .square::before {
   content:""; position:absolute; inset:calc(50% + 35vmin) 0 0;
-  background:#a3a58e url("../assets/town/lake-water.webp") center top / 147vmin auto repeat;
+  background:#868b8e url("../assets/museum/lake-grey-water.webp") center top / auto 106.4vmin repeat;
 }
 .vista {
   position:absolute; top:50%; left:50%; translate:-50% -50%;
@@ -104,16 +103,16 @@ body:has(#town:not([hidden])) #menu-toggle { visibility:hidden; }
 .vista::before, .vista::after {
   content:""; position:absolute; top:0; right:calc(100% - 1px); transform:scaleX(-1);
   /* Extend only the empty shoreline, never a second island on wide screens. */
-  width:max(8%,calc(50vw - 50% + 1px));
-  background:url("../assets/museum/island-lake.webp") left center/1250% 100%;
+  width:max(7%,calc(50vw - 50% + 1px));
+  background:url("../assets/museum/lake-dome.webp") left center/1429% 100%;
 }
 .vista::after { right:auto; left:calc(100% - 1px); background-position:right center; }
 #enter-museum {
-  position:absolute; left:50%; translate:-50% 0; top:calc(50% - 19.3vmin);
-  width:61vmin; height:33.6vmin;
+  position:absolute; left:50%; translate:-50% 0; top:calc(50% - 23.17vmin);
+  width:60.2vmin; height:38.36vmin;
 }
 #town:not([data-step]) #enter-museum {
-  clip-path:polygon(50% 0,79% 20%,79% 27%,100% 35%,100% 76%,80% 76%,82% 100%,18% 100%,20% 76%,0 76%,0 35%,21% 27%,21% 20%);
+  clip-path:polygon(48% 0,52% 0,52% 9%,62% 13%,69% 25%,74% 28%,74% 35%,87% 35%,100% 45%,98% 81%,81% 83%,81% 100%,19% 100%,19% 83%,2% 81%,0 45%,13% 35%,26% 35%,26% 28%,31% 25%,38% 13%,48% 9%);
 }
 /* Each stop is a complete still, including the paving in the illustration. */
 #town[data-step] .square { display:none; }
