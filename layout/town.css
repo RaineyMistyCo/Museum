@@ -75,7 +75,7 @@ body:has(#town:not([hidden])) { background:#060504; }
 main.looking :is(.arrow,#held,#inventory), main.looking ~ #menu-toggle,
 body:has(#town:not([hidden])) #menu-toggle { visibility:hidden; }
 #town {
-  position:fixed; inset:0; overflow:hidden; background:#deceb5;
+  position:fixed; inset:0; overflow:clip; background:#deceb5;
   display:grid; place-items:center; isolation:isolate;
 }
 .panorama {
@@ -115,9 +115,8 @@ body:has(#town:not([hidden])) #menu-toggle { visibility:hidden; }
 #town:not([data-step]) #enter-museum, #town[data-step=court] #enter-museum {
   clip-path:polygon(50% 0,79% 20%,79% 27%,100% 35%,100% 76%,80% 76%,82% 100%,18% 100%,20% 76%,0 76%,0 35%,21% 27%,21% 20%);
 }
-/* Align the new facade with the painted roof and steps. Keep the lake
-   painting beyond its sides and extend the paving on tall displays. */
-#town[data-step]::after { content:none; }
+/* Keep the sightline through the door at the same height in both crops. */
+#town[data-step]::after, #town.returned::after { content:none; }
 #town[data-step] .vista { height:196vmin; aspect-ratio:1817/866; }
 .landing { display:none; }
 #town[data-step] .landing { display:block; position:absolute; inset:0; }
@@ -126,6 +125,7 @@ body:has(#town:not([hidden])) #menu-toggle { visibility:hidden; }
   position:absolute; left:50%; top:50%; translate:-50% -50%; z-index:1;
   width:160vmin; height:100vmin;
   background:url("../assets/museum/island-forecourt.webp") center / 100% 100% no-repeat;
+  mask-image:linear-gradient(transparent,black 5%);
 }
 @media (orientation:portrait) {
   .landing::before {
@@ -134,7 +134,8 @@ body:has(#town:not([hidden])) #menu-toggle { visibility:hidden; }
 }
 @media (aspect-ratio > 8/5) {
   .landing::before {
-    mask-image:linear-gradient(to right,transparent,black 2%,black 98%,transparent);
+    width:max(100vw,280vmin); height:104vmin; top:calc(50% + 1.6vmin);
+    background-image:url("../assets/museum/island-forecourt-wide.webp");
   }
 }
 .landing::after {
@@ -183,6 +184,17 @@ body:has(#town:not([hidden])) #menu-toggle { visibility:hidden; }
 #town .arrow { top:min(90%,calc(100% - 84px)); }
 #court-left { left:0; }
 #court-right { right:0; }
+#town #town-back {
+  top:auto; bottom:0; left:50%; transform:translateX(-50%);
+  width:72px; height:clamp(44px,8dvh,72px);
+}
+#town-back img { rotate:90deg; }
+#town:is([data-step=door],[data-step=open]) #town-back img {
+  filter:invert(.9) drop-shadow(0 1px 2px #180b04);
+}
+@media (max-width:460px) {
+  #town #town-back { bottom:calc(2dvh + 34px); }
+}
 /* Leave the feet of the two columns in front of the bottom corners. */
 #town[data-step=open] .panorama {
   --x:calc(16 * var(--unit));

@@ -8,6 +8,8 @@ function createTown() {
   const vista = town.querySelector('.vista img');
   const museum = $('#enter-museum');
   const left = $('#court-left'), right = $('#court-right');
+  const back = $('#town-back');
+  const wide = matchMedia('(aspect-ratio > 8/5)');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const painting = $('#painted-town');
   let zoom;
@@ -116,7 +118,7 @@ function createTown() {
     main.inert = true;
     town.hidden = false;
     // Warm the two close views only once the visitor reaches the lake.
-    for (const view of ['forecourt','threshold']) {
+    for (const view of [wide.matches ? 'forecourt-wide' : 'forecourt','threshold']) {
       new Image().src = 'assets/museum/island-' + view + '.webp';
     }
     museum.focus({preventScroll:true});
@@ -132,7 +134,9 @@ function createTown() {
   }
   function face(direction) {
     panorama.getAnimations({subtree:true}).forEach(animation=>animation.cancel());
+    for (const arrow of [left,right,back]) arrow.getAnimations().forEach(animation=>animation.cancel());
     const court = town.dataset.step === 'court';
+    back.hidden = !town.dataset.step;
     left.hidden = !court || direction === 'left';
     right.hidden = !court || direction === 'right';
     museum.hidden = !!direction;
@@ -144,6 +148,7 @@ function createTown() {
   right.onclick = () => face(town.dataset.facing ? null : 'right');
   function returnInside() {
     town.hidden = true;
+    town.classList.remove('returned');
     delete town.dataset.step;
     face(null);
     museum.setAttribute('aria-label','走近博物馆');
@@ -154,21 +159,27 @@ function createTown() {
     const art = vista.getBoundingClientRect();
     const timing = {duration:850,easing:'cubic-bezier(.35,0,.2,1)'};
     if (step === 'court') {
+      // Pass the shore below the viewport before settling on the plaza.
+      const drop = Math.max(0,innerHeight/2 - .13*art.height);
+      const crossing = {duration:1150};
       vista.parentElement.animate([
-        {transform:'scale(' + previousArt.width/art.width + ',' + previousArt.height/art.height + ')'}, {transform:'none'}
-      ],timing);
+        {transform:'translateY(0) scale(' + previousArt.width/art.width + ',' + previousArt.height/art.height + ')',easing:'ease-in-out'},
+        {transform:'translateY('+drop+'px) scale(1)',offset:.58,easing:'ease-in-out'},
+        {transform:'translateY(0) scale(1)'}
+      ],crossing);
       $('.landing').animate([
-        {opacity:0,clipPath:'inset(0 0 33.72% 0)'},
-        {opacity:1,clipPath:'inset(0 0 33.72% 0)',offset:.45},
-        {opacity:1,clipPath:'inset(0 0 -15% 0)'}
-      ],timing);
-      for (const arrow of [left,right]) arrow.animate([{opacity:0},{opacity:1}],{delay:580,duration:270,fill:'backwards'});
+        {opacity:0},{opacity:0,offset:.51},{opacity:1,offset:.63},{opacity:1}
+      ],crossing);
+      for (const arrow of [left,right,back]) arrow.animate([{opacity:0},{opacity:1}],{delay:870,duration:280,fill:'backwards'});
     } else {
       // The door in the 1586 x 992 forecourt spans (748,471) to (838,655).
       const gate = museum.getBoundingClientRect();
-      const pixel = Math.min(innerWidth,innerHeight) / 992;
-      const end = 'translateY(' + (-67 * gate.height / 184) + 'px) scale(' +
-        gate.width/(90*pixel) + ',' + gate.height/(184*pixel) + ')';
+      const plate = getComputedStyle($('.landing'),'::before');
+      const w = parseFloat(plate.width), h = parseFloat(plate.height);
+      const scaleX = gate.width / (w * (wide.matches ? 66/2041 : 90/1586));
+      const scaleY = gate.height / (h * (wide.matches ? 136/770 : 184/992));
+      const dy = wide.matches ? 37/770 + 1.6/104 : 67/992;
+      const end = 'translateY(' + (-dy*h*scaleY) + 'px) scale(' + scaleX + ',' + scaleY + ')';
       $('.panorama .square').animate([
         {visibility:'visible',transform:'none',opacity:1},
         {opacity:1,offset:.8},
@@ -176,6 +187,17 @@ function createTown() {
       ],timing);
     }
   }
+  back.onclick = () => {
+    const step = town.dataset.step;
+    if (!step) return;
+    if (step === 'court') {
+      town.classList.add('returned');
+      delete town.dataset.step;
+    } else town.dataset.step = step === 'open' ? 'door' : 'court';
+    museum.setAttribute('aria-label',step === 'court' ? '走近博物馆' : step === 'door' ? '走到门前' : '打开双门');
+    face(null);
+    museum.focus({preventScroll:true});
+  };
   museum.onclick = () => {
     if (town.dataset.step === 'open') return returnInside();
     const previousArt = vista.getBoundingClientRect();
@@ -260,6 +282,8 @@ function createTown() {
       if (arrows[e.key]) pan(...arrows[e.key].map(v=>v*Math.min(innerWidth,innerHeight)*.07));
       else if (e.key==='Enter' || e.key===' ') lower();
       else return;
+    } else if (e.key==='ArrowDown' && !back.hidden && !e.altKey && !e.metaKey && !e.ctrlKey) {
+      if (!e.repeat) back.click();
     } else if (town.dataset.step === 'court' && !e.altKey && !e.metaKey && !e.ctrlKey) {
       if (e.key === 'ArrowLeft' && !left.hidden) left.click();
       else if (e.key === 'ArrowRight' && !right.hidden) right.click();
