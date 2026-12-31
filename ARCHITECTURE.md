@@ -1,14 +1,16 @@
 # Museum
 
-直接打开 index.html，无需构建。gamecoach.html 兼容旧入口，fineprint.html 可直达 Fineprint。hall.html 可直达 Hall 作品墙。发布时保留四个 HTML、hall.js、closeups.js、gamecoach.js、layout 和 assets。跨站认证规范见 Estate/README.md。
+直接打开 index.html，无需构建。gamecoach.html 兼容旧入口，fineprint.html 可直达 Fineprint。hall.html 可直达 Hall 作品墙。发布时保留全部 HTML 和 JS 文件、layout 和 assets。跨站认证规范见 Estate/README.md。
 
 ## 墙面与部件
 
-- 默认显示 Museum。点击湖心岛画作进入 GameCoach，点击铜牌查看 Museum 介绍。左右箭头、方向键与触屏滑动按 Museum、GameCoach、Fineprint、Hall、After Hours 的顺序循环。右上角菜单可直接选择作品或前往 Hall 和 Profile。
+- 默认显示 Museum。点击湖畔博物馆画作进入 GameCoach，点击铜牌查看 Museum 介绍。左右箭头、方向键与触屏滑动按 Museum、GameCoach、Fineprint、Hall、After Hours 的顺序循环。右上角菜单可直接选择作品或前往 Hall 和 Profile。
 - After Hours 在首页左侧，可通过 index.html#dusk 直达。dusk.js 控制全馆壁灯、笼门与黑鸟。layout/dusk.css 在 main.night 上叠加统一夜色，换墙保留，刷新后默认亮灯。灯光与网址无关，墙纸保持不变。物品栏和站点认证位于遮罩外。
 - 点击画框可凑近，远近景共用 assets/dusk/frame-detail.webp 和同一幅画，只有侧门能切换开合。鸟笼和栖鸟的倒影沿水面翻转。夜晚且侧门打开时，黑鸟从横杆飞出，羽毛同时脱落并飘到长椅上。放飞时立即保存羽毛位置，尚未拾取时为 bench。亮灯、换墙或刷新均保留空笼和羽毛，已有羽毛的旧存档也视为已放飞。夜间 GameCoach 的屏幕和指示灯跟随主机电源，屏幕发光范围由玻璃轮廓裁切。
 - 黑羽毛始终是同一个道具 feather。玩家拿羽毛碰到雕像鼻子后，羽毛在鼻尖轻扫三次，雕像打喷嚏并向右滑停。Hall 的墨水瓶根据羽毛所在位置切换空瓶与插有黑羽毛的整幅插画，点击可取回原羽毛。道具位置和雕像位置随其他道具保存在本机。
-- assets/museum/ 保存独立的画灯、湖心岛画作、铜牌、围绳、长椅、墙纸和木地板。layout/museum.css 让围绳底座对齐公共地板。gamecoach.html 直达 index.html#room。
+- 雕像移开后可取望远镜。用 Fineprint 放大镜补上物镜，保存为 fp-lens 的位置 scope。在装配近景点空柄可取回镜片。持完整望远镜拖到地图或合同时也可使用原有的放大功能。
+- town.js 控制望远镜和广场。移动鼠标、单指拖动或按方向键瞄准，点击或按回车收镜。仅当视野中心落在首页画中的建筑时进入广场。画作和广场共用 assets/town/square.webp，广场另有两栋可走近的建筑。点击正中建筑回馆。
+- assets/museum/ 保存独立的画灯、画框、铜牌、围绳、长椅、墙纸和木地板。layout/museum.css 让围绳底座对齐公共地板。gamecoach.html 直达 index.html#room。
 - assets/gamecoach/ 下的 14 个透明 PNG 从用户提供的插画提取，wall.webp 是补绘的背景。桌面遮挡处做了填补，连接线由 index.html 中的 SVG 绘制。
 - layout/parts.css 保留 GameCoach 的原图坐标，layout/gamecoach.css 控制交互。替换等比例素材无需改变坐标。
 - gamecoach.js 负责换墙、菜单、信息卡、开关机与铃声，包含软盘里的阵容、教练分析和电脑入口。笔记仅保存在当前浏览器的 localStorage 中，不上传或同步。电脑中的链接通往真实项目和源码。

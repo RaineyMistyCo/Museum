@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="620" height="240" viewBox="0 0 620 240">
+ <defs>
+  <linearGradient id="gold" x2="0" y2="1">
+   <stop stop-color="#98602e"/><stop offset=".17" stop-color="#f7d389"/><stop offset=".37" stop-color="#d6a153"/><stop offset=".68" stop-color="#94602d"/><stop offset=".91" stop-color="#ca8f45"/><stop offset="1" stop-color="#795128"/>
+  </linearGradient>
+  <linearGradient id="leather" x2="0" y2="1">
+   <stop stop-color="#553328"/><stop offset=".22" stop-color="#935e3d"/><stop offset=".6" stop-color="#69402f"/><stop offset="1" stop-color="#412820"/>
+  </linearGradient>
+  <radialGradient id="glass" cx=".38" cy=".3" r=".75">
+   <stop stop-color="#c1dcd1"/><stop offset=".7" stop-color="#729798"/><stop offset="1" stop-color="#283a44"/>
+  </radialGradient>
+  <filter id="paper"><feTurbulence baseFrequency=".58" numOctaves="3" stitchTiles="stitch"/></filter>
+  <clipPath id="tube"><path d="M12 83H100V72H185V55H278V38H480V21H534C629 21 629 219 534 219H480V202H278V185H185V168H100V157H12Z"/></clipPath>
+  <style>#ready{display:none}#ready:target{display:inline}</style>
+ </defs>
+ <g stroke="#22180f" stroke-width="5" stroke-linejoin="round" fill="url(#gold)">
+  <path d="M24 91H139V149H24z"/><path d="M97 79H219V161H97z"/>
+  <path d="M184 64H311V176H184z"/>
+  <path d="M270 47H521V193H270z" fill="url(#leather)"/>
+  <path d="M22 83H52Q38 120 52 157H22Z"/>
+  <ellipse cx="22" cy="120" rx="14" ry="37"/>
+  <ellipse cx="22" cy="120" rx="7" ry="25" fill="url(#glass)" stroke-width="3"/>
+  <path d="M93 74H112Q102 120 112 166H93Q83 120 93 74Z M179 58H199Q183 120 199 182H179Q163 120 179 58Z M266 41H294Q275 120 294 199H266Q247 120 266 41Z M448 41H476Q453 120 476 199H448Q425 120 448 41Z"/>
+  <path d="M300 51Q282 120 300 189M438 51Q418 120 438 189" fill="none" stroke="#c2945f" stroke-width="3" stroke-dasharray="5 6"/>
+  <path d="M358 92L363 114 383 120 363 125 358 148 352 125 332 120 352 114Z" stroke-width="2" fill="#d2a467"/>
+  <path d="M511 22H541V218H511C433 218 433 22 511 22Z"/>
+  <ellipse cx="540" cy="120" rx="72" ry="98"/>
+  <ellipse cx="540" cy="120" rx="59" ry="83" fill="#483326"/>
+  <ellipse cx="548" cy="120" rx="50" ry="76" fill="#201e1c" stroke="#100f0c" stroke-width="3"/>
+  <ellipse cx="526" cy="120" rx="13" ry="20" fill="url(#glass)" stroke="#785932" stroke-width="4"/>
+  <path d="M486 98l15 3M486 140l15-3M497 65l14 7M497 175l14-7" stroke="#ac854c" stroke-width="3"/>
+  <g id="ready">
+   <ellipse cx="540" cy="120" rx="58" ry="82" fill="url(#glass)"/>
+   <path d="M491 124Q494 63 537 49L493 139Z M499 153 555 54 565 62 505 165Z" stroke="none" fill="#fff8d6" opacity=".64"/>
+  </g>
+  <path d="M541 27v6M541 207v6M473 120h5M602 120h5" stroke-width="4"/>
+ </g>
+ <rect width="620" height="240" clip-path="url(#tube)" filter="url(#paper)" opacity=".14"/>
+</svg>

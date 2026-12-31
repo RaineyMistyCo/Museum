@@ -5,7 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#713539">
   <title>RaineyMisty Museum</title>
-  <link rel="preload" as="image" href="assets/museum/island.webp">
+  <link rel="preload" as="image" href="assets/town/square.webp">
+  <link rel="stylesheet" href="layout/town.css">
   <link rel="preload" as="image" href="assets/museum/wall.webp">
   <link rel="preload" as="image" href="assets/museum/floor.webp">
   <link rel="stylesheet" href="layout/museum.css?v=island3">
@@ -23,8 +24,9 @@
   <script defer src="dusk.js?v=escape1"></script>
   <script defer src="post-office.js?v=2"></script>
   <script defer src="hall.js?v=keepsake1"></script>
-  <script defer src="closeups.js?v=escape1"></script>
-  <script defer src="gamecoach.js?v=dusk1"></script>
+  <script defer src="town.js"></script>
+  <script defer src="closeups.js?v=scope1"></script>
+  <script defer src="gamecoach.js?v=scope1"></script>
 </head>
 <body>
   <main>
@@ -32,7 +34,7 @@
     <div class="backdrop" aria-hidden="true"><div class="skirting"></div><div class="floor"></div></div>
     <section class="scene" id="museum" aria-label="Museum">
       <img class="lamp" src="assets/museum/lamp.webp" alt="">
-      <button id="island"><img src="assets/museum/island.webp" alt="从湖心岛的画进入 GameCoach"></button>
+      <button id="island"><img id="painted-town" src="assets/town/square.webp" alt="湖畔博物馆，点击进入 GameCoach"></button>
       <button id="plaque"><img src="assets/museum/plaque.webp" alt="关于 Museum"></button>
       <img class="rope" src="assets/museum/rope.webp" alt="">
       <img class="bench" src="assets/museum/bench.webp" alt="">
@@ -121,6 +123,7 @@
       <div id="hours"><span>OPEN</span></div>
       <div id="pear"><img src="assets/dusk/pear.webp" alt="梨的静物画"></div>
       <div id="moth"><img src="assets/dusk/moth.webp" alt="飞蛾标本"></div>
+      <button id="hidden-scope" hidden><img src="assets/props/spyglass.svg" alt="拾取缺少物镜的望远镜"></button>
       <div id="marble">
         <img src="assets/dusk/bust.webp" alt="石膏像">
         <img class="sneeze" src="assets/props/sneeze.webp" alt="">
@@ -208,6 +211,26 @@
     <span id="held" aria-hidden="true" hidden><img alt=""></span>
     <aside id="inventory" aria-label="随身道具" hidden></aside>
     <section id="near" hidden aria-label="物品近景">
+      <div class="prop" id="workbench" hidden>
+        <img src="assets/props/spyglass.svg" alt="前端缺了一片大镜片的望远镜">
+        <button id="raise" aria-label="举起望远镜" hidden></button>
+        <button id="socket" aria-label="安装放大镜的镜片"></button>
+        <button id="fitting" aria-label="从放大镜取下镜片" hidden>
+          <svg viewBox="0 0 200 115" aria-hidden="true">
+            <g stroke="#25180e" stroke-width="4">
+              <path d="M96 62L132 74 124 91 91 74Z" fill="#c29950"/>
+              <path d="M124 69L193 97Q201 109 185 113L117 87Z" fill="#67402b"/>
+              <path d="M129 73L122 88M187 96L180 110" stroke="#392517"/>
+              <ellipse cx="59" cy="50" rx="56" ry="43" fill="none" stroke-width="9"/>
+              <ellipse cx="59" cy="50" rx="56" ry="43" fill="none" stroke="#d6a555" stroke-width="5"/>
+              <g class="glass">
+                <ellipse cx="59" cy="50" rx="51" ry="38" fill="#91aca7"/>
+                <path d="M18 66L74 17 87 22 30 76Z M42 81L96 32 99 37 49 83Z" fill="#fff9d9" opacity=".5" stroke="none"/>
+              </g>
+            </g>
+          </svg>
+        </button>
+      </div>
       <div class="prop" id="lake-view" hidden aria-label="湖景画近景"></div>
       <div class="prop" id="dial" hidden></div>
       <div class="prop chest" id="postal" hidden aria-label="邮局抽屉"></div>
@@ -268,7 +291,17 @@
       </div>
       <button id="back" aria-label="返回墙面"><img src="assets/gamecoach/next.png" alt=""></button>
     </section>
+    <button id="scope-view" aria-label="收起望远镜" hidden></button>
   </main>
+  <section id="town" aria-label="小镇广场" hidden>
+    <div class="panorama">
+      <img class="square" src="assets/town/square.webp" alt="">
+      <button id="enter-museum" aria-label="走进博物馆"></button>
+      <button id="hotel" class="building"><img src="assets/town/hotel.webp" alt="旅馆"></button>
+      <button id="academy" class="building"><img src="assets/town/academy.webp" alt="学院"></button>
+    </div>
+    <button id="square-back" aria-label="退回广场" hidden><img src="assets/gamecoach/next.png" alt=""></button>
+  </section>
 
   <dialog aria-labelledby="title">
     <article>
@@ -305,7 +338,7 @@
     <form method="dialog"><button aria-label="关闭菜单" autofocus>×</button></form>
     <h1 id="menu-title"><small>RaineyMisty</small>Museum</h1>
     <nav aria-label="选择作品">
-      <button aria-controls="museum" aria-current="page"><img src="assets/museum/island.webp" alt="">Museum</button>
+      <button aria-controls="museum" aria-current="page"><img src="assets/town/square.webp" alt="">Museum</button>
       <button aria-controls="room"><img src="assets/props/monitor.webp" alt="">GameCoach</button>
       <button aria-controls="fineprint"><img src="assets/props/calculator.webp" alt="">Fineprint</button>
       <button aria-controls="hall"><img src="assets/props/postbox.webp" alt="">Hall</button>

@@ -1,0 +1,107 @@
+#museum #island {
+  aspect-ratio:940/510;
+  background:url("../assets/museum/island.webp") center / 100% 100%;
+}
+#museum #island #painted-town {
+  position:absolute; left:5.5%; top:11%; width:89%; height:78%;
+}
+#hidden-scope {
+  --x:1096; --y:650; --w:76;
+  rotate:-90deg;
+}
+#hidden-scope::before { content:""; position:absolute; inset:-5px; }
+#dusk:has(.sneezing) #hidden-scope { pointer-events:none; }
+#workbench {
+  width:min(78vw,108dvh,720px);
+  rotate:-10deg;
+}
+#raise { position:absolute; inset:12% 24% 10% 0; }
+#fitting { position:absolute; left:44%; top:104%; width:34%; }
+#fitting svg { display:block; width:100%; overflow:visible; }
+#fitting .glass { transform-origin:59px 50px; }
+#workbench.assembled .glass { opacity:0; }
+#workbench.mounting .glass { animation:mount .76s ease-in-out; }
+@keyframes mount {
+  0% { transform:none; opacity:1; }
+  30% { transform:translate(15px,-38px) rotate(-15deg); opacity:1; }
+  88%,100% { transform:translate(195px,-173px) rotate(-90deg) scale(1.49,1.44); opacity:1; }
+}
+#socket {
+  position:absolute; inset:14% 3% 14% 77%;
+  border-radius:50%;
+}
+#workbench:not(.assembled) #socket::before {
+  content:""; position:absolute; inset:4%; border-radius:50%;
+  border:2px dashed #efce85a8;
+}
+#workbench:not(.assembled) #socket:hover::before { background:#bedade3a; }
+#inventory [data-item=scope] img { rotate:-28deg; width:113%; }
+#inventory [data-item=scope] { place-content:center; }
+#scope-view {
+  --radius:44vmin;
+  position:absolute; inset:0; z-index:6; width:100%; height:100%;
+  cursor:none; touch-action:none; outline:0;
+  background:radial-gradient(circle at center, transparent 26vmin, #0c0a0c16 35vmin,
+    #21161077 41vmin,#120e09e6 43.7vmin,#060504 var(--radius),black 46vmin);
+}
+#scope-view::after {
+  content:""; position:absolute; inset:0;
+  backdrop-filter:blur(.55vmin);
+  mask-image:radial-gradient(circle,transparent 32vmin,black 43vmin);
+}
+main.looking .world { will-change:transform; }
+main[inert] { visibility:hidden; }
+body:has(#town:not([hidden])) { background:#060504; }
+main.looking :is(.arrow,#held,#inventory), main.looking ~ #menu-toggle,
+body:has(#town:not([hidden])) #menu-toggle { visibility:hidden; }
+#town {
+  position:fixed; inset:0; overflow:hidden; background:#deceb5;
+  display:grid; place-items:center; isolation:isolate;
+}
+.panorama {
+  position:relative; width:100vw; height:100dvh;
+  background:url("../assets/town/shore.webp") center/100% 100%;
+}
+.panorama > * { position:absolute; }
+.square { inset:0; width:100%; height:100%; }
+#enter-museum { inset:33% 24% 19%; }
+.building {
+  bottom:28%; width:8.7%; translate:-50% 0;
+  filter:saturate(.77) contrast(.93) drop-shadow(0 2px 1px #291d144d);
+}
+.building img { width:100%; pointer-events:none; }
+.building::before { content:""; position:absolute; inset:-8px; }
+#hotel { left:9%; }
+#academy { left:91%; }
+#town.approach .square, #town.approach .building:not(.nearby) { opacity:0; pointer-events:none; }
+#town.approach .building.nearby {
+  left:50%; bottom:18%; width:min(50dvh,78vw);
+  filter:drop-shadow(0 3px 2px #291d1444);
+}
+#square-back { position:absolute; bottom:3%; left:calc(50% - 28px); width:56px; height:50px; }
+#square-back img { rotate:90deg; width:22px; }
+@media (prefers-reduced-motion:no-preference) {
+  .building { transition:left .68s ease, bottom .68s ease, width .68s ease,opacity .28s,filter .4s; }
+  .square { transition:opacity .45s; }
+}
+@media (hover:hover) {
+  .building:hover { filter:brightness(1.06); }
+}
+@media (max-aspect-ratio: 7/5) {
+  .panorama { background-size:cover; }
+  .square {
+    top:calc(65% - 51vw); height:71vw;
+    mask-image:linear-gradient(transparent,black 7%,black 86%,transparent);
+  }
+  #town:not(.approach) .panorama {
+    background:url("../assets/town/sky.webp") center top / auto 6dvh repeat,
+      #edd4b6;
+  }
+  #town:not(.approach) .panorama::before {
+    content:""; position:absolute; inset:calc(65% + 9vw) 0 0;
+    background:url("../assets/town/paving.webp") center top / auto 12dvh repeat;
+  }
+  .building { bottom:calc(35% - .2vw); width:10%; }
+  #enter-museum { inset:calc(65% - 33vw) 24% auto; height:39vw; }
+  #town.approach .building.nearby { bottom:19%; }
+}

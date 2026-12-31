@@ -34,7 +34,8 @@
     dialog.scrollTop = 0;
   }
   const hallPost = createHallPost();
-  const near = createCloseups(inspect, hallPost, chime);
+  const town = createTown();
+  const near = createCloseups(inspect, hallPost, chime, town);
   for (const id of ['plaque','monitor','headset','fp-sign','fp-eob','fp-bill','h-sign','h-cards']) {
     $('#' + id).onclick = () => inspect(id);
   }
@@ -95,7 +96,7 @@
   });
   let current = 0;
   function turn(delta) {
-    if (dialog.open || menu.open || near.active) return;
+    if (dialog.open || menu.open || near.active || town.active) return;
     walls[current].hidden = true;
     current = (current + delta + walls.length) % walls.length;
     const next = walls[current];
@@ -121,6 +122,7 @@
   $('#next').onclick = () => turn(1);
   document.addEventListener('keydown', event => {
     if (event.altKey || event.ctrlKey || event.metaKey || menu.open || dialog.open) return;
+    if (town.active) return;
     if (event.key==='Escape' && near.release()) return;
     if (near.active) {
       if (event.key === 'Escape') near.close();

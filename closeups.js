@@ -1,4 +1,4 @@
-function createCloseups(inspect, post, chime) {
+function createCloseups(inspect, post, chime, town) {
   'use strict';
   const $ = selector => document.querySelector(selector);
   const layer = $('#near');
@@ -10,6 +10,9 @@ function createCloseups(inspect, post, chime) {
   const statue = $('#marble');
   const ink = $('#inkwell');
   const feather = $('#quill');
+  const findScope = $('#hidden-scope');
+  const bench = $('#workbench');
+  const assembled = () => state.locations['fp-lens'] === 'scope';
   const items = ['book','fp-lens','h-stamp','h-passport','h-card'];
   const props = {
     winder:['发条钥匙',null], disk:['软盘','drawers-0-0'], gear:['齿轮','drawers-1-1'],
@@ -52,6 +55,17 @@ function createCloseups(inspect, post, chime) {
   }
   function render() {
     bag.replaceChildren();
+    findScope.hidden = !state.moved || Boolean(state.locations.scope);
+    const ready = assembled();
+    icons.scope.src = 'assets/props/spyglass.svg' + (ready ? '#ready' : '');
+    icons.scope.alt = ready ? '使用望远镜' : '查看缺少镜片的望远镜';
+    bench.querySelector('img').src = icons.scope.src;
+    bench.querySelector('img').alt = icons.scope.alt;
+    bench.classList.toggle('assembled',ready);
+    $('#raise').hidden = !ready;
+    $('#fitting').hidden = !ready && state.locations['fp-lens']!=='bag';
+    $('#fitting').setAttribute('aria-label',ready ? '装回放大镜的镜片' : '从放大镜取下镜片');
+    $('#socket').setAttribute('aria-label',ready ? '拆下镜片' : '安装放大镜的镜片');
     const dipped = state.locations.feather === 'inkwell';
     ink.classList.toggle('full',dipped);
     ink.querySelector('img').src = dipped ? 'assets/props/inkwell-full.webp' : 'assets/props/inkwell.webp?v=2';
@@ -65,6 +79,7 @@ function createCloseups(inspect, post, chime) {
       if (items.includes(place)) button.hidden=true;
     }
     for(const [id,place] of Object.entries(state.locations)) {
+      if (place==='scope') { $('#fp-lens').hidden=true; continue; }
       if (place==='inkwell' || place==='bench') continue;
       const icon=icons[id].cloneNode();
       const original=items.includes(id) && place===id;
@@ -76,6 +91,8 @@ function createCloseups(inspect, post, chime) {
         slot.setAttribute('aria-pressed',String(hand===id));
         slot.onclick=()=>{
           if (hand && use(id)) return;
+          if (id==='scope') return viewScope(slot);
+          if (current===bench && id==='fp-lens') return fitLens();
           if (id==='h-card') return editCard();
           if (hand===id) return release();
           hold(id);
@@ -124,6 +141,8 @@ function createCloseups(inspect, post, chime) {
       icons[id]=img;
     }
     icons.feather = feather.querySelector('img').cloneNode();
+    icons.scope = findScope.querySelector('img').cloneNode();
+    findScope.onclick = () => pickup('scope');
     icons.feather.alt = '黑羽毛';
     feather.onclick = () => pickup('feather');
     ink.onclick = () => {
@@ -132,13 +151,17 @@ function createCloseups(inspect, post, chime) {
     statue.classList.toggle('moved',state.moved);
     const used=new Set();
     for(const id of Object.keys(icons)) {
-      if ((id==='winder' || id==='feather') && !saved?.locations?.[id]) continue;
+      if (['winder','feather','scope'].includes(id) && !saved?.locations?.[id]) continue;
       const fallback=props[id]?.[1] || id;
       let place=saved?.locations?.[id] ?? (saved?.items?.includes?.(id)?'bag':fallback);
       // Old saves could have stored the only key behind a newly locked door.
       if (id==='key' && !state.unlocked.includes(id) && /^files-[23]-/.test(place)) place='bag';
       if (id==='key' && saved?.unlocked===undefined && place==='files-0-0') place=fallback;
       const featherSpot = id==='feather' && (place==='inkwell' || place==='bench');
+      if (id==='fp-lens' && place==='scope' && saved?.locations?.scope) {
+        state.locations[id]=place;
+        continue;
+      }
       if (place!=='bag' && !featherSpot && (used.has(place) || (!places.has(place) || (place==='h-card' && id!=='h-card')))) place='bag';
       state.locations[id]=place;
       used.add(place);
@@ -184,6 +207,7 @@ function createCloseups(inspect, post, chime) {
   }
   function close() {
     if (!current) return;
+    if (current===bench) finishMount();
     if (current.id === 'lake-view') $('#lake').append($('#painting'));
     current.getAnimations().forEach(a=>a.cancel());
     layer.hidden = current.hidden = true;
@@ -198,6 +222,41 @@ function createCloseups(inspect, post, chime) {
     if (editing) hold('h-card');
   }
   $('#back').onclick = close;
+  function viewScope(slot) {
+    if (current) close();
+    release();
+    if (assembled()) town.look();
+    else open(slot,bench);
+  }
+  function fitLens() {
+    if (!state.locations.scope || assembled()) return;
+    release();
+    state.locations['fp-lens']='scope';
+    render();
+    if (current!==bench) {
+      if (current) close();
+      open($('[data-item=scope]'),bench);
+    }
+    origin=$('[data-item=scope]');
+    if (!reduced.matches) {
+      bench.querySelector('img').src='assets/props/spyglass.svg';
+      bench.classList.add('mounting');
+    }
+  }
+  function finishMount() {
+    bench.classList.remove('mounting');
+    bench.querySelector('img').src=icons.scope.src;
+  }
+  $('#fitting').onanimationend=finishMount;
+  $('#raise').onclick=()=>viewScope(origin);
+  $('#fitting').onclick=$('#socket').onclick=()=>{
+    finishMount();
+    if (assembled()) {
+      release();
+      pickup('fp-lens');
+      origin=$('[data-item=scope]');
+    } else if (state.locations['fp-lens']==='bag') fitLens();
+  };
   $('#inspect-lake').onclick = () => {
     $('#lake-view').append($('#painting'));
     open($('#inspect-lake'), $('#lake-view'));
@@ -253,7 +312,7 @@ function createCloseups(inspect, post, chime) {
     const {moved,slot}=drag;
     drag=null;
     if (!moved) return;
-    const target=document.elementFromPoint(e.clientX,e.clientY)?.closest('.scene button,[data-item],[data-place],#files .door,#postcard');
+    const target=document.elementFromPoint(e.clientX,e.clientY)?.closest('.scene button,[data-item],[data-place],#files .door,#postcard,#socket');
     const skip=event=>{event.stopImmediatePropagation();};
     slot.addEventListener('click',skip,{capture:true,once:true});
     setTimeout(()=>slot.removeEventListener('click',skip,true),350);
@@ -272,6 +331,15 @@ function createCloseups(inspect, post, chime) {
     if (!hand) return false;
     const target = hand + ':' + id;
     const action = {
+      'fp-lens:hidden-scope': () => {
+        pickup('scope');
+        fitLens();
+      },
+      'fp-lens:scope': fitLens,
+      'fp-lens:socket': fitLens,
+      'scope:fp-lens': fitLens,
+      'scope:fp-contract': assembled() ? ()=>policy(true) : null,
+      'scope:h-map': assembled() ? ()=>map(true) : null,
       'feather:nose': sneeze,
       'feather:inkwell': () => {
         state.locations.feather='inkwell';
@@ -305,6 +373,7 @@ function createCloseups(inspect, post, chime) {
   function sneeze() {
     if (state.moved) return;
     state.moved = true;
+    findScope.hidden = false;
     save();
     if (!reduced.matches) {
       statue.classList.add('sneezing');
