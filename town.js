@@ -115,6 +115,10 @@ function createTown() {
     if (!outside) return previous?.focus({preventScroll:true});
     main.inert = true;
     town.hidden = false;
+    // Warm the two close views only once the visitor reaches the lake.
+    for (const view of ['front','door']) {
+      new Image().src = 'assets/museum/island-' + view + '.webp';
+    }
     museum.focus({preventScroll:true});
     if (reduced.matches) return;
     // Match the last telescope frame exactly, including off-center aim.

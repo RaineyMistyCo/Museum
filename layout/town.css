@@ -115,84 +115,95 @@ body:has(#town:not([hidden])) #menu-toggle { visibility:hidden; }
 #town:not([data-step]) #enter-museum, #town[data-step=court] #enter-museum {
   clip-path:polygon(50% 0,79% 20%,79% 27%,100% 35%,100% 76%,80% 76%,82% 100%,18% 100%,20% 76%,0 76%,0 35%,21% 27%,21% 20%);
 }
-/* Each stop is a still. One source pixel at the doorway scale. The original
-   1817 x 866 picture has a 32 x 74 door centered on (908,467). */
+/* The door leaves span x=594..992, y=149..877 on the 1586 x 992 plate.
+   Center their meeting point (793,513), keeping the threshold visible. */
 #town[data-step] {
-  --unit:min(calc(72dvh / 74),calc(66vw / 32));
-  --facade:url("../assets/museum/island-lake.webp");
-  --size:calc(1817 * var(--unit)) calc(866 * var(--unit));
+  --dx:max(calc(100vw / 1586),min(calc(100dvh / 958),calc(68vw / 398)));
+  --dy:calc(100dvh / 958);
+  --door:url("../assets/museum/island-door.webp");
+  --door-size:calc(1586 * var(--dx)) calc(992 * var(--dy));
   background:transparent;
 }
 #town[data-step]::after { content:none; }
 #town[data-step] .square { display:none; }
 #town[data-step] .panorama {
-  background:var(--facade) calc(50% + .5 * var(--unit)) calc(50% - 34 * var(--unit)) / var(--size) no-repeat;
+  background:var(--door) center bottom / var(--door-size) no-repeat;
 }
 #town:is([data-step=door],[data-step=open]) #enter-museum {
   top:50%; translate:-50% -50%;
-  width:calc(32 * var(--unit)); height:calc(74 * var(--unit));
-  clip-path:polygon(0 0,100% 0,100% 85%,94% 90%,87% 92%,87% 100%,13% 100%,13% 92%,6% 90%,0 85%);
+  width:calc(398 * var(--dx)); height:calc(728 * var(--dy));
+  clip-path:polygon(0 0,100% 0,100% 90%,94% 95%,94% 100%,6% 100%,6% 95%,0 90%);
 }
-/* The steps end at y=558. Join the court here, above the waterline. */
 #town[data-step=court] {
-  --unit:min(calc(69dvh / 300),calc(100vw / 410));
-  --ground:min(80dvh,calc(50dvh + 150 * var(--unit)));
-  --center:908;
+  --ground:80dvh;
+  --front-width:max(100vw,159.88dvh);
   background:#efd3ae url("../assets/town/sky.webp") center top / auto 6vmin repeat;
   background-blend-mode:luminosity;
 }
+#town[data-step=court] .panorama {
+  background:url("../assets/museum/island-front.webp") center / var(--front-width) 100% no-repeat;
+}
+#town[data-step=court] #enter-museum {
+  top:8.4%; translate:-50% 0;
+  width:calc(.785 * var(--front-width)); height:71%;
+}
+/* The side views still use the original landscape, ending at the paving. */
+#town[data-facing] {
+  --unit:min(calc(69dvh / 300),calc(100vw / 410));
+  --ground:min(80dvh,calc(50dvh + 150 * var(--unit)));
+}
 #town[data-facing=left] { --center:440; }
 #town[data-facing=right] { --center:1456; }
-#town[data-step=court] .panorama {
+#town[data-facing] .panorama {
   background:none;
 }
-#town[data-step=court] .panorama::after {
+#town[data-facing] .panorama::after {
   content:""; position:absolute; inset:var(--ground) 0 0;
   border-top:2px solid #483421;
   background:url("../assets/town/paving.webp") center top / max(100%,145vmin) auto repeat-y;
 }
-#town[data-step=court] .panorama::before {
+#town[data-facing] .panorama::before {
   content:""; position:absolute; inset:0 0 auto; height:var(--ground);
-  background:var(--facade) clamp(calc(100vw - 1817 * var(--unit)),calc(50vw - var(--center) * var(--unit)),0px)
-    calc(var(--ground) - 574 * var(--unit)) / var(--size) no-repeat;
+  /* The 3x court crop ends at the paving. Retain the original while loading. */
+  background-image:url("../assets/museum/island-court.webp"),url("../assets/museum/island-lake.webp");
+  background-size:calc(1817 * var(--unit)) calc(574 * var(--unit)),calc(1817 * var(--unit)) calc(866 * var(--unit));
+  background-position:clamp(calc(100vw - 1817 * var(--unit)),calc(50vw - var(--center) * var(--unit)),0px)
+    calc(var(--ground) - 574 * var(--unit));
+  background-repeat:no-repeat;
 }
-#town[data-step=court] #enter-museum {
-  top:calc(var(--ground) - 310 * var(--unit)); translate:-50% 0;
-  width:calc(550 * var(--unit)); height:calc(298 * var(--unit));
-}
-#town .arrow { top:calc(50% + var(--ground) / 2); }
+#town .arrow { top:min(calc(50% + var(--ground) / 2),calc(100% - 84px)); }
 #court-left { left:0; }
 #court-right { right:0; }
 /* Leave the feet of the two columns in front of the bottom corners. */
 #town[data-step=open] .panorama {
-  --x:calc(16 * var(--unit));
-  --y:calc(37 * var(--unit));
+  --x:calc(199 * var(--dx));
+  --y:calc(364 * var(--dy));
   --l:calc(50% - var(--x));
   --r:calc(50% + var(--x));
   --t:calc(50% - var(--y));
   --b:calc(50% + var(--y));
-  --base:calc(50% + 29 * var(--unit));
-  --step:calc(12 * var(--unit));
+  --base:calc(50% + 287 * var(--dy));
+  --step:calc(174 * var(--dx));
   clip-path:polygon(evenodd,0 0,100% 0,100% 100%,0 100%,0 0,
     var(--l) var(--t),var(--r) var(--t),var(--r) var(--base),
-    calc(50% + var(--step)) calc(var(--base) + 3 * var(--unit)),calc(50% + var(--step)) var(--b),
-    calc(50% - var(--step)) var(--b),calc(50% - var(--step)) calc(var(--base) + 3 * var(--unit)),
+    calc(50% + var(--step)) calc(var(--base) + 41 * var(--dy)),calc(50% + var(--step)) var(--b),
+    calc(50% - var(--step)) var(--b),calc(50% - var(--step)) calc(var(--base) + 41 * var(--dy)),
     var(--l) var(--base),var(--l) var(--t));
 }
 #town[data-step=open] #enter-museum {
-  perspective:calc(122 * var(--unit));
+  perspective:calc(1200 * var(--dy));
   box-shadow:inset 0 1.5vmin 3vmin #180b04a8;
 }
 #town[data-step=open] #enter-museum::before,
 #town[data-step=open] #enter-museum::after {
   content:""; position:absolute; inset:0 50% 0 0;
-  background:var(--facade) calc(-892 * var(--unit)) calc(-430 * var(--unit)) / var(--size);
+  background:var(--door) calc(-594 * var(--dx)) calc(-149 * var(--dy)) / var(--door-size);
   transform-origin:left; transform:rotateY(90deg);
   filter:brightness(.68);
 }
 #town[data-step=open] #enter-museum::after {
   inset:0 0 0 50%;
-  background-position-x:calc(-908 * var(--unit));
+  background-position-x:calc(-793 * var(--dx));
   transform-origin:right; transform:rotateY(-90deg);
 }
 body:has(#town[data-step=open]) main[inert] { visibility:visible; }
