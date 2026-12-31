@@ -138,6 +138,9 @@ const { pathToFileURL } = require('node:url');
         await page.mouse.up();
       }
       await page.waitForSelector('#town:visible');
+      const landscape=await page.locator('.vista img').boundingBox();
+      assert(Math.abs(landscape.height-Math.min(width,height)*.96)<1);
+      assert.equal(await page.getAttribute('.vista img','src'),await page.getAttribute('#painted-town','src'));
       for (const id of ['#hotel','#academy']) {
         const far = await page.locator(id).boundingBox();
         await click(id);
@@ -185,6 +188,22 @@ const { pathToFileURL } = require('node:url');
     await page.mouse.down();
     await page.mouse.up();
     assert(await page.isVisible('#town'));
+    // Freeze the first outdoor frame to verify an off-center handoff.
+    await page.click('#enter-museum');
+    await page.click('[data-item=scope]');
+    for(let i=0;i<4;i++) await page.keyboard.press('ArrowUp');
+    await page.keyboard.press('ArrowRight');
+    const lastFrame=await position();
+    await page.keyboard.press('Enter');
+    await page.locator('.panorama').evaluate(el=>{
+      const transition=el.getAnimations()[0];
+      transition.pause();
+      transition.currentTime=0;
+    });
+    const firstFrame=await page.locator('.vista img').boundingBox();
+    for(const key of ['x','y','width','height']) {
+      assert(Math.abs(firstFrame[key]-lastFrame[key])<1,'Mismatch on '+key);
+    }
     console.log('Unlocked mouse and legacy inventory passed');
   } finally { await browser.close(); }
 })();

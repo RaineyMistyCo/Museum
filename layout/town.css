@@ -44,7 +44,7 @@
 }
 #inventory [data-item=scope] img { rotate:-28deg; width:113%; }
 #inventory [data-item=scope] { place-content:center; }
-#scope-view {
+#scope-view, #town::after {
   --radius:40vmin;
   position:absolute; inset:0; z-index:6; width:100%; height:100%;
   cursor:none; touch-action:none; outline:0;
@@ -79,10 +79,37 @@ body:has(#town:not([hidden])) #menu-toggle { visibility:hidden; }
   background:url("../assets/town/shore.webp") center/100% 100%;
 }
 .panorama > * { position:absolute; }
-.square { inset:0; width:100%; height:100%; }
-#enter-museum { inset:33% 24% 19%; }
+/* The painting fills 96vmin vertically in the lens. Keep that same scale
+   outdoors and extend the sky and paving beyond the short edges. */
+.square {
+  inset:-50vmin;
+  background:#edd4b6 url("../assets/town/sky.webp") center top / auto 6vmin repeat;
+}
+.square::before {
+  content:""; position:absolute; inset:calc(50% + 36vmin) 0 0;
+  background:url("../assets/town/paving.webp") center top / auto 10vmin repeat;
+}
+.vista {
+  position:absolute; top:50%; left:50%; translate:-50% -50%;
+  /* Same opening as #painted-town: 89% of 940 by 78% of 510. */
+  height:96vmin; aspect-ratio:836.6/397.8;
+}
+.vista img, .vista::before, .vista::after {
+  display:block; width:100%; height:100%;
+  mask-image:linear-gradient(transparent,black 5%,black 94%,transparent);
+}
+.vista::before, .vista::after {
+  content:""; position:absolute; top:0; right:calc(100% - 1px); transform:scaleX(-1);
+  background:url("../assets/museum/landscape.webp") center/100% 100%;
+}
+.vista::after { right:auto; left:calc(100% - 1px); }
+#enter-museum {
+  left:50%; translate:-50% 0; top:calc(50% - 16vmin);
+  width:56vmin; height:40vmin;
+  clip-path:polygon(50% 0,82% 17%,82% 28%,100% 28%,100% 100%,0 100%,0 28%,18% 28%,18% 17%);
+}
 .building {
-  bottom:28%; width:8.7%; translate:-50% 0;
+  bottom:calc(50% - 19vmin); width:12vmin; translate:-50% 0;
   filter:saturate(.77) contrast(.93) drop-shadow(0 2px 1px #291d144d);
 }
 .building img { width:100%; pointer-events:none; }
@@ -97,6 +124,17 @@ body:has(#town:not([hidden])) #menu-toggle { visibility:hidden; }
 #square-back { position:absolute; bottom:3%; left:calc(50% - 28px); width:56px; height:50px; }
 #square-back img { rotate:90deg; width:22px; }
 @media (prefers-reduced-motion:no-preference) {
+  #town::after {
+    content:""; pointer-events:none;
+    animation:lower-scope .72s cubic-bezier(.4,0,.2,1) forwards;
+  }
+  @keyframes lower-scope {
+    from { transform:scale(1); opacity:1; }
+    45% { opacity:1; }
+    to { transform:scale(3); opacity:0; visibility:hidden; }
+  }
+  #town .building img { animation:reveal-buildings .42s .18s backwards; }
+  @keyframes reveal-buildings { from { opacity:0; } }
   .building { transition:left .68s ease, bottom .68s ease, width .68s ease,opacity .28s,filter .4s; }
   .square { transition:opacity .45s; }
 }
@@ -105,19 +143,8 @@ body:has(#town:not([hidden])) #menu-toggle { visibility:hidden; }
 }
 @media (max-aspect-ratio: 7/5) {
   .panorama { background-size:cover; }
-  .square {
-    top:calc(65% - 51vw); height:71vw;
-    mask-image:linear-gradient(transparent,black 7%,black 86%,transparent);
-  }
-  #town:not(.approach) .panorama {
-    background:url("../assets/town/sky.webp") center top / auto 6dvh repeat,
-      #edd4b6;
-  }
-  #town:not(.approach) .panorama::before {
-    content:""; position:absolute; inset:calc(65% + 9vw) 0 0;
-    background:url("../assets/town/paving.webp") center top / auto 12dvh repeat;
-  }
-  .building { bottom:calc(35% - .2vw); width:10%; }
-  #enter-museum { inset:calc(65% - 33vw) 24% auto; height:39vw; }
+  .building { width:9vmin; }
+  #hotel:not(.nearby) { left:6%; }
+  #academy:not(.nearby) { left:94%; }
   #town.approach .building.nearby { bottom:19%; }
 }

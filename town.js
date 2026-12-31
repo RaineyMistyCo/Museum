@@ -4,6 +4,8 @@ function createTown() {
   const world = $('.world');
   const lens = $('#scope-view');
   const town = $('#town');
+  const panorama = town.querySelector('.panorama');
+  const vista = town.querySelector('.vista img');
   const back = $('#square-back');
   const museum = $('#enter-museum');
   const buildings = [...town.querySelectorAll('.building')];
@@ -88,17 +90,17 @@ function createTown() {
       if (looking && document.pointerLockElement!==lens) lens.classList.add('drag-only');
     }
   }
-  function onMuseum() {
-    if ($('#museum').hidden) return false;
+  function museumView() {
+    if ($('#museum').hidden) return null;
     const r = painting.getBoundingClientRect();
     const u = Math.abs((innerWidth/2-r.left)/r.width-.5);
     const v = (innerHeight/2-r.top)/r.height;
     // Roof, wings and steps in the wider landscape painting.
-    return u < .14 && v < .75 && v > (u < .09 ? .33 + u*.78 : .45);
+    return u < .14 && v < .75 && v > (u < .09 ? .33 + u*.78 : .45) ? r : null;
   }
   function lower(commit=true) {
     if (!looking) return;
-    const outside = commit && onMuseum();
+    const outside = commit && museumView();
     looking = false;
     locked = false;
     drag = null;
@@ -112,12 +114,18 @@ function createTown() {
     main.inert = true;
     town.hidden = false;
     museum.focus({preventScroll:true});
-    if (!reduced.matches) town.animate([
-      {clipPath:'circle(43vmin at 50% 50%)',scale:'.88'},
-      {clipPath:'circle(100vmax at 50% 50%)',scale:'1'}
-    ],{duration:520,easing:'ease-out'});
+    if (reduced.matches) return;
+    // Match the last telescope frame exactly, including off-center aim.
+    const target = vista.getBoundingClientRect();
+    const dx = outside.left + outside.width/2 - innerWidth/2;
+    const dy = outside.top + outside.height/2 - innerHeight/2;
+    panorama.animate([
+      {transform:'translate('+dx+'px,'+dy+'px) scale('+outside.width/target.width+','+outside.height/target.height+')'},
+      {transform:'none'}
+    ],{duration:680,easing:'cubic-bezier(.4,0,.2,1)'});
   }
   function returnInside() {
+    panorama.getAnimations().forEach(animation=>animation.cancel());
     town.hidden = true;
     main.inert = false;
     previous?.focus({preventScroll:true});
