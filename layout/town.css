@@ -1,6 +1,15 @@
 #museum #island {
   aspect-ratio:940/510;
-  background:url("../assets/museum/island.webp") center / 100% 100%;
+}
+/* From the bench the original island and its gilded corners are one painting.
+   The telescope reveals the detailed square beneath the same frame. */
+.island-frame {
+  position:absolute; inset:0; z-index:1; width:100%; height:100%;
+}
+.looking .island-frame {
+  clip-path:polygon(evenodd,0 0,100% 0,100% 100%,0 100%,0 0,
+    8% 11.5%,92% 11.5%,92.5% 15%,94.25% 16%,94.25% 84%,
+    92.5% 85%,92% 89%,8% 89%,7.5% 85%,5.75% 84%,5.75% 16%,7.5% 15%,8% 11.5%);
 }
 #museum #island #painted-town {
   position:absolute; left:5.5%; top:11%; width:89%; height:78%;
@@ -103,52 +112,75 @@ body:has(#town:not([hidden])) #menu-toggle { visibility:hidden; }
 }
 .vista::after { right:auto; left:calc(100% - 1px); }
 #enter-museum {
-  left:50%; translate:-50% 0; top:calc(50% - 16vmin);
+  position:absolute; left:50%; translate:-50% 0; top:calc(50% - 16vmin);
   width:56vmin; height:40vmin;
   clip-path:polygon(50% 0,82% 17%,82% 28%,100% 28%,100% 100%,0 100%,0 28%,18% 28%,18% 17%);
 }
-/* The door occupies (879,478) to (933,586) on the 1817 x 866 landscape.
-   The opening cuts through to the real lobby behind the square. */
-#threshold { visibility:hidden; position:absolute; }
-#town.entering {
+/* Each stop is a still. One source pixel at the doorway scale. The original
+   1817 x 866 picture has a 54 x 108 door centered on (906,532). */
+#town[data-step] {
+  --unit:min(calc(72dvh / 108),calc(66vw / 54));
+  --facade:url("../assets/museum/landscape.webp");
+  --size:calc(1817 * var(--unit)) calc(866 * var(--unit));
   background:transparent;
-  pointer-events:none;
-  --left:calc(50% - 3.28vmin);
-  --right:calc(50% + 2.72vmin);
-  --top:calc(50% + 4.99vmin);
-  --bottom:calc(50% + 16.96vmin);
 }
-#town.entering::after { content:none; }
-#town.entering #enter-museum { outline:none; }
-.entering .panorama {
+#town[data-step]::after { content:none; }
+#town[data-step] .square { display:none; }
+#town[data-step] .panorama {
+  background:var(--facade) calc(50% + 2.5 * var(--unit)) calc(50% - 99 * var(--unit)) / var(--size) no-repeat;
+}
+#town[data-step] #enter-museum {
+  top:50%; translate:-50% -50%;
+  width:calc(54 * var(--unit)); height:calc(108 * var(--unit));
+  clip-path:polygon(0 0,100% 0,100% 85%,94% 90%,87% 92%,87% 100%,13% 100%,13% 92%,6% 90%,0 85%);
+}
+/* Leave the feet of the two columns in front of the bottom corners. */
+#town[data-step=open] .panorama {
+  --x:calc(27 * var(--unit));
+  --y:calc(54 * var(--unit));
+  --l:calc(50% - var(--x));
+  --r:calc(50% + var(--x));
+  --t:calc(50% - var(--y));
+  --b:calc(50% + var(--y));
+  --base:calc(50% + 38 * var(--unit));
+  --step:calc(20 * var(--unit));
   clip-path:polygon(evenodd,0 0,100% 0,100% 100%,0 100%,0 0,
-    var(--left) var(--top),var(--right) var(--top),
-    var(--right) var(--bottom),var(--left) var(--bottom),var(--left) var(--top));
+    var(--l) var(--t),var(--r) var(--t),var(--r) var(--base),
+    calc(50% + var(--step)) calc(var(--base) + 7 * var(--unit)),calc(50% + var(--step)) var(--b),
+    calc(50% - var(--step)) var(--b),calc(50% - var(--step)) calc(var(--base) + 7 * var(--unit)),
+    var(--l) var(--base),var(--l) var(--t));
 }
-.entering #threshold {
-  display:flex; visibility:visible; left:var(--left); top:var(--top);
-  width:calc(var(--right) - var(--left)); height:calc(var(--bottom) - var(--top));
-  perspective:23vmin;
-  box-shadow:0 0 0 .16vmin #241710,inset 0 .24vmin .6vmin #190c08c9;
+#town[data-step=open] #enter-museum {
+  perspective:calc(210 * var(--unit));
+  box-shadow:inset 0 1.5vmin 3vmin #180b04a8;
 }
-#threshold span {
-  width:50%; height:100%; transform-origin:left;
+#town[data-step=open] #enter-museum::before,
+#town[data-step=open] #enter-museum::after {
+  content:""; position:absolute; inset:0 50% 0 0;
+  background:var(--facade) calc(-879 * var(--unit)) calc(-478 * var(--unit)) / var(--size);
+  transform-origin:left; transform:rotateY(90deg);
+  filter:brightness(.68);
 }
-#threshold span::before {
-  content:""; display:block; width:100%; height:100%;
-  background:url("../assets/museum/door-leaf.svg") center/100% 100%;
+#town[data-step=open] #enter-museum::after {
+  inset:0 0 0 50%;
+  background-position-x:calc(-906 * var(--unit));
+  transform-origin:right; transform:rotateY(-90deg);
 }
-#threshold span + span { transform-origin:right; }
-#threshold span + span::before { transform:scaleX(-1); }
-body:has(#town.entering) main[inert] { visibility:visible; }
-body:has(#town.entering) .world { transform-origin:center; }
-/* Extend by whole tile repeats so the last frame matches the stationary room. */
-body:has(#town.entering) .floor { bottom:calc(-5 * 8.89dvh); }
-body:has(#town.entering) .backdrop::before {
+body:has(#town[data-step=open]) main[inert] { visibility:visible; }
+body:has(#town[data-step=open]) .world {
+  transform-origin:center; transform:translateY(3%) scale(.54);
+  filter:brightness(.82);
+}
+@media (max-aspect-ratio: 2/3) {
+  body:has(#town[data-step=open]) .world { transform:translateY(-9%) scale(.82); }
+}
+body:has(#town[data-step=open]) .backdrop { left:-50vw; right:-50vw; }
+body:has(#town[data-step=open]) .floor { bottom:-55dvh; }
+body:has(#town[data-step=open]) .backdrop::before {
   content:""; position:absolute; inset:-53dvh 0 100%;
   background:inherit;
 }
-body:has(#town.entering) main :is(.arrow,#inventory,#held,.guides) { visibility:hidden; }
+body:has(#town[data-step=open]) main :is(.arrow,#inventory,#held,.guides) { visibility:hidden; }
 @media (prefers-reduced-motion:no-preference) {
   #town::after {
     content:""; pointer-events:none;

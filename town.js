@@ -6,9 +6,7 @@ function createTown() {
   const town = $('#town');
   const panorama = town.querySelector('.panorama');
   const vista = town.querySelector('.vista img');
-  const gate = $('#threshold');
   const museum = $('#enter-museum');
-  let entering;
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const painting = $('#painted-town');
   let zoom;
@@ -125,47 +123,20 @@ function createTown() {
     ],{duration:680,easing:'cubic-bezier(.4,0,.2,1)'});
   }
   function returnInside() {
-    entering?.forEach(animation=>animation.cancel());
-    entering = null;
     panorama.getAnimations().forEach(animation=>animation.cancel());
     town.hidden = true;
-    town.classList.remove('entering');
+    delete town.dataset.step;
+    museum.setAttribute('aria-label','走近博物馆');
     main.inert = false;
     previous?.focus({preventScroll:true});
   }
-  function enterMuseum() {
-    if (entering) return;
-    if (reduced.matches) return returnInside();
-    panorama.getAnimations().forEach(animation=>animation.finish());
-    town.classList.add('entering');
-    const rect = gate.getBoundingClientRect();
-    const dx = (innerWidth-rect.width)/2-rect.left;
-    const dy = (innerHeight-rect.height)/2-rect.top;
-    const near = Math.min(innerHeight*.72/rect.height,innerWidth*.66/rect.width);
-    const through = Math.max(innerWidth/rect.width,innerHeight/rect.height)*1.16;
-    // Keep the center of the doorway stationary once the approach ends.
-    const focus = scale => 'translate('+dx*scale+'px,'+dy*scale+'px) scale('+scale+')';
-    const ease = 'cubic-bezier(.45,0,.22,1)';
-    const walk = town.animate([
-      {transform:'none',easing:ease},
-      {transform:focus(near),offset:.42},
-      {transform:focus(near),offset:.67,easing:'cubic-bezier(.54,0,.6,1)'},
-      {transform:focus(through)}
-    ],{duration:2100,fill:'both'});
-    const doors = [...gate.children].map((panel,i)=>panel.animate([
-      {transform:'rotateY(0deg)'},
-      {transform:'rotateY('+(i?-90:90)+'deg)'}
-    ],{delay:800,duration:740,easing:ease,fill:'both'}));
-    const hall = world.animate([
-      {transform:'translateY(3%) scale(.72)',filter:'brightness(.65)'},
-      {transform:'none',filter:'brightness(1)'}
-    ],{delay:1260,duration:840,easing:ease,fill:'both'});
-    entering = [walk,...doors,hall];
-    walk.onfinish = () => {
-      if (entering?.[0] === walk) returnInside();
-    };
-  }
-  museum.onclick = enterMuseum;
+  museum.onclick = () => {
+    if (town.dataset.step === 'open') return returnInside();
+    panorama.getAnimations().forEach(animation=>animation.cancel());
+    const opening = town.dataset.step === 'door';
+    town.dataset.step = opening ? 'open' : 'door';
+    museum.setAttribute('aria-label', opening ? '走进大厅' : '打开双门');
+  };
   document.addEventListener('pointerlockchange',()=>{
     if (document.pointerLockElement===lens) {
       if (!looking) return document.exitPointerLock();
@@ -217,13 +188,16 @@ function createTown() {
   };
   window.addEventListener('blur',()=>{ if (looking) lower(false); });
   window.addEventListener('resize',()=>{
-    if (entering) return returnInside();
     if (!looking) return;
     measureWall();
     pan();
   });
   document.addEventListener('keydown', e=>{
     if (!looking && town.hidden) return;
+    if (e.repeat && (e.key==='Enter' || e.key===' ')) {
+      e.preventDefault();
+      return;
+    }
     if (e.key==='Escape') {
       if (looking) lower(false);
       else returnInside();

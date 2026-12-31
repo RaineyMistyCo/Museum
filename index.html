@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#713539">
   <title>RaineyMisty Museum</title>
   <link rel="preload" as="image" href="assets/museum/landscape.webp">
-  <link rel="stylesheet" href="layout/town.css?v=7">
+  <link rel="stylesheet" href="layout/town.css?v=8">
   <link rel="preload" as="image" href="assets/museum/wall.webp">
   <link rel="preload" as="image" href="assets/museum/floor.webp">
   <link rel="stylesheet" href="layout/museum.css?v=island3">
@@ -24,7 +24,7 @@
   <script defer src="dusk.js?v=escape1"></script>
   <script defer src="post-office.js?v=2"></script>
   <script defer src="hall.js?v=keepsake1"></script>
-  <script defer src="town.js?v=8"></script>
+  <script defer src="town.js?v=9"></script>
   <script defer src="closeups.js?v=scope4"></script>
   <script defer src="gamecoach.js?v=gallery2"></script>
 </head>
@@ -34,7 +34,10 @@
     <div class="backdrop" aria-hidden="true"><div class="skirting"></div><div class="floor"></div></div>
     <section class="scene" id="museum" aria-label="Museum">
       <img class="lamp" src="assets/museum/lamp.webp" alt="">
-      <div id="island"><img id="painted-town" src="assets/museum/landscape.webp" alt="湖畔博物馆"></div>
+      <div id="island">
+        <img class="island-frame" src="assets/museum/island.webp" alt="湖心岛上的博物馆与灯塔">
+        <img id="painted-town" src="assets/museum/landscape.webp" alt="">
+      </div>
       <button id="plaque"><img src="assets/museum/plaque.webp" alt="关于 Museum"></button>
       <img class="rope" src="assets/museum/rope.webp" alt="">
       <img class="bench" src="assets/museum/bench.webp" alt="">
@@ -287,9 +290,8 @@
       <div class="square">
         <div class="vista"><img src="assets/museum/landscape.webp" alt=""></div>
       </div>
-      <button id="enter-museum" aria-label="走进博物馆"></button>
     </div>
-    <div id="threshold" aria-hidden="true"><span></span><span></span></div>
+    <button id="enter-museum" aria-label="走近博物馆"></button>
   </section>
 
   <dialog aria-labelledby="title">
@@ -327,7 +329,7 @@
     <form method="dialog"><button aria-label="关闭菜单" autofocus>×</button></form>
     <h1 id="menu-title"><small>RaineyMisty</small>Museum</h1>
     <nav aria-label="选择作品">
-      <button aria-controls="museum" aria-current="page"><img src="assets/museum/landscape.webp" alt="">Museum</button>
+      <button aria-controls="museum" aria-current="page"><img src="assets/museum/island.webp" alt="">Museum</button>
       <button aria-controls="room"><img src="assets/props/monitor.webp" alt="">GameCoach</button>
       <button aria-controls="fineprint"><img src="assets/props/calculator.webp" alt="">Fineprint</button>
       <button aria-controls="hall"><img src="assets/props/postbox.webp" alt="">Hall</button>
