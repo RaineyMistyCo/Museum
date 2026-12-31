@@ -72,7 +72,8 @@ main.looking, #scope-view::before, #scope-view::after { cursor:none; user-select
 }
 main.looking .world { transform-origin:center; will-change:transform; }
 main[inert] { visibility:hidden; }
-body:has(#town:not([hidden])) { background:#060504; }
+body:has(main.looking), body:has(#town:not([hidden])) { background:black; }
+#town[inert] { cursor:none; }
 main.looking :is(.arrow,#held,#inventory), main.looking ~ #menu-toggle,
 body:has(#town:not([hidden])) #menu-toggle { visibility:hidden; }
 #town {

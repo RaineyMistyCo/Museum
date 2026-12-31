@@ -326,7 +326,8 @@ const { pathToFileURL } = require('node:url');
     assert.deepEqual(await position(),aimed);
     await page.mouse.down();
     await page.mouse.up();
-    assert(await page.isVisible('#town'));
+    const waitForLake=()=>page.waitForSelector('#town:not([inert]):visible');
+    await waitForLake();
     // Check each state synchronously with motion enabled, including backtracking.
     const still = async step => {
       const state = await page.locator('#town').evaluate(el=>[
@@ -347,9 +348,31 @@ const { pathToFileURL } = require('node:url');
     await page.click('[data-item=scope]');
     for(let i=0;i<4;i++) await page.keyboard.press('ArrowUp');
     await page.keyboard.press('ArrowRight');
+    const offCentre=await position();
+    assert(offCentre.x+offCentre.width/2 < 700);
     await page.keyboard.press('Enter');
-    assert(await page.isVisible('#town'));
+    await page.keyboard.press('Enter');
+    await page.evaluate(async()=>{
+      const align=document.querySelector('.world').getAnimations()[0];
+      await align.finished;
+    });
+    const centred=await position();
+    assert(Math.abs(centred.x+centred.width/2-720)<1);
+    assert(Math.abs(centred.y+centred.height/2-450)<1);
+    await page.waitForSelector('#town[inert]:visible');
+    await page.keyboard.press('Enter');
+    await waitForLake();
     await still(null);
-    console.log('Unlocked mouse and legacy inventory passed');
+    const lake=await page.locator('.vista img').boundingBox();
+    for (const key of ['x','y','width','height']) assert(Math.abs(lake[key]-centred[key])<2);
+    await page.keyboard.press('Escape');
+    await page.click('[data-item=scope]');
+    for(let i=0;i<4;i++) await page.keyboard.press('ArrowUp');
+    await page.keyboard.press('Enter');
+    await page.keyboard.press('Escape');
+    await page.waitForSelector('#scope-view',{state:'hidden'});
+    assert(!await page.isVisible('#town'));
+    assert(!await page.locator('main').evaluate(el=>el.inert));
+    console.log('Blink alignment, cancellation, unlocked mouse and legacy inventory passed');
   } finally { await browser.close(); }
 })();

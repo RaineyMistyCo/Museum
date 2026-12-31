@@ -48,6 +48,7 @@ function createTown() {
     awaySince = null;
     restorePainting();
   }
+  let blink = null;
   let zoom;
   let x, y, reachX, reachY, gain, previous, looking = false;
   let drag, dragged, locked = false;
@@ -74,7 +75,7 @@ function createTown() {
   }
 
   function aim(e) {
-    if (!looking || document.pointerLockElement!==lens) return;
+    if (blink || !looking || document.pointerLockElement!==lens) return;
     // Read individual relative samples. A Windows recenter can leak into the
     // stream as a single edge-to-center warp. Keep the real moves on either side.
     const samples = e.getCoalescedEvents?.();
@@ -103,6 +104,7 @@ function createTown() {
     previous = document.activeElement;
     looking = true;
     lens.hidden = false;
+    if (!museumWall.hidden) $('.vista img').decode().catch(()=>{});
     main.classList.add('looking');
     world.inert = true;
     measureWall();
@@ -140,13 +142,19 @@ function createTown() {
     return dx < 272 && py >= roof && py < (dx < 168 ? 570 : 502);
   }
   function lower(commit=true) {
-    if (!looking) return;
+    if (blink || !looking) return;
     const outside = commit && museumView();
-    looking = false;
     locked = false;
     drag = null;
     lens.classList.remove('drag-only');
     if (document.pointerLockElement===lens) document.exitPointerLock();
+    if (outside && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      return blinkOutside();
+    }
+    finishLook(outside);
+  }
+  function finishLook(outside) {
+    looking = false;
     world.style.transform = '';
     world.inert = false;
     lens.hidden = true;
@@ -156,7 +164,46 @@ function createTown() {
     town.hidden = false;
     new Image().src = 'assets/museum/lakeside-panorama.webp';
     new Image().src = 'assets/museum/island-threshold.webp';
-    museum.focus({preventScroll:true});
+    if (!blink) museum.focus({preventScroll:true});
+  }
+  // Both views use the same painting scale. Align the actual rendered centre
+  // before closing the lids, then reveal the lake only after the cut.
+  async function blinkOutside() {
+    const art = painting.getBoundingClientRect();
+    const dx = innerWidth/2 - (art.left + art.width/2);
+    const dy = innerHeight/2 - (art.top + art.height/2);
+    const duration = 290 + Math.min(180, Math.hypot(dx,dy)*.75);
+    const closed = {clipPath:'ellipse(50vmin 0vmin at center)'};
+    const align = world.animate([
+      {transform:world.style.transform},
+      {transform:'translate('+(dx-x)+'px,'+(dy-y)+'px) scale('+zoom+')'}
+    ], {duration,easing:'cubic-bezier(.3,0,.15,1)',fill:'forwards'});
+    const close = main.animate([
+      {clipPath:'ellipse(50vmin 44vmin at center)'}, closed
+    ], {delay:duration+90,duration:165,easing:'ease-in',fill:'forwards'});
+    blink = close;
+    try {
+      await close.finished;
+      town.inert = true;
+      finishLook(true);
+      blink = town.animate([
+        closed,
+        {clipPath:'ellipse(max(60vw,52dvh) 29dvh at center)',offset:.58},
+        {clipPath:'ellipse(max(76vw,86dvh) 76dvh at center)'}
+      ], {delay:90,duration:345,easing:'cubic-bezier(.22,.5,.3,1)',fill:'both'});
+      await blink.finished;
+    } catch (error) {
+      if (error.name !== 'AbortError') throw error;
+      if (looking) finishLook(false);
+      else returnInside();
+    } finally {
+      align.cancel();
+      close.cancel();
+      blink.cancel();
+      blink = null;
+      town.inert = false;
+    }
+    if (!town.hidden) museum.focus({preventScroll:true});
   }
   function face(direction) {
     const court = town.dataset.step === 'court';
@@ -206,7 +253,7 @@ function createTown() {
   };
   document.addEventListener('pointerlockchange',()=>{
     if (document.pointerLockElement===lens) {
-      if (!looking) return document.exitPointerLock();
+      if (blink || !looking) return document.exitPointerLock();
       locked = true;
       drag = null;
       lens.classList.remove('drag-only');
@@ -218,7 +265,7 @@ function createTown() {
   document.addEventListener('pointermove',aim);
   // Touch and restricted embeds can clutch: release, reposition, drag again.
   lens.onpointerdown = e=>{
-    if (!e.isPrimary || e.button!==0) return;
+    if (blink || !e.isPrimary || e.button!==0) return;
     dragged=false;
     if (document.pointerLockElement===lens) {
       drag={id:e.pointerId,x:0,y:0};
@@ -253,13 +300,24 @@ function createTown() {
     if (dragged) { dragged=false; return; }
     lower();
   };
-  window.addEventListener('blur',()=>{ if (looking) lower(false); });
+  window.addEventListener('blur',()=>{
+    if (blink) blink.cancel();
+    else if (looking) lower(false);
+  });
   window.addEventListener('resize',()=>{
-    if (!looking) return;
+    if (blink || !looking) return;
     measureWall();
     pan();
   });
   document.addEventListener('keydown', e=>{
+    if (blink) {
+      if (e.key==='Escape') blink.cancel();
+      if (['Escape','Enter',' ','ArrowDown','ArrowUp','ArrowLeft','ArrowRight'].includes(e.key)) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+      }
+      return;
+    }
     if (!looking && town.hidden) return;
     if (e.repeat && (e.key==='Enter' || e.key===' ')) {
       e.preventDefault();
