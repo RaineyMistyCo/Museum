@@ -1,4 +1,4 @@
-function createDusk(released, onRelease) {
+function createDusk(released, onRelease, onLightChange) {
   const main = document.querySelector('main');
   const room = document.querySelector('#dusk');
   const lamp = room.querySelector('#sconce');
@@ -22,6 +22,7 @@ function createDusk(released, onRelease) {
   };
   lamp.onclick = () => {
     const dark = main.classList.toggle('night');
+    onLightChange();
     lamp.setAttribute('aria-pressed', String(!dark));
     room.querySelector('#hours span').textContent = dark ? 'CLOSED' : 'OPEN';
     checkEscape();

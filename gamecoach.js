@@ -100,6 +100,8 @@
     walls[current].hidden = true;
     current = (current + delta + walls.length) % walls.length;
     const next = walls[current];
+    if (seenMuseum) town.visitWall(next, walls.length);
+    if (next.id === 'museum') seenMuseum = true;
     next.hidden = false;
     menu.querySelector('[aria-current]').removeAttribute('aria-current');
     choices[current].setAttribute('aria-current','page');
@@ -115,6 +117,7 @@
     }
   }
   const entry = walls.findIndex(wall => '#' + wall.id === location.hash);
+  let seenMuseum = entry <= 0;
   if (entry > 0) turn(entry);
   else hallPost.visit(walls[0]);
   $('#prev').onclick = () => turn(-1);

@@ -588,7 +588,7 @@ function createCloseups(inspect, post, chime, town) {
   createDusk(Boolean(state.locations.feather), () => {
     state.locations.feather = 'bench';
     save();
-  });
+  }, town.restorePainting);
 
   // Both views use the same fixed sockets and five position symbols.
   const names = ['上单','打野','中单','射手','辅助'];

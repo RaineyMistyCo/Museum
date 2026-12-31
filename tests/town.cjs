@@ -65,7 +65,7 @@ const { pathToFileURL } = require('node:url');
         return [img.currentSrc,style.clipPath,style.maskImage,style.visibility,style.opacity,style.zIndex];
       }));
       const normal=await layers();
-      assert(normal[0][0].endsWith('/lake-dome-spring.webp'));
+      assert(normal[0][0].endsWith('/lake-dome-cover.webp'));
       assert(normal[1][0].endsWith('/island-frame.webp'));
       assert.deepEqual(normal[1].slice(1),['none','none','visible','1','1']);
       assert.equal(normal[0][5],'0');
@@ -227,7 +227,9 @@ const { pathToFileURL } = require('node:url');
       assert.equal(await page.getAttribute('#town','data-step'),'door');
       await click('#enter-museum');
       assert.equal(await page.getAttribute('#town','data-step'),'open');
+      assert.equal(await page.getAttribute('#painted-town','src'),'assets/museum/lake-dome.webp');
       await click('#town-back');
+      assert.equal(await page.getAttribute('#painted-town','src'),'assets/museum/lake-dome-cover.webp');
       assert.equal(await page.getAttribute('#town','data-step'),'door');
       await click('#enter-museum');
       if (process.argv[2]) await page.screenshot({path:process.argv[2]+'/hd-open'+width+'.png'});
@@ -242,10 +244,48 @@ const { pathToFileURL } = require('node:url');
       assert.equal(await page.getAttribute('#town','data-step'),null);
       assert(!(await page.evaluate(()=>document.querySelector('main').inert)));
       assert(await page.isVisible('#museum'));
+      assert.equal(await page.getAttribute('#painted-town','src'),'assets/museum/lake-dome.webp');
+      await page.keyboard.press('ArrowRight');
+      await page.keyboard.press('ArrowLeft');
+      assert.equal(await page.getAttribute('#painted-town','src'),'assets/museum/lake-dome-spring.webp');
       assert.deepEqual(errors,[]);
       console.log(width,'passed');
       await page.close();
     }
+    const gallery = await browser.newPage({reducedMotion:'reduce'});
+    await gallery.route('https://estate.raineymisty.com/member.js',route=>route.abort());
+    await gallery.goto(pathToFileURL('index.html').href);
+    const checkPainting = async name => {
+      const src = 'assets/museum/lake-dome-'+name+'.webp';
+      assert.equal(await gallery.getAttribute('#painted-town','src'),src);
+      assert.equal(await gallery.getAttribute('#menu [aria-controls=museum] img','src'),src);
+      assert.deepEqual(await gallery.locator('#painted-town').evaluate(async img=>{
+        await img.decode();
+        return [img.naturalWidth,img.naturalHeight];
+      }),[1817,866]);
+      if (process.argv[2]) await gallery.locator('#island').screenshot({path:process.argv[2]+'/gallery-'+name+'.png'});
+    };
+    await checkPainting('cover');
+    const turn = key => gallery.keyboard.press(key);
+    for (const name of ['spring','summer','autumn','winter','spring']) {
+      for (let n=0;n<5;n++) await turn(name==='summer'?'ArrowLeft':'ArrowRight');
+      await checkPainting(name);
+    }
+    for (const name of ['night','spring']) {
+      await turn('ArrowLeft');
+      await gallery.click('#sconce');
+      await turn('ArrowRight');
+      await checkPainting(name);
+    }
+    await gallery.clock.install();
+    await turn('ArrowRight');
+    await gallery.clock.fastForward(120001);
+    await turn('ArrowLeft');
+    await checkPainting('summer');
+    await gallery.reload();
+    await checkPainting('cover');
+    await gallery.close();
+    console.log('Cover, seasons, night and reload passed');
     // An embedded browser may not grant pointer lock. Start from a pre-frame save.
     const page = await browser.newPage({viewport:{width:1440,height:900}});
     await page.route('https://estate.raineymisty.com/member.js',route=>route.abort());

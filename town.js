@@ -8,6 +8,46 @@ function createTown() {
   const left = $('#court-left'), right = $('#court-right');
   const back = $('#town-back');
   const painting = $('#painted-town');
+  const thumbnail = $('#menu [aria-controls=museum] img');
+  const museumWall = $('#museum');
+  const cover = [painting.getAttribute('src'), painting.alt];
+  const landscape = [$('.vista img').getAttribute('src'), '灰天下的博物馆、枯树林与灯塔'];
+  const night = ['assets/museum/lake-dome-night.webp', '夜幕中的博物馆与灯塔，灯火映在湖上'];
+  const seasons = [
+    ['assets/museum/lake-dome-spring.webp', '春日的湖心岛，博物馆旁花树盛开'],
+    ['assets/museum/lake-dome-summer.webp', '盛夏的湖心岛，博物馆旁绿树成荫'],
+    ['assets/museum/lake-dome-autumn.webp', '秋日的湖心岛，红叶倒映在湖中'],
+    ['assets/museum/lake-dome-winter.webp', '冬日的湖心岛，博物馆与树林覆着白雪']
+  ];
+  // This visit belongs to the current page, independent of saved puzzle progress.
+  let daylight = cover, season = -1, awaySince = null;
+  const visited = new Set();
+  function displayPainting([src, description]) {
+    if (painting.getAttribute('src') === src) return;
+    painting.alt = description;
+    painting.src = thumbnail.src = src;
+  }
+  function restorePainting() {
+    displayPainting(main.classList.contains('night') ? night : daylight);
+  }
+  function visitWall(wall, count) {
+    const longVisit = 120000;
+    if (wall !== museumWall) {
+      awaySince ??= performance.now();
+      visited.add(wall);
+      restorePainting();
+      return;
+    }
+    // The cover and the view through the door are one-visit paintings.
+    // Later seasons advance after exploring the other walls or a long visit.
+    if (season < 0 || visited.size === count - 1 || performance.now() - awaySince >= longVisit) {
+      season = (season + 1) % seasons.length;
+      daylight = seasons[season];
+      visited.clear();
+    }
+    awaySince = null;
+    restorePainting();
+  }
   let zoom;
   let x, y, reachX, reachY, gain, previous, looking = false;
   let drag, dragged, locked = false;
@@ -130,7 +170,13 @@ function createTown() {
   }
   left.onclick = () => face(town.dataset.facing ? null : 'left');
   right.onclick = () => face(town.dataset.facing ? null : 'right');
-  function returnInside() {
+  function returnInside(throughDoor = false) {
+    if (throughDoor) {
+      daylight = landscape;
+      season = -1;
+      visited.clear();
+      displayPainting(landscape);
+    } else restorePainting();
     town.hidden = true;
     delete town.dataset.step;
     face(null);
@@ -141,6 +187,7 @@ function createTown() {
   back.onclick = () => {
     const step = town.dataset.step;
     if (!step) return;
+    if (step === 'open') restorePainting();
     if (step === 'court') {
       delete town.dataset.step;
     } else town.dataset.step = step === 'open' ? 'door' : 'court';
@@ -149,8 +196,10 @@ function createTown() {
     museum.focus({preventScroll:true});
   };
   museum.onclick = () => {
-    if (town.dataset.step === 'open') return returnInside();
+    if (town.dataset.step === 'open') return returnInside(true);
     const step = town.dataset.step;
+    // Preview the actual lake through the doorway, commit only on entry.
+    if (step === 'door') displayPainting(landscape);
     town.dataset.step = !step ? 'court' : step === 'court' ? 'door' : 'open';
     museum.setAttribute('aria-label', !step ? '走到门前' : step === 'court' ? '打开双门' : '走进大厅');
     face(null);
@@ -234,5 +283,5 @@ function createTown() {
     e.preventDefault();
     e.stopImmediatePropagation();
   });
-  return { look, get active() { return looking || !town.hidden; } };
+  return { look, visitWall, restorePainting, get active() { return looking || !town.hidden; } };
 }
