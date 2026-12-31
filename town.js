@@ -36,19 +36,28 @@ function createTown() {
 
   function aim(e) {
     if (!looking || document.pointerLockElement!==lens) return;
-    if (!e.movementX && !e.movementY) return;
+    // Read individual relative samples. A Windows recenter can leak into the
+    // stream as a single edge-to-center warp. Keep the real moves on either side.
+    const samples = e.getCoalescedEvents?.();
+    let dx=0, dy=0;
+    for (const move of samples?.length ? samples : [e]) {
+      if (Math.abs(move.movementX)>=innerWidth*.34 || Math.abs(move.movementY)>=innerHeight*.34) continue;
+      dx+=move.movementX;
+      dy+=move.movementY;
+    }
+    if (!dx && !dy) return;
     // Allow a grab when the physical mouse runs out of room. Use the same
     // threshold as touch so a small tremor during a click still lowers the lens.
     if (e.buttons & 1 && drag) {
-      drag.x+=e.movementX;
-      drag.y+=e.movementY;
+      drag.x+=dx;
+      drag.y+=dy;
       if (!dragged && Math.hypot(drag.x,drag.y)<5) return;
       dragged=true;
       pan(-drag.x,-drag.y);
       drag.x=drag.y=0;
       return;
     }
-    pan(e.movementX*gain,e.movementY*gain);
+    pan(dx*gain,dy*gain);
   }
   function look(pointerType) {
     if (looking || !town.hidden) return;
@@ -74,17 +83,10 @@ function createTown() {
       return;
     }
     try {
-      // On Windows the ordinary lock can report cursor recentering as a
-      // large movement. Read device deltas instead, without clipping fast turns.
-      await lens.requestPointerLock({unadjustedMovement:true});
-    } catch (error) {
-      if (!looking || document.pointerLockElement===lens) return;
-      if (error?.name==='NotSupportedError') {
-        try {
-          await lens.requestPointerLock();
-          return;
-        } catch { /* The embed may also forbid ordinary pointer lock. */ }
-      }
+      // Chromium skips cursor recentering in unadjusted mode. Use the standard
+      // lock so an absolute input device can keep moving past the inventory edge.
+      await lens.requestPointerLock();
+    } catch {
       if (looking && document.pointerLockElement!==lens) lens.classList.add('drag-only');
     }
   }
@@ -93,8 +95,9 @@ function createTown() {
     const r = painting.getBoundingClientRect();
     const u = Math.abs((innerWidth/2-r.left)/r.width-.5);
     const v = (innerHeight/2-r.top)/r.height;
-    // Roof, wings and steps in the wider landscape painting.
-    return u < .14 && v < .75 && v > (u < .09 ? .33 + u*.78 : .45) ? r : null;
+    // Only the island museum, not the rocks, lake or reflected facade.
+    const roof = u < .089 ? .30 + u*.78 : .395 + (u-.089)*.45;
+    return u < .15 && v > roof && v < (u < .093 ? .645 : .56) ? r : null;
   }
   function lower(commit=true) {
     if (!looking) return;
@@ -148,7 +151,7 @@ function createTown() {
   document.addEventListener('pointerlockerror',()=>{
     if (looking && !locked) lens.classList.add('drag-only');
   });
-  document.addEventListener('mousemove',aim);
+  document.addEventListener('pointermove',aim);
   // Touch and restricted embeds can clutch: release, reposition, drag again.
   lens.onpointerdown = e=>{
     if (!e.isPrimary || e.button!==0) return;

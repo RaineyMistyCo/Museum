@@ -43,8 +43,18 @@ const { pathToFileURL } = require('node:url');
         assert(await page.isVisible('#'+id));
         if (id!=='museum') await click('#prev');
       }
-      // The hillside beside the smaller facade used to be inside the exit.
+      // The same gold frame and painting must stay in place at both scales.
+      const layers=()=>page.evaluate(()=>[...document.querySelectorAll('#island img')].map(img=>{
+        const style=getComputedStyle(img);
+        return [img.currentSrc,style.clipPath,style.maskImage,style.visibility,style.opacity,style.zIndex];
+      }));
+      const normal=await layers();
+      assert(normal[0][0].endsWith('/island-lake.webp'));
+      assert(normal[1][0].endsWith('/island-frame.webp'));
+      assert.deepEqual(normal[1].slice(1),['none','none','visible','1','1']);
+      // The hillside beside the facade is outside the exit.
       await click(scope);
+      assert.deepEqual(await layers(),normal);
       for (let i=0;i<4;i++) await page.keyboard.press('ArrowUp');
       for (let i=0;i<6;i++) await page.keyboard.press('ArrowRight');
       await page.keyboard.press('Enter');
@@ -53,7 +63,7 @@ const { pathToFileURL } = require('node:url');
         const lens=document.querySelector('#scope-view');
         const request=lens.requestPointerLock.bind(lens);
         lens.requestPointerLock=options=>{
-          window.rawRequested=options?.unadjustedMovement;
+          window.centeringLock= !options?.unadjustedMovement;
           return request(options);
         };
       });
@@ -86,9 +96,16 @@ const { pathToFileURL } = require('node:url');
       } else {
         await page.waitForFunction(()=>document.pointerLockElement?.id==='scope-view');
         assert.equal(await page.locator('#scope-view').evaluate(el=>getComputedStyle(el).cursor),'none');
-        // Reaching the right edge from the inventory must never start auto-pan.
+        // Start beside the right edge, move right immediately, then keep going
+        // well past the browser without having to move left first.
         const y=origin.y+origin.height/2;
+        const initial=await offset();
         await page.mouse.move(width-6,y,{steps:6});
+        const edge=await offset();
+        assert(edge.x < initial.x);
+        await page.mouse.move(width+100,y,{steps:10});
+        assert((await offset()).x < edge.x-100);
+        await page.mouse.move(width-6,y,{steps:10});
         const paused=await offset();
         await page.waitForTimeout(400);
         assert.deepEqual(await offset(),paused);
@@ -112,7 +129,12 @@ const { pathToFileURL } = require('node:url');
         });
         // Playwright input alone skips the OS cursor warp, so also check
         // the requested lock mode and every step across the painting.
-        assert.equal(await page.evaluate(()=>window.rawRequested),true);
+        assert.equal(await page.evaluate(()=>window.centeringLock),true);
+        const beforeWarp=await offset();
+        await page.evaluate(()=>document.dispatchEvent(new PointerEvent('pointermove',{
+          movementX:-innerWidth*.47, movementY:innerHeight*.28, pointerType:'mouse'
+        })));
+        assert.deepEqual(await offset(),beforeWarp);
         await page.mouse.move(4500,450,{steps:15});
         const right=await offset();
         assert(right.x < -width);
