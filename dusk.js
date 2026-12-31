@@ -1,4 +1,4 @@
-(() => {
+function createDusk(released, onRelease) {
   const main = document.querySelector('main');
   const room = document.querySelector('#dusk');
   const lamp = room.querySelector('#sconce');
@@ -8,6 +8,7 @@
   const drifting = painting.querySelector('#drifting');
   const feather = room.querySelector('#quill');
   let open = false;
+  painting.classList.toggle('free', released);
 
   function setDoor(value) {
     open = value;
@@ -23,26 +24,16 @@
     const dark = main.classList.toggle('night');
     lamp.setAttribute('aria-pressed', String(!dark));
     room.querySelector('#hours span').textContent = dark ? 'CLOSED' : 'OPEN';
-    if (!dark && painting.classList.contains('free')) reset();
-    else checkEscape();
+    checkEscape();
   };
 
-  function reset() {
-    for (const item of [flight, drifting]) {
-      item.getAnimations().forEach(animation => animation.cancel());
-      item.hidden = true;
-    }
-    feather.hidden = true;
-    painting.classList.remove('free');
-    setDoor(false);
-  }
-
   function checkEscape() {
-    if (!open || !main.classList.contains('night') || painting.classList.contains('free')) return;
+    if (!open || !main.classList.contains('night') || released) return;
+    released = true;
     painting.classList.add('free');
-    const collected = room.classList.contains('collected');
+    onRelease();
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      feather.hidden = collected;
+      feather.hidden = false;
       return;
     }
     flight.hidden = false;
@@ -55,7 +46,6 @@
       {left:'calc(100% + 55vw)', top:'-45dvh'}
     ], {duration:1300, easing:'ease-in'});
     escape.onfinish = () => { flight.hidden = true; };
-    if (collected) return;
     drifting.hidden = false;
 
     // Start at the tail on the same frame. The final position follows the bench.
@@ -69,7 +59,7 @@
     ], {duration:1950, easing:'ease-in-out'});
     fall.onfinish = () => {
       drifting.hidden = true;
-      feather.hidden = !painting.classList.contains('free');
+      feather.hidden = false;
     };
   }
-})();
+}

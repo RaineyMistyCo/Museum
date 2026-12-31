@@ -57,10 +57,7 @@ function createCloseups(inspect, post, chime) {
     ink.querySelector('img').src = dipped ? 'assets/props/inkwell-full.webp' : 'assets/props/inkwell.webp?v=2';
     ink.disabled = !dipped && hand !== 'feather';
     ink.setAttribute('aria-label', dipped ? '取出黑羽毛' : '墨水瓶');
-    if (state.locations.feather) {
-      feather.hidden = true;
-      $('#dusk').classList.add('collected');
-    }
+    feather.hidden = state.locations.feather !== 'bench' || !$('#drifting').hidden;
     for(const [place,button] of places) {
       button.replaceChildren();
       button.removeAttribute('data-occupant');
@@ -68,7 +65,7 @@ function createCloseups(inspect, post, chime) {
       if (items.includes(place)) button.hidden=true;
     }
     for(const [id,place] of Object.entries(state.locations)) {
-      if (place==='inkwell') continue;
+      if (place==='inkwell' || place==='bench') continue;
       const icon=icons[id].cloneNode();
       const original=items.includes(id) && place===id;
       if (items.includes(id)) $('#'+id).hidden=!original;
@@ -141,8 +138,8 @@ function createCloseups(inspect, post, chime) {
       // Old saves could have stored the only key behind a newly locked door.
       if (id==='key' && !state.unlocked.includes(id) && /^files-[23]-/.test(place)) place='bag';
       if (id==='key' && saved?.unlocked===undefined && place==='files-0-0') place=fallback;
-      const inBottle = id==='feather' && place==='inkwell';
-      if (place!=='bag' && !inBottle && (used.has(place) || (!places.has(place) || (place==='h-card' && id!=='h-card')))) place='bag';
+      const featherSpot = id==='feather' && (place==='inkwell' || place==='bench');
+      if (place!=='bag' && !featherSpot && (used.has(place) || (!places.has(place) || (place==='h-card' && id!=='h-card')))) place='bag';
       state.locations[id]=place;
       used.add(place);
     }
@@ -536,6 +533,11 @@ function createCloseups(inspect, post, chime) {
     open(cabinet,files);
   };
   restore();
+  // Any saved feather, including one in an older inventory, means the bird has flown.
+  createDusk(Boolean(state.locations.feather), () => {
+    state.locations.feather = 'bench';
+    save();
+  });
 
   // Both views use the same fixed sockets and five position symbols.
   const names = ['上单','打野','中单','射手','辅助'];
