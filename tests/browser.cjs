@@ -26,7 +26,7 @@ const path = require('node:path');
           const rect = scene.getBoundingClientRect();
           const floor = document.querySelector('.floor').getBoundingClientRect();
           const trim = document.querySelector('.skirting').getBoundingClientRect();
-          const parts = [...scene.querySelectorAll(':scope > [id]:not([hidden])')].map(el=>el.getBoundingClientRect());
+          const parts = [...scene.querySelectorAll(':scope > :is([id],img):not([hidden])')].map(el=>el.getBoundingClientRect());
           return {
             floor:floor.top, trim:trim.bottom,
             left:(Math.min(...parts.map(r=>r.left))-rect.left)*1672/rect.width,
@@ -250,6 +250,7 @@ const path = require('node:path');
       assert(await page.locator('#hall').isVisible());
       await press('#next');
       assert(await page.locator('#museum').isVisible());
+      await checkStage('#museum');
       await snap('museum');
       await inspect('#plaque', /Museum/);
       await dismiss();

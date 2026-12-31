@@ -6,24 +6,23 @@ main:has(#museum:not([hidden])) {
 main:has(#museum:not([hidden])) .backdrop {
   background: #713539 var(--paper) center top / 29.3dvh 26.5dvh repeat;
 }
-/* Keep both brass feet on the floor as the composition narrows. */
-#museum {
-  width: min(157dvh, 187vw);
-  translate: -50% -77%;
-}
+/* Use the shared 1672 × 941 stage, from the lamp at 206 to the bench feet at 712. */
 #museum > * {
   position: absolute;
   left: 50%;
+  top: calc(var(--y) * 100% / 941);
+  width: calc(var(--w) * 100% / 1672);
   translate: -50% 0;
   filter: drop-shadow(0 .3cqw .12cqw #230d0a66);
 }
 #museum button { pointer-events: auto; }
 #museum button img { width: 100%; }
-#museum .lamp { top: 5%; width: 16.6%; }
-#museum #island { top: 17%; width: 42%; }
-#museum #plaque { top: 58.4%; width: 15.7%; }
-#museum .rope { top: 60%; width: 45.6%; }
-#museum .bench { top: 76%; width: 34%; }
+#museum .lamp { --y:206; --w:186; }
+#museum #island { --y:275; --w:484; }
+#museum #plaque { --y:544; --w:184; }
+#museum .rope { --y:541; --w:530; }
+#museum .bench { --y:620; --w:372; }
+#museum button::before { content:""; position:absolute; inset:-4px; }
 @media (hover:hover) {
   #museum button:hover { filter: brightness(1.08) drop-shadow(0 .3cqw .12cqw #230d0a66); }
 }
