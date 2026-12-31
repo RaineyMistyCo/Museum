@@ -43,6 +43,12 @@ const { pathToFileURL } = require('node:url');
         assert(await page.isVisible('#'+id));
         if (id!=='museum') await click('#prev');
       }
+      // The hillside beside the smaller facade used to be inside the exit.
+      await click(scope);
+      for (let i=0;i<4;i++) await page.keyboard.press('ArrowUp');
+      for (let i=0;i<6;i++) await page.keyboard.press('ArrowRight');
+      await page.keyboard.press('Enter');
+      assert(!await page.isVisible('#town'));
       if (!touch) await page.evaluate(()=>{
         const lens=document.querySelector('#scope-view');
         const request=lens.requestPointerLock.bind(lens);
@@ -57,6 +63,12 @@ const { pathToFileURL } = require('node:url');
         const r = document.querySelector('#painted-town').getBoundingClientRect();
         return {x:r.left+r.width/2-innerWidth/2,y:r.top+r.height/2-innerHeight/2};
       });
+      const checkFraming = async () => {
+        const r=await page.locator('#painted-town').boundingBox();
+        const side=Math.min(width,height);
+        const pad=Math.min(width/2-r.x,r.x+r.width-width/2,height/2-r.y,r.y+r.height-height/2);
+        assert(pad>side*.46 && pad<side*.50,'Centered lens needs clearance inside the frame');
+      };
       if (touch) {
         const d = await offset();
         const session = await page.context().newCDPSession(page);
@@ -68,6 +80,8 @@ const { pathToFileURL } = require('node:url');
           const r=document.querySelector('#painted-town').getBoundingClientRect();
           return Math.abs(r.top+r.height/2-innerHeight/2)<3;
         });
+        await checkFraming();
+        assert(await page.isVisible('#scope-view'));
         await page.touchscreen.tap(width/2,height/2);
       } else {
         await page.waitForFunction(()=>document.pointerLockElement?.id==='scope-view');
@@ -108,7 +122,7 @@ const { pathToFileURL } = require('node:url');
         assert.equal(await page.evaluate(()=>new Set(samples.map(String)).size),1);
         const gain=(left.x-right.x)/(width*.9);
         const d=await offset();
-        const cx=-4500+d.x/gain, cy=450+d.y/gain;
+        const cx=Math.round(-4500+d.x/gain), cy=Math.round(450+d.y/gain);
         await page.mouse.move(cx,cy,{steps:22});
         for (const direction of [1,-1]) {
           for (let dx=-80;dx<=80;dx+=8) {
@@ -119,6 +133,7 @@ const { pathToFileURL } = require('node:url');
           }
         }
         await page.mouse.move(cx,cy);
+        await checkFraming();
         await page.mouse.down();
         await page.mouse.up();
       }
@@ -160,7 +175,7 @@ const { pathToFileURL } = require('node:url');
     for(let n=0;n<2;n++){
       await page.mouse.move(720,350);
       await page.mouse.down();
-      await page.mouse.move(720,350+stable.height*.25,{steps:6});
+      await page.mouse.move(720,350+(450-stable.y-stable.height/2)/2,{steps:6});
       await page.mouse.up();
     }
     const aimed=await position();

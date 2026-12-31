@@ -8,7 +8,8 @@ function createTown() {
   const museum = $('#enter-museum');
   const buildings = [...town.querySelectorAll('.building')];
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-  const zoom = 2.65;
+  const painting = $('#painted-town');
+  let zoom;
   let x, y, reachX, reachY, gain, previous, looking = false;
   let drag, dragged, locked = false;
 
@@ -16,7 +17,12 @@ function createTown() {
     // On narrow screens part of the wall lies beyond both viewport edges.
     const width = Math.max(innerWidth, $('.scene:not([hidden])').offsetWidth);
     // All distances are screen pixels after zoom, measured from the wall center.
-    const radius = Math.min(innerWidth,innerHeight)*.42;
+    const shortSide = Math.min(innerWidth,innerHeight);
+    const radius = shortSide*.42;
+    // Fit the 84vmin aperture inside the artwork with 6vmin spare above and below.
+    // Computed height excludes the frame and the current camera transform.
+    const artHeight = parseFloat(getComputedStyle(painting).height);
+    zoom = !$('#museum').hidden && artHeight > 0 ? shortSide*.96/artHeight : 2.65;
     reachX = width*zoom/2-radius;
     reachY = innerHeight*zoom/2-radius;
     gain = Math.max(reachX/innerWidth,reachY/innerHeight)/.45;
@@ -51,9 +57,10 @@ function createTown() {
     lens.hidden = false;
     main.classList.add('looking');
     world.inert = true;
-    x = 0;
-    y = $('#museum').hidden ? 0 : ($('#painted-town').getBoundingClientRect().bottom-innerHeight/2)*zoom;
     measureWall();
+    x = 0;
+    const art = painting.getBoundingClientRect();
+    y = $('#museum').hidden ? 0 : (art.top+art.height*.81-innerHeight/2)*zoom;
     dragged = false;
     pan();
     lens.focus({preventScroll:true});
@@ -83,10 +90,11 @@ function createTown() {
   }
   function onMuseum() {
     if ($('#museum').hidden) return false;
-    const r = $('#painted-town').getBoundingClientRect();
+    const r = painting.getBoundingClientRect();
     const u = Math.abs((innerWidth/2-r.left)/r.width-.5);
     const v = (innerHeight/2-r.top)/r.height;
-    return u < .27 && v < .81 && v > (u < .175 ? .15 + u*.66 : .37);
+    // Roof, wings and steps in the wider landscape painting.
+    return u < .14 && v < .75 && v > (u < .09 ? .33 + u*.78 : .45);
   }
   function lower(commit=true) {
     if (!looking) return;
@@ -166,6 +174,12 @@ function createTown() {
     drag=null;
   };
   lens.onpointercancel=()=>{ drag=null; dragged=false; };
+  // A tap after a pan may not produce a synthetic click. Consume the tap
+  // here so it also cannot click through to the newly revealed square.
+  lens.addEventListener('touchend',e=>{
+    if (e.cancelable) e.preventDefault();
+    if (e.touches.length===0 && !dragged) lower();
+  },{passive:false});
   lens.onclick=()=>{
     if (dragged) { dragged=false; return; }
     lower();
