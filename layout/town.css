@@ -48,7 +48,7 @@
 }
 #inventory [data-item=scope] img { rotate:-28deg; width:113%; }
 #inventory [data-item=scope] { place-content:center; }
-#scope-view, #town::after {
+#scope-view {
   --radius:40vmin;
   position:absolute; inset:0; z-index:6; width:100%; height:100%;
   cursor:none; touch-action:none; outline:0;
@@ -115,46 +115,27 @@ body:has(#town:not([hidden])) #menu-toggle { visibility:hidden; }
 #town:not([data-step]) #enter-museum, #town[data-step=court] #enter-museum {
   clip-path:polygon(50% 0,79% 20%,79% 27%,100% 35%,100% 76%,80% 76%,82% 100%,18% 100%,20% 76%,0 76%,0 35%,21% 27%,21% 20%);
 }
-/* Keep the sightline through the door at the same height in both crops. */
-#town[data-step]::after, #town.returned::after { content:none; }
-#town[data-step] .vista { height:196vmin; aspect-ratio:1817/866; }
-.landing { display:none; }
-#town[data-step] .landing { display:block; position:absolute; inset:0; }
-.landing::before {
-  content:"";
-  position:absolute; left:50%; top:50%; translate:-50% -50%; z-index:1;
-  width:160vmin; height:100vmin;
-  background:url("../assets/museum/island-forecourt.webp") center / 100% 100% no-repeat;
-  mask-image:linear-gradient(transparent,black 5%);
-}
-@media (orientation:portrait) {
-  .landing::before {
-    mask-image:linear-gradient(transparent,black 2%,black 98%,transparent);
-  }
+/* Each stop is a complete still, including the paving in the illustration. */
+#town[data-step] .square { display:none; }
+#town[data-step=court] .panorama {
+  background:url("../assets/museum/island-forecourt.webp") center / cover no-repeat;
 }
 @media (aspect-ratio > 8/5) {
-  .landing::before {
-    width:max(100vw,280vmin); height:104vmin; top:calc(50% + 1.6vmin);
+  #town[data-step=court] .panorama {
     background-image:url("../assets/museum/island-forecourt-wide.webp");
+    background-size:max(100vw,280dvh) 104dvh;
+    background-position:center bottom;
   }
 }
-.landing::after {
-  content:""; position:absolute; inset:66.2818% 0 auto; height:100dvh;
-  border-top:2px solid #483421;
-  background:url("../assets/town/paving.webp") center top / max(100vw,145vmin) auto repeat;
-}
 #town[data-step=court] #enter-museum {
-  top:calc(50% - 39.5vmin);
-  width:123vmin; height:70.3vmin;
+  top:10.5dvh; width:123dvh; height:70dvh;
 }
-#town[data-facing] .square { display:none; }
 #town:is([data-step=door],[data-step=open]) {
   --unit:min(calc(72dvh / 74),calc(66vw / 32));
   --door:url("../assets/museum/island-threshold.webp");
   --door-size:calc(480 * var(--unit)) calc(130 * var(--unit));
   background:transparent;
 }
-#town:is([data-step=door],[data-step=open]) .square { visibility:hidden; }
 #town:is([data-step=door],[data-step=open]) .panorama {
   background:var(--door) center / var(--door-size) no-repeat,
     url("../assets/museum/island-lake.webp") calc(50% + .5 * var(--unit)) calc(50% - 34 * var(--unit)) / calc(1817 * var(--unit)) calc(866 * var(--unit)) no-repeat;
@@ -242,14 +223,3 @@ body:has(#town[data-step=open]) .backdrop::before {
   background:inherit;
 }
 body:has(#town[data-step=open]) main :is(.arrow,#inventory,#held,.guides) { visibility:hidden; }
-@media (prefers-reduced-motion:no-preference) {
-  #town::after {
-    content:""; pointer-events:none;
-    animation:lower-scope .72s cubic-bezier(.4,0,.2,1) forwards;
-  }
-  @keyframes lower-scope {
-    from { transform:scale(1); opacity:1; }
-    45% { opacity:1; }
-    to { transform:scale(3); opacity:0; visibility:hidden; }
-  }
-}

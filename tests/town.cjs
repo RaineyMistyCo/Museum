@@ -16,14 +16,13 @@ const { pathToFileURL } = require('node:url');
       const click = selector => page.locator(selector)[touch?'tap':'click']();
       async function checkDetail(name) {
         const tall = ['left','right'].includes(name) && height >= width;
-        const dimensions = await page.evaluate(async name => {
-          const layer = name.startsWith('forecourt') ? getComputedStyle(document.querySelector('.landing'),'::before') :
-            getComputedStyle(document.querySelector('.panorama'));
+        const dimensions = await page.evaluate(async () => {
+          const layer = getComputedStyle(document.querySelector('.panorama'));
           const image = new Image();
           image.src = layer.backgroundImage.match(/^url\("([^"]+)"\)/)[1];
           await image.decode();
           return [image.src.split('/').pop(),image.naturalWidth,image.naturalHeight];
-        },name);
+        });
         assert.equal(dimensions[0], 'island-'+name+(tall ? '-tall' : '')+'.webp');
         if (name==='forecourt') return assert.deepEqual(dimensions.slice(1),[1586,992]);
         if (name==='forecourt-wide') return assert.deepEqual(dimensions.slice(1),[2041,770]);
@@ -274,47 +273,29 @@ const { pathToFileURL } = require('node:url');
     await page.mouse.down();
     await page.mouse.up();
     assert(await page.isVisible('#town'));
-    // Each approach starts at the previous scale and stops until clicked.
-    await page.waitForTimeout(750);
-    const lake = await page.locator('.vista img').boundingBox();
+    // Check each state synchronously with motion enabled, including backtracking.
+    const still = async step => {
+      const state = await page.locator('#town').evaluate(el=>[
+        el.dataset.step || null, el.getAnimations({subtree:true}).length
+      ]);
+      assert.deepEqual(state,[step,0]);
+    };
+    await still(null);
     await page.click('#enter-museum');
-    await page.locator('.vista').evaluate(el=>{
-      const zoom=el.getAnimations()[0];
-      zoom.pause();
-      zoom.currentTime=0;
-    });
-    const start = await page.locator('.vista img').boundingBox();
-    for (const key of ['x','y','width','height']) assert(Math.abs(start[key]-lake[key])<1);
-    await page.locator('.vista').evaluate(el=>el.getAnimations()[0].play());
-    await page.waitForTimeout(1250);
-    assert.equal(await page.getAttribute('#town','data-step'),'court');
-    assert((await page.locator('.vista img').boundingBox()).height>lake.height*2);
-    await page.keyboard.press('Enter');
-    assert(await page.locator('.square').evaluate(el=>el.getAnimations().length===1));
-    await page.waitForTimeout(2200);
-    assert.equal(await page.getAttribute('#town','data-step'),'door');
-    await page.keyboard.press('Enter');
-    await page.waitForTimeout(2200);
-    assert.equal(await page.getAttribute('#town','data-step'),'open');
+    await still('court');
+    for (const [key,step] of [['ArrowDown',null],['Enter','court'],['Enter','door'],['Enter','open']]) {
+      await page.keyboard.press(key);
+      await still(step);
+    }
     assert(await page.isVisible('#museum'));
     await page.keyboard.press('Enter');
     await page.waitForSelector('#town',{state:'hidden'});
-    // Freeze the first outdoor frame to verify an off-center handoff.
     await page.click('[data-item=scope]');
     for(let i=0;i<4;i++) await page.keyboard.press('ArrowUp');
     await page.keyboard.press('ArrowRight');
-    const lastFrame=await position();
     await page.keyboard.press('Enter');
-    assert.equal(await page.getAttribute('#town','data-step'),null);
-    await page.locator('.panorama').evaluate(el=>{
-      const transition=el.getAnimations()[0];
-      transition.pause();
-      transition.currentTime=0;
-    });
-    const firstFrame=await page.locator('.vista img').boundingBox();
-    for(const key of ['x','y','width','height']) {
-      assert(Math.abs(firstFrame[key]-lastFrame[key])<1,'Mismatch on '+key);
-    }
+    assert(await page.isVisible('#town'));
+    await still(null);
     console.log('Unlocked mouse and legacy inventory passed');
   } finally { await browser.close(); }
 })();

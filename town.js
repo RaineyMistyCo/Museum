@@ -4,13 +4,10 @@ function createTown() {
   const world = $('.world');
   const lens = $('#scope-view');
   const town = $('#town');
-  const panorama = town.querySelector('.panorama');
-  const vista = town.querySelector('.vista img');
   const museum = $('#enter-museum');
   const left = $('#court-left'), right = $('#court-right');
   const back = $('#town-back');
   const wide = matchMedia('(aspect-ratio > 8/5)');
-  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const painting = $('#painted-town');
   let zoom;
   let x, y, reachX, reachY, gain, previous, looking = false;
@@ -94,13 +91,13 @@ function createTown() {
     }
   }
   function museumView() {
-    if ($('#museum').hidden) return null;
+    if ($('#museum').hidden) return false;
     const r = painting.getBoundingClientRect();
     const u = Math.abs((innerWidth/2-r.left)/r.width-.5);
     const v = (innerHeight/2-r.top)/r.height;
     // Only the island museum, not the rocks, lake or reflected facade.
     const roof = u < .089 ? .30 + u*.78 : .395 + (u-.089)*.45;
-    return u < .15 && v > roof && v < (u < .093 ? .645 : .56) ? r : null;
+    return u < .15 && v > roof && v < (u < .093 ? .645 : .56);
   }
   function lower(commit=true) {
     if (!looking) return;
@@ -122,19 +119,8 @@ function createTown() {
       new Image().src = 'assets/museum/island-' + view + '.webp';
     }
     museum.focus({preventScroll:true});
-    if (reduced.matches) return;
-    // Match the last telescope frame exactly, including off-center aim.
-    const target = vista.getBoundingClientRect();
-    const dx = outside.left + outside.width/2 - innerWidth/2;
-    const dy = outside.top + outside.height/2 - innerHeight/2;
-    panorama.animate([
-      {transform:'translate('+dx+'px,'+dy+'px) scale('+outside.width/target.width+','+outside.height/target.height+')'},
-      {transform:'none'}
-    ],{duration:680,easing:'cubic-bezier(.4,0,.2,1)'});
   }
   function face(direction) {
-    panorama.getAnimations({subtree:true}).forEach(animation=>animation.cancel());
-    for (const arrow of [left,right,back]) arrow.getAnimations().forEach(animation=>animation.cancel());
     const court = town.dataset.step === 'court';
     back.hidden = !town.dataset.step;
     left.hidden = !court || direction === 'left';
@@ -148,50 +134,16 @@ function createTown() {
   right.onclick = () => face(town.dataset.facing ? null : 'right');
   function returnInside() {
     town.hidden = true;
-    town.classList.remove('returned');
     delete town.dataset.step;
     face(null);
     museum.setAttribute('aria-label','走近博物馆');
     main.inert = false;
     previous?.focus({preventScroll:true});
   }
-  function approach(step, previousArt) {
-    const art = vista.getBoundingClientRect();
-    const timing = {duration:850,easing:'cubic-bezier(.35,0,.2,1)'};
-    if (step === 'court') {
-      // Pass the shore below the viewport before settling on the plaza.
-      const drop = Math.max(0,innerHeight/2 - .13*art.height);
-      const crossing = {duration:1150};
-      vista.parentElement.animate([
-        {transform:'translateY(0) scale(' + previousArt.width/art.width + ',' + previousArt.height/art.height + ')',easing:'ease-in-out'},
-        {transform:'translateY('+drop+'px) scale(1)',offset:.58,easing:'ease-in-out'},
-        {transform:'translateY(0) scale(1)'}
-      ],crossing);
-      $('.landing').animate([
-        {opacity:0},{opacity:0,offset:.51},{opacity:1,offset:.63},{opacity:1}
-      ],crossing);
-      for (const arrow of [left,right,back]) arrow.animate([{opacity:0},{opacity:1}],{delay:870,duration:280,fill:'backwards'});
-    } else {
-      // The door in the 1586 x 992 forecourt spans (748,471) to (838,655).
-      const gate = museum.getBoundingClientRect();
-      const plate = getComputedStyle($('.landing'),'::before');
-      const w = parseFloat(plate.width), h = parseFloat(plate.height);
-      const scaleX = gate.width / (w * (wide.matches ? 66/2041 : 90/1586));
-      const scaleY = gate.height / (h * (wide.matches ? 136/770 : 184/992));
-      const dy = wide.matches ? 37/770 + 1.6/104 : 67/992;
-      const end = 'translateY(' + (-dy*h*scaleY) + 'px) scale(' + scaleX + ',' + scaleY + ')';
-      $('.panorama .square').animate([
-        {visibility:'visible',transform:'none',opacity:1},
-        {opacity:1,offset:.8},
-        {visibility:'visible',transform:end,opacity:0}
-      ],timing);
-    }
-  }
   back.onclick = () => {
     const step = town.dataset.step;
     if (!step) return;
     if (step === 'court') {
-      town.classList.add('returned');
       delete town.dataset.step;
     } else town.dataset.step = step === 'open' ? 'door' : 'court';
     museum.setAttribute('aria-label',step === 'court' ? '走近博物馆' : step === 'door' ? '走到门前' : '打开双门');
@@ -200,7 +152,6 @@ function createTown() {
   };
   museum.onclick = () => {
     if (town.dataset.step === 'open') return returnInside();
-    const previousArt = vista.getBoundingClientRect();
     const step = town.dataset.step;
     if (!step) {
       const suffix = matchMedia('(orientation:portrait)').matches ? '-tall' : '';
@@ -211,7 +162,6 @@ function createTown() {
     town.dataset.step = !step ? 'court' : step === 'court' ? 'door' : 'open';
     museum.setAttribute('aria-label', !step ? '走到门前' : step === 'court' ? '打开双门' : '走进大厅');
     face(null);
-    if (!reduced.matches && step !== 'door') approach(town.dataset.step,previousArt);
   };
   document.addEventListener('pointerlockchange',()=>{
     if (document.pointerLockElement===lens) {
