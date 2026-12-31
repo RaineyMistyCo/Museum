@@ -116,7 +116,7 @@ function createTown() {
     main.inert = true;
     town.hidden = false;
     // Warm the two close views only once the visitor reaches the lake.
-    for (const view of ['court','threshold']) {
+    for (const view of ['forecourt','threshold']) {
       new Image().src = 'assets/museum/island-' + view + '.webp';
     }
     museum.focus({preventScroll:true});
@@ -164,10 +164,11 @@ function createTown() {
       ],timing);
       for (const arrow of [left,right]) arrow.animate([{opacity:0},{opacity:1}],{delay:580,duration:270,fill:'backwards'});
     } else {
-      // Move the painted door (908,467) to the exact bounds of the close-up.
-      const unit = museum.getBoundingClientRect().height / 74;
-      const scale = unit * 866 / art.height;
-      const end = 'translate(' + .5*unit + 'px,' + -34*unit + 'px) scale(' + scale + ')';
+      // The door in the 1586 x 992 forecourt spans (748,471) to (838,655).
+      const gate = museum.getBoundingClientRect();
+      const pixel = Math.min(innerWidth,innerHeight) / 992;
+      const end = 'translateY(' + (-67 * gate.height / 184) + 'px) scale(' +
+        gate.width/(90*pixel) + ',' + gate.height/(184*pixel) + ')';
       $('.panorama .square').animate([
         {visibility:'visible',transform:'none',opacity:1},
         {opacity:1,offset:.8},

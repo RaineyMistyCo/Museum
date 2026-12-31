@@ -115,17 +115,27 @@ body:has(#town:not([hidden])) #menu-toggle { visibility:hidden; }
 #town:not([data-step]) #enter-museum, #town[data-step=court] #enter-museum {
   clip-path:polygon(50% 0,79% 20%,79% 27%,100% 35%,100% 76%,80% 76%,82% 100%,18% 100%,20% 76%,0 76%,0 35%,21% 27%,21% 20%);
 }
-/* The painting, 3x facade and 8x doorway share the 1817 x 866 master.
-   The stone court replaces the water below row 574. */
+/* Align the new facade with the painted roof and steps. Keep the lake
+   painting beyond its sides and extend the paving on tall displays. */
 #town[data-step]::after { content:none; }
 #town[data-step] .vista { height:196vmin; aspect-ratio:1817/866; }
 .landing { display:none; }
 #town[data-step] .landing { display:block; position:absolute; inset:0; }
 .landing::before {
   content:"";
-  position:absolute; inset:0;
-  background:url("../assets/museum/island-court.webp") center top / 100% 66.2818% no-repeat;
-  mask-image:linear-gradient(transparent,black 5%);
+  position:absolute; left:50%; top:50%; translate:-50% -50%; z-index:1;
+  width:160vmin; height:100vmin;
+  background:url("../assets/museum/island-forecourt.webp") center / 100% 100% no-repeat;
+}
+@media (orientation:portrait) {
+  .landing::before {
+    mask-image:linear-gradient(transparent,black 2%,black 98%,transparent);
+  }
+}
+@media (aspect-ratio > 8/5) {
+  .landing::before {
+    mask-image:linear-gradient(to right,transparent,black 2%,black 98%,transparent);
+  }
 }
 .landing::after {
   content:""; position:absolute; inset:66.2818% 0 auto; height:100dvh;
@@ -133,8 +143,8 @@ body:has(#town:not([hidden])) #menu-toggle { visibility:hidden; }
   background:url("../assets/town/paving.webp") center top / max(100vw,145vmin) auto repeat;
 }
 #town[data-step=court] #enter-museum {
-  top:calc(50% - 38.25vmin);
-  width:124.48vmin; height:67.45vmin;
+  top:calc(50% - 39.5vmin);
+  width:123vmin; height:70.3vmin;
 }
 #town[data-facing] .square { display:none; }
 #town:is([data-step=door],[data-step=open]) {

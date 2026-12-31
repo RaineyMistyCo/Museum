@@ -17,7 +17,7 @@ const { pathToFileURL } = require('node:url');
       async function checkDetail(name) {
         const tall = ['left','right'].includes(name) && height >= width;
         const dimensions = await page.evaluate(async name => {
-          const layer = name==='court' ? getComputedStyle(document.querySelector('.landing'),'::before') :
+          const layer = name==='forecourt' ? getComputedStyle(document.querySelector('.landing'),'::before') :
             getComputedStyle(document.querySelector('.panorama'));
           const image = new Image();
           image.src = layer.backgroundImage.match(/^url\("([^"]+)"\)/)[1];
@@ -25,7 +25,7 @@ const { pathToFileURL } = require('node:url');
           return [image.src.split('/').pop(),image.naturalWidth,image.naturalHeight];
         },name);
         assert.equal(dimensions[0], 'island-'+name+(tall ? '-tall' : '')+'.webp');
-        if (name==='court') return assert.deepEqual(dimensions.slice(1),[5451,1722]);
+        if (name==='forecourt') return assert.deepEqual(dimensions.slice(1),[1586,992]);
         if (name==='threshold') return assert.deepEqual(dimensions.slice(1),[3840,1040]);
         assert.equal(dimensions[2], tall ? 1672 : 992);
         assert(dimensions[1] >= (tall ? 940 : 1580));
@@ -182,7 +182,7 @@ const { pathToFileURL } = require('node:url');
       assert.equal(await page.locator('#town button:visible').count(),1);
       await click('#enter-museum');
       assert.equal(await page.getAttribute('#town','data-step'),'court');
-      await checkDetail('court');
+      await checkDetail('forecourt');
       const court = await page.locator('#enter-museum').boundingBox();
       assert(court.height>Math.min(width,height)*.5 && court.y>0 && court.y+court.height<height);
       if (process.argv[2]) await page.screenshot({path:process.argv[2]+'/court-front'+width+'.png'});
