@@ -58,13 +58,15 @@ main:has(.world > #island) #scope-view::after { backdrop-filter:none; }
 #inventory [data-item=scope] img { rotate:-28deg; width:113%; }
 #inventory [data-item=scope] { place-content:center; }
 main.looking { isolation:isolate; }
+/* Blur the silhouette, never the painting. Overscan keeps the viewport
+   edges opaque when the lids meet, even on a tall screen. */
 #scope-blink {
-  position:fixed; inset:0; pointer-events:none;
-  background:black;
-  mask:linear-gradient(black,black) center / 100% 100% no-repeat,
-    radial-gradient(ellipse closest-side,black 99.5%,transparent) center / 84vmin 84vmin no-repeat;
-  -webkit-mask-composite:xor;
-  mask-composite:exclude;
+  position:fixed; inset:-12vmin; pointer-events:none;
+  filter:blur(2.6vmin) drop-shadow(0 0 3.2vmin #090605b3);
+}
+#scope-blink > div {
+  position:absolute; inset:0; background:#030202;
+  clip-path:inset(50%);
 }
 #scope-view {
   --radius:40vmin;
