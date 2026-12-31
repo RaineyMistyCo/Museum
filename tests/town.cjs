@@ -181,11 +181,14 @@ const { pathToFileURL } = require('node:url');
         await page.mouse.up();
       }
       await page.waitForSelector('#town:visible');
-      assert.deepEqual(await page.locator('.vista img').evaluate(img=>[img.naturalWidth,img.naturalHeight]),[1817,866]);
+      assert.deepEqual(await page.locator('.vista img').evaluate(async img=>{
+        await img.decode();
+        return [img.naturalWidth,img.naturalHeight];
+      }),[5451,2598]);
       if (process.argv[2]) await page.screenshot({path:process.argv[2]+'/lake-dome'+width+'.png'});
       const landscape=await page.locator('.vista img').boundingBox();
       assert(Math.abs(landscape.height-Math.min(width,height)*.96)<1);
-      assert.equal(await page.getAttribute('.vista img','src'),'assets/museum/lake-dome.webp');
+      assert.equal(await page.getAttribute('.vista img','src'),'assets/museum/lake-dome-hd.webp');
       assert.equal(await page.locator('#town button:visible').count(),1);
       await click('#enter-museum');
       assert.equal(await page.getAttribute('#town','data-step'),'court');
@@ -245,6 +248,10 @@ const { pathToFileURL } = require('node:url');
       assert(!(await page.evaluate(()=>document.querySelector('main').inert)));
       assert(await page.isVisible('#museum'));
       assert.equal(await page.getAttribute('#painted-town','src'),'assets/museum/lake-dome.webp');
+      assert.deepEqual(await page.locator('#painted-town').evaluate(async img=>{
+        await img.decode();
+        return [img.naturalWidth,img.naturalHeight];
+      }),[1817,866]);
       await page.keyboard.press('ArrowRight');
       await page.keyboard.press('ArrowLeft');
       assert.equal(await page.getAttribute('#painted-town','src'),'assets/museum/lake-dome-spring.webp');

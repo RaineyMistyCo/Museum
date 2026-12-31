@@ -105,7 +105,7 @@ body:has(#town:not([hidden])) #menu-toggle { visibility:hidden; }
   content:""; position:absolute; top:0; right:calc(100% - 1px); transform:scaleX(-1);
   /* Extend only the empty shoreline, never a second island on wide screens. */
   width:max(7%,calc(50vw - 50% + 1px));
-  background:url("../assets/museum/lake-dome.webp") left center/1429% 100%;
+  background:url("../assets/museum/lake-dome-hd.webp") left center/1429% 100%;
 }
 .vista::after { right:auto; left:calc(100% - 1px); background-position:right center; }
 #enter-museum {

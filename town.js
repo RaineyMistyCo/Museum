@@ -11,7 +11,7 @@ function createTown() {
   const thumbnail = $('#menu [aria-controls=museum] img');
   const museumWall = $('#museum');
   const cover = [painting.getAttribute('src'), painting.alt];
-  const landscape = [$('.vista img').getAttribute('src'), '灰天下的博物馆、枯树林与灯塔'];
+  const landscape = ['assets/museum/lake-dome.webp', '灰天下的博物馆、枯树林与灯塔'];
   const night = ['assets/museum/lake-dome-night.webp', '夜幕中的博物馆与灯塔，灯火映在湖上'];
   const seasons = [
     ['assets/museum/lake-dome-spring.webp', '春日的湖心岛，博物馆旁花树盛开'],
