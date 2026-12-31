@@ -6,6 +6,7 @@ function createTown() {
   const island = $('#island');
   const slot = $('#island-slot');
   const lens = $('#scope-view');
+  const shutter = $('#scope-blink');
   const town = $('#town');
   const museum = $('#enter-museum');
   const left = $('#court-left'), right = $('#court-right');
@@ -115,6 +116,7 @@ function createTown() {
     previous = document.activeElement;
     looking = true;
     lens.hidden = false;
+    shutter.hidden = false;
     if (!museumWall.hidden) $('.vista img').decode().catch(()=>{});
     main.classList.add('looking');
     world.inert = true;
@@ -173,12 +175,17 @@ function createTown() {
     }
     world.inert = false;
     lens.hidden = true;
+    if (!blink) shutter.hidden = true;
     main.classList.remove('looking');
     if (!outside) return previous?.focus({preventScroll:true});
     main.inert = true;
     town.hidden = false;
     new Image().src = 'assets/museum/lakeside-panorama.webp';
     new Image().src = 'assets/museum/island-threshold.webp';
+    if (matchMedia('(orientation:portrait)').matches) {
+      new Image().src = 'assets/museum/court-sky.webp';
+      new Image().src = 'assets/museum/court-paving.webp';
+    }
     if (!blink) museum.focus({preventScroll:true});
   }
   // Both views use the same painting scale. Align the actual rendered centre
@@ -188,23 +195,26 @@ function createTown() {
     const dx = innerWidth/2 - (art.left + art.width/2);
     const dy = innerHeight/2 - (art.top + art.height/2);
     const duration = 620 + Math.min(230, Math.hypot(dx,dy));
-    const closed = {clipPath:'ellipse(50vmin 0vmin at center)'};
+    // Only the opening in a separate black layer changes. Never clip the
+    // composited wall or lake while the browser prepares the first frame.
+    const aperture = size => ({maskSize:'100% 100%, '+size});
+    const closed = aperture('100vmin 0px');
     const align = world.animate([
       {transform:world.style.transform},
       {transform:'translate('+(dx-x)+'px,'+(dy-y)+'px)'}
     ], {duration,easing:'cubic-bezier(.4,0,.3,1)',fill:'forwards'});
-    const close = main.animate([
-      {clipPath:'ellipse(50vmin 44vmin at center)'}, closed
+    const close = shutter.animate([
+      aperture('84vmin 84vmin'), closed
     ], {delay:duration+160,duration:480,easing:'ease-in',fill:'forwards'});
     blink = close;
     try {
       await close.finished;
       town.inert = true;
       finishLook(true);
-      blink = town.animate([
+      blink = shutter.animate([
         closed,
-        {clipPath:'ellipse(max(60vw,52dvh) 29dvh at center)',offset:.58},
-        {clipPath:'ellipse(max(76vw,86dvh) 76dvh at center)'}
+        {...aperture('max(120vw,104dvh) 58dvh'),offset:.58},
+        aperture('max(152vw,172dvh) 152dvh')
       ], {delay:260,duration:900,easing:'cubic-bezier(.22,.5,.3,1)',fill:'both'});
       await blink.finished;
     } catch (error) {
@@ -215,6 +225,7 @@ function createTown() {
       align.cancel();
       close.cancel();
       blink.cancel();
+      shutter.hidden = true;
       blink = null;
       town.inert = false;
     }

@@ -26,7 +26,8 @@ const { pathToFileURL } = require('node:url');
         assert.deepEqual(dimensions,['lakeside-panorama.webp',3128,768]);
         const position=await page.locator('.panorama').evaluate(el=>getComputedStyle(el).backgroundPositionX);
         const offset=Number(position.match(/([\d.]+)px/)?.[1] || 0);
-        const centre=1564+(position.includes('-') ? offset : -offset)*768/height;
+        const px=await page.locator('.panorama').evaluate(el=>parseFloat(getComputedStyle(el).backgroundSize)/3128);
+        const centre=1564+(position.includes('-') ? offset : -offset)/px;
         const target={left:840,forecourt:1564,right:2420}[name];
         assert(Math.abs(centre-target)<width*768/height*.2, name+' framing: '+position);
       }
@@ -94,6 +95,10 @@ const { pathToFileURL } = require('node:url');
         };
       });
       assert(await page.isVisible('#island-slot > #island'));
+      if (touch) {
+        const bag=await page.locator('#inventory').boundingBox();
+        assert(Math.abs(bag.x+bag.width/2-width/2)<1 && bag.y+bag.height>height*.94);
+      }
       const origin=await page.locator(scope).boundingBox();
       await click(scope);
       const offset = () => page.evaluate(()=>{
@@ -205,6 +210,7 @@ const { pathToFileURL } = require('node:url');
       await click('#enter-museum');
       assert.equal(await page.getAttribute('#town','data-step'),'court');
       const court = await page.locator('#enter-museum').boundingBox();
+      if (height>width) assert(court.width<width && court.width>width*.9,'Both wings fit on a phone');
       assert(court.height>Math.min(width,height)*.5 && court.y>0 && court.y+court.height<height);
       if (process.argv[2]) await page.screenshot({path:process.argv[2]+'/court-front'+width+'.png'});
       await click('#court-left');
@@ -310,7 +316,14 @@ const { pathToFileURL } = require('node:url');
     });
     await page.goto(pathToFileURL('index.html').href);
     assert(await page.isVisible('[data-item=fp-lens] img[src$="magnifier-frame.webp"]'));
-    await page.click('[data-item=scope]');
+    await page.reload();
+    const savedScope = await page.locator('[data-item=scope]').boundingBox();
+    await page.mouse.move(savedScope.x+10,savedScope.y+10);
+    await page.mouse.down();
+    await page.mouse.move(savedScope.x+19,savedScope.y+10);
+    await page.mouse.up();
+    assert(await page.isVisible('#scope-view'));
+    assert(!await page.isVisible('#held'));
     const position=()=>page.locator('#painted-town').boundingBox();
     const initial=await position();
     await page.mouse.move(1378,180);
@@ -332,8 +345,11 @@ const { pathToFileURL } = require('node:url');
     assert.deepEqual(await position(),aimed);
     await page.mouse.down();
     await page.mouse.up();
+    assert(await page.isVisible('#scope-blink'));
+    assert.equal(await page.locator('main').evaluate(el=>getComputedStyle(el).clipPath),'none');
     const waitForLake=()=>page.waitForSelector('#town:not([inert]):visible');
     await waitForLake();
+    assert(!await page.isVisible('#scope-blink'));
     // Check each state synchronously with motion enabled, including backtracking.
     const still = async step => {
       const state = await page.locator('#town').evaluate(el=>[

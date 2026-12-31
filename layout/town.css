@@ -57,6 +57,15 @@ main:has(.world > #island) #scope-view::after { backdrop-filter:none; }
 }
 #inventory [data-item=scope] img { rotate:-28deg; width:113%; }
 #inventory [data-item=scope] { place-content:center; }
+main.looking { isolation:isolate; }
+#scope-blink {
+  position:fixed; inset:0; pointer-events:none;
+  background:black;
+  mask:linear-gradient(black,black) center / 100% 100% no-repeat,
+    radial-gradient(ellipse closest-side,black 99.5%,transparent) center / 84vmin 84vmin no-repeat;
+  -webkit-mask-composite:xor;
+  mask-composite:exclude;
+}
 #scope-view {
   --radius:40vmin;
   position:absolute; inset:0; z-index:6; width:100%; height:100%;
@@ -139,6 +148,24 @@ body:has(#town:not([hidden])) #menu-toggle { visibility:hidden; }
 #town[data-facing=left] { --offset:min(var(--travel),calc(881 * var(--px))); }
 #town[data-facing=right] { --offset:max(calc(-1 * var(--travel)),calc(-881 * var(--px))); }
 @media (orientation:portrait) {
+  /* Show both wings on a narrow screen. Continue the empty sky and paving. */
+  #town[data-step=court]:not([data-facing]) {
+    --px:calc(100vw / 1060);
+  }
+  #town[data-step=court]:not([data-facing]) .panorama {
+    background-color:#bdbbbc;
+  }
+  #town[data-step=court]:not([data-facing]) .panorama::before,
+  #town[data-step=court]:not([data-facing]) .panorama::after {
+    content:""; position:absolute; left:0; right:0;
+    height:calc(50% - 384 * var(--px) + 1px);
+    background:url("../assets/museum/court-sky.webp") center bottom / 100% auto repeat-y;
+  }
+  #town[data-step=court]:not([data-facing]) .panorama::before { top:0; }
+  #town[data-step=court]:not([data-facing]) .panorama::after {
+    bottom:0; background-color:#aa9b90; background-image:url("../assets/museum/court-paving.webp"); background-position:center top;
+  }
+  #town[data-step=court]:not([data-facing]) .arrow:not(#town-back) { top:76%; }
   /* Keep the iron gate and the lighthouse in the centre. */
   #town[data-facing=left] { --offset:calc(724 * var(--px)); }
   #town[data-facing=right] { --offset:calc(-856 * var(--px)); }

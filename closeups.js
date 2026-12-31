@@ -290,6 +290,11 @@ function createCloseups(inspect, post, chime, town) {
   });
   document.addEventListener('pointermove', e => {
     if (drag?.id===e.pointerId && !drag.moved && Math.hypot(e.clientX-drag.x,e.clientY-drag.y)>5) {
+      // A small slip within the telescope button is still a request to look.
+      if (drag.slot.dataset.item==='scope') {
+        const box=drag.slot.getBoundingClientRect();
+        if (e.clientX>=box.left && e.clientX<=box.right && e.clientY>=box.top && e.clientY<=box.bottom) return;
+      }
       drag.moved=true;
       hold(drag.slot.dataset.item);
     }
@@ -301,6 +306,10 @@ function createCloseups(inspect, post, chime, town) {
     drag=null;
     if (!moved) return;
     const target=document.elementFromPoint(e.clientX,e.clientY)?.closest('.scene button,[data-item],[data-place],#files .door,#postcard,#socket');
+    if (target===slot && slot.dataset.item==='scope') {
+      release();
+      return;
+    }
     const skip=event=>{event.stopImmediatePropagation();};
     slot.addEventListener('click',skip,{capture:true,once:true});
     setTimeout(()=>slot.removeEventListener('click',skip,true),350);
