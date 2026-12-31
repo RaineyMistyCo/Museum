@@ -16,14 +16,17 @@ const { pathToFileURL } = require('node:url');
       const click = selector => page.locator(selector)[touch?'tap':'click']();
       async function checkDetail(name) {
         const tall = ['left','right'].includes(name) && height >= width;
-        const dimensions = await page.evaluate(async () => {
-          const layer = getComputedStyle(document.querySelector('.panorama'));
+        const dimensions = await page.evaluate(async name => {
+          const layer = name==='court' ? getComputedStyle(document.querySelector('.landing'),'::before') :
+            getComputedStyle(document.querySelector('.panorama'));
           const image = new Image();
           image.src = layer.backgroundImage.match(/^url\("([^"]+)"\)/)[1];
           await image.decode();
           return [image.src.split('/').pop(),image.naturalWidth,image.naturalHeight];
-        });
+        },name);
         assert.equal(dimensions[0], 'island-'+name+(tall ? '-tall' : '')+'.webp');
+        if (name==='court') return assert.deepEqual(dimensions.slice(1),[5451,1722]);
+        if (name==='threshold') return assert.deepEqual(dimensions.slice(1),[3840,1040]);
         assert.equal(dimensions[2], tall ? 1672 : 992);
         assert(dimensions[1] >= (tall ? 940 : 1580));
       }
@@ -179,7 +182,7 @@ const { pathToFileURL } = require('node:url');
       assert.equal(await page.locator('#town button:visible').count(),1);
       await click('#enter-museum');
       assert.equal(await page.getAttribute('#town','data-step'),'court');
-      await checkDetail('front');
+      await checkDetail('court');
       const court = await page.locator('#enter-museum').boundingBox();
       assert(court.height>Math.min(width,height)*.5 && court.y>0 && court.y+court.height<height);
       if (process.argv[2]) await page.screenshot({path:process.argv[2]+'/court-front'+width+'.png'});
@@ -199,7 +202,7 @@ const { pathToFileURL } = require('node:url');
       await click('#enter-museum');
       assert.equal(await page.getAttribute('#town','data-step'),'door');
       assert.equal(await page.locator('#town .arrow:visible').count(),0);
-      await checkDetail('door');
+      await checkDetail('threshold');
       if (process.argv[2]) await page.screenshot({path:process.argv[2]+'/hd-door'+width+'.png'});
       const gate = await page.locator('#enter-museum').boundingBox();
       assert(Math.abs(gate.x+gate.width/2-width/2)<1);
@@ -259,11 +262,23 @@ const { pathToFileURL } = require('node:url');
     await page.mouse.down();
     await page.mouse.up();
     assert(await page.isVisible('#town'));
-    // No timed walk. Each view waits indefinitely for the next activation.
+    // Each approach starts at the previous scale and stops until clicked.
+    await page.waitForTimeout(750);
+    const lake = await page.locator('.vista img').boundingBox();
     await page.click('#enter-museum');
+    await page.locator('.vista').evaluate(el=>{
+      const zoom=el.getAnimations()[0];
+      zoom.pause();
+      zoom.currentTime=0;
+    });
+    const start = await page.locator('.vista img').boundingBox();
+    for (const key of ['x','y','width','height']) assert(Math.abs(start[key]-lake[key])<1);
+    await page.locator('.vista').evaluate(el=>el.getAnimations()[0].play());
     await page.waitForTimeout(1000);
     assert.equal(await page.getAttribute('#town','data-step'),'court');
+    assert((await page.locator('.vista img').boundingBox()).height>lake.height*2);
     await page.keyboard.press('Enter');
+    assert(await page.locator('.square').evaluate(el=>el.getAnimations().length===1));
     await page.waitForTimeout(2200);
     assert.equal(await page.getAttribute('#town','data-step'),'door');
     await page.keyboard.press('Enter');
