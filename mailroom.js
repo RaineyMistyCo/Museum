@@ -11,7 +11,7 @@
     await img.decode();
     return img;
   }
-  async function print(text) {
+  async function print(text,sentAt) {
     const [paper,seal]=await Promise.all([
       image('assets/props/postcard.webp'),image('assets/hall/rain.svg?v=c6826d6'),
       document.fonts.load('45px Post').catch(()=>{})
@@ -26,6 +26,12 @@
     c.fillStyle='#393127';
     c.font='italic 51px Georgia,serif';
     ['To my future self','RaineyMisty & Co.','Museum'].forEach((line,i)=>c.fillText(line,1094,475+i*90));
+    const date=new Date(sentAt);
+    const day=[date.getFullYear(),date.getMonth()+1,date.getDate()].map(n=>String(n).padStart(2,'0')).join('.');
+    c.font='bold 32px Georgia,serif';
+    c.fillStyle='#813922';
+    c.fillText('MUSEUM   ·   '+day,1094,750);
+    c.fillStyle='#393127';
     let lines;
     for (let size=46;size>=1;size--) {
       c.font=size+'px Post, KaiTi, serif';
@@ -49,7 +55,8 @@
   async function handoff() {
     const card=pending();
     if (!card || card.id!==id) return send('mail-empty');
-    const bitmap=await print(card.text);
+    const sentAt=card.sentAt || card.until-86400000;
+    const bitmap=await print(card.text,sentAt);
     if (pending()?.id!==id) { bitmap.close(); return send('mail-empty'); }
     await new Promise(resolve=>{
       const done=()=>{clearTimeout(timer);removeEventListener('message',accept);resolve();};
@@ -62,7 +69,7 @@
       }
       const timer=setTimeout(done,10000);
       addEventListener('message',accept);
-      send('mail-card',{bitmap,text:card.text},[bitmap]);
+      send('mail-card',{bitmap,text:card.text,sentAt},[bitmap]);
     });
   }
   try {

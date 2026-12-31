@@ -436,6 +436,7 @@ function createCloseups(inspect, post, chime) {
   files.dataset.source=cabinet.id;
   cabinet.dataset.drawer='';
   const locks=[null,null,'key','silver'];
+  const resetLocks=$('#reset-locks');
   const doors=locks.map((key,i)=>{
     const door=document.createElement('button');
     const shelf=document.createElement('div');
@@ -450,9 +451,13 @@ function createCloseups(inspect, post, chime) {
     files.append(shelf,door);
     function show(open) {
       const locked=key && !state.unlocked.includes(key);
-      for (const panel of [door,miniature]) panel.dataset.lock=locked?key:'';
+      for (const panel of [door,miniature]) {
+        panel.dataset.lock=key || '';
+        panel.dataset.locked=String(Boolean(locked));
+      }
+      resetLocks.hidden=!state.unlocked.length;
       door.setAttribute('aria-expanded',String(open));
-      door.setAttribute('aria-label','第'+(i+1)+'格'+(locked?'，需要'+props[key][0]:open?'，关门':'，开门'));
+      door.setAttribute('aria-label','第'+(i+1)+'格'+(locked?'，需要'+props[key][0]:open?'，关门':key?'，已解锁，开门':'，开门'));
       shelf.hidden=!open;
     }
     door.onclick=()=>{
@@ -467,6 +472,19 @@ function createCloseups(inspect, post, chime) {
     show(false);
     return show;
   });
+  resetLocks.onclick=()=>{
+    $('#menu').close();
+    release();
+    state.unlocked=[];
+    for (const key of locks.filter(Boolean)) {
+      const home=props[key][1];
+      const other=Object.keys(state.locations).find(id=>state.locations[id]===home);
+      if (other && other!==key) state.locations[other]='bag';
+      state.locations[key]=home;
+    }
+    doors.forEach(show=>show(false));
+    render();
+  };
   cabinet.onclick=()=>{
     doors.forEach(show=>show(false));
     open(cabinet,files);

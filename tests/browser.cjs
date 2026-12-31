@@ -266,7 +266,17 @@ const path = require('node:path');
       assert(await page.locator('#room').isVisible());
       await page.reload();
       assert.equal(await page.locator('#inventory button').count(),5);
-      assert.equal(await page.locator('#files .door[data-lock=""]').count(),4);
+      assert.equal(await page.locator('#files .door[data-locked=false]').count(),4);
+      for (const id of ['#files','#fp-cabinet']) {
+        assert.equal(await page.locator(id+' .door[data-lock=key]').count(),1);
+        assert.equal(await page.locator(id+' .door[data-lock=silver]').count(),1);
+      }
+      await press('#menu-toggle');
+      await press('#reset-locks');
+      await page.reload();
+      assert.equal(await page.locator('#files .door[data-locked=true]').count(),2);
+      assert.equal(await page.locator('[data-place=drawers-2-0]').getAttribute('data-occupant'),'key');
+      assert.equal(await page.locator('[data-place=files-2-0]').getAttribute('data-occupant'),'silver');
       await press('[data-item=h-stamp]');
       await press('[data-place=book]');
       await page.reload();

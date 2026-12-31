@@ -6,18 +6,18 @@
   <meta name="theme-color" content="#768976">
   <title>GameCoach · RaineyMisty Museum</title>
   <link rel="icon" href="assets/door.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="layout/stage.css?v=delivery1">
-  <link rel="stylesheet" href="layout/gamecoach.css?v=delivery1">
+  <link rel="stylesheet" href="layout/stage.css?v=keepsake1">
+  <link rel="stylesheet" href="layout/gamecoach.css?v=keepsake1">
   <link rel="preload" as="image" href="assets/fineprint/wall.webp">
   <link rel="preload" as="image" href="assets/fineprint/chain.png">
-  <link rel="stylesheet" href="layout/fineprint.css?v=delivery1">
-  <link rel="stylesheet" href="layout/hall.css?v=delivery1">
+  <link rel="stylesheet" href="layout/fineprint.css?v=keepsake1">
+  <link rel="stylesheet" href="layout/hall.css?v=keepsake1">
   <link rel="preload" as="image" href="assets/hall/wall.webp">
-  <link rel="stylesheet" href="layout/closeups.css?v=delivery1">
-  <script defer src="post-office.js?v=1"></script>
-  <script defer src="hall.js?v=delivery1"></script>
-  <script defer src="closeups.js?v=delivery1"></script>
-  <script defer src="gamecoach.js?v=delivery1"></script>
+  <link rel="stylesheet" href="layout/closeups.css?v=keepsake1">
+  <script defer src="post-office.js?v=2"></script>
+  <script defer src="hall.js?v=keepsake1"></script>
+  <script defer src="closeups.js?v=keepsake1"></script>
+  <script defer src="gamecoach.js?v=keepsake1"></script>
 </head>
 <body>
   <main>
@@ -25,11 +25,11 @@
     <div class="backdrop" aria-hidden="true"><div class="skirting"></div><div class="floor"></div></div>
     <section class="scene" id="room" aria-label="GameCoach">
       <svg class="wires" aria-hidden="true" viewBox="0 0 1672 941">
-        <path d="M933 547Q946 625 1002 640 M957 548Q946 648 1003 655"/>
+        <path d="M706 505C738 607 815 654 1011 611 M907 522Q940 628 1010 641 M960 526C952 607 949 649 1011 657"/>
       </svg>
       <div id="desk"><img src="assets/props/workdesk.webp" alt=""></div>
       <svg class="wires" aria-hidden="true" viewBox="0 0 1672 941">
-        <path d="M644 515C666 521 688 508 679 495 M881 476C897 496 920 479 936 496Q945 508 966 508"/>
+        <path d="M633 514C669 532 696 520 706 499 M881 476C897 496 920 479 936 496Q945 508 966 508"/>
       </svg>
       <button id="board"><img src="assets/gamecoach/slate.webp" alt="靠近战术板"></button>
       <button id="clock" aria-label="调整时钟"></button>
@@ -100,7 +100,7 @@
         <button id="apply-stamp" aria-label="盖雨云邮戳"></button>
         <textarea aria-label="明信片留言" maxlength="220" placeholder="写给以后的自己……"></textarea>
         <address>To my future self<br>RaineyMisty &amp; Co.<br>Museum</address>
-        <img src="assets/hall/rain.svg?v=delivery1" alt="雨云邮戳" hidden>
+        <img src="assets/hall/rain.svg?v=keepsake1" alt="雨云邮戳" hidden>
         <small role="status"></small>
       </div>
       <div class="prop" id="mailbox" hidden>
@@ -183,6 +183,7 @@
       <button aria-controls="fineprint"><img src="assets/props/calculator.webp" alt="">Fineprint</button>
       <button aria-controls="hall"><img src="assets/props/postbox.webp" alt="">Hall</button>
     </nav>
+    <button id="reset-locks" hidden>重置柜锁和钥匙</button>
     <nav aria-label="跨站导航">
       <a href="https://www.raineymisty.com/">前往 Hall ↗</a>
       <a href="https://profile.raineymisty.com/">Profile ↗</a>

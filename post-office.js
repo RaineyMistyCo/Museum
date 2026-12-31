@@ -18,7 +18,8 @@ const postOffice = (() => {
     if (pending()) return '还有一张待取的明信片，请先去 Hall 取件。';
     try {
       const id=crypto.randomUUID();
-      localStorage.setItem(key,JSON.stringify({id,text,sealed:true,until:Date.now()+86400000}));
+      const sentAt=Date.now();
+      localStorage.setItem(key,JSON.stringify({id,text,sentAt,sealed:true,until:sentAt+86400000}));
     } catch { return '浏览器无法暂存，明信片仍在物品栏。'; }
   }
   function collect(id) {
