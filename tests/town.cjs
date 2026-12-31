@@ -141,13 +141,7 @@ const { pathToFileURL } = require('node:url');
       const landscape=await page.locator('.vista img').boundingBox();
       assert(Math.abs(landscape.height-Math.min(width,height)*.96)<1);
       assert.equal(await page.getAttribute('.vista img','src'),await page.getAttribute('#painted-town','src'));
-      for (const id of ['#hotel','#academy']) {
-        const far = await page.locator(id).boundingBox();
-        await click(id);
-        const near = await page.locator(id).boundingBox();
-        assert(near.height > far.height*2 && near.y>=0 && near.y+near.height<height);
-        await click('#square-back');
-      }
+      assert.equal(await page.locator('#town button').count(),1);
       await click('#enter-museum');
       assert(await page.isVisible('#museum'));
       assert.deepEqual(errors,[]);
@@ -188,8 +182,13 @@ const { pathToFileURL } = require('node:url');
     await page.mouse.down();
     await page.mouse.up();
     assert(await page.isVisible('#town'));
-    // Freeze the first outdoor frame to verify an off-center handoff.
+    // The actual lobby is visible behind the doors during the walk.
     await page.click('#enter-museum');
+    await page.waitForSelector('#town.entering');
+    assert(await page.isVisible('#threshold'));
+    assert(await page.isVisible('#museum'));
+    await page.waitForSelector('#town',{state:'hidden'});
+    // Freeze the first outdoor frame to verify an off-center handoff.
     await page.click('[data-item=scope]');
     for(let i=0;i<4;i++) await page.keyboard.press('ArrowUp');
     await page.keyboard.press('ArrowRight');

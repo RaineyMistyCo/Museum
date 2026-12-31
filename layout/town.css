@@ -76,7 +76,6 @@ body:has(#town:not([hidden])) #menu-toggle { visibility:hidden; }
 }
 .panorama {
   position:relative; width:100vw; height:100dvh;
-  background:url("../assets/town/shore.webp") center/100% 100%;
 }
 .panorama > * { position:absolute; }
 /* The painting fills 96vmin vertically in the lens. Keep that same scale
@@ -108,21 +107,48 @@ body:has(#town:not([hidden])) #menu-toggle { visibility:hidden; }
   width:56vmin; height:40vmin;
   clip-path:polygon(50% 0,82% 17%,82% 28%,100% 28%,100% 100%,0 100%,0 28%,18% 28%,18% 17%);
 }
-.building {
-  bottom:calc(50% - 19vmin); width:12vmin; translate:-50% 0;
-  filter:saturate(.77) contrast(.93) drop-shadow(0 2px 1px #291d144d);
+/* The door occupies (879,478) to (933,586) on the 1817 x 866 landscape.
+   The opening cuts through to the real lobby behind the square. */
+#threshold { visibility:hidden; position:absolute; }
+#town.entering {
+  background:transparent;
+  pointer-events:none;
+  --left:calc(50% - 3.28vmin);
+  --right:calc(50% + 2.72vmin);
+  --top:calc(50% + 4.99vmin);
+  --bottom:calc(50% + 16.96vmin);
 }
-.building img { width:100%; pointer-events:none; }
-.building::before { content:""; position:absolute; inset:-8px; }
-#hotel { left:9%; }
-#academy { left:91%; }
-#town.approach .square, #town.approach .building:not(.nearby) { opacity:0; pointer-events:none; }
-#town.approach .building.nearby {
-  left:50%; bottom:18%; width:min(50dvh,78vw);
-  filter:drop-shadow(0 3px 2px #291d1444);
+#town.entering::after { content:none; }
+#town.entering #enter-museum { outline:none; }
+.entering .panorama {
+  clip-path:polygon(evenodd,0 0,100% 0,100% 100%,0 100%,0 0,
+    var(--left) var(--top),var(--right) var(--top),
+    var(--right) var(--bottom),var(--left) var(--bottom),var(--left) var(--top));
 }
-#square-back { position:absolute; bottom:3%; left:calc(50% - 28px); width:56px; height:50px; }
-#square-back img { rotate:90deg; width:22px; }
+.entering #threshold {
+  display:flex; visibility:visible; left:var(--left); top:var(--top);
+  width:calc(var(--right) - var(--left)); height:calc(var(--bottom) - var(--top));
+  perspective:23vmin;
+  box-shadow:0 0 0 .16vmin #241710,inset 0 .24vmin .6vmin #190c08c9;
+}
+#threshold span {
+  width:50%; height:100%; transform-origin:left;
+}
+#threshold span::before {
+  content:""; display:block; width:100%; height:100%;
+  background:url("../assets/museum/door-leaf.svg") center/100% 100%;
+}
+#threshold span + span { transform-origin:right; }
+#threshold span + span::before { transform:scaleX(-1); }
+body:has(#town.entering) main[inert] { visibility:visible; }
+body:has(#town.entering) .world { transform-origin:center; }
+/* Extend by whole tile repeats so the last frame matches the stationary room. */
+body:has(#town.entering) .floor { bottom:calc(-5 * 8.89dvh); }
+body:has(#town.entering) .backdrop::before {
+  content:""; position:absolute; inset:-53dvh 0 100%;
+  background:inherit;
+}
+body:has(#town.entering) main :is(.arrow,#inventory,#held,.guides) { visibility:hidden; }
 @media (prefers-reduced-motion:no-preference) {
   #town::after {
     content:""; pointer-events:none;
@@ -133,18 +159,4 @@ body:has(#town:not([hidden])) #menu-toggle { visibility:hidden; }
     45% { opacity:1; }
     to { transform:scale(3); opacity:0; visibility:hidden; }
   }
-  #town .building img { animation:reveal-buildings .42s .18s backwards; }
-  @keyframes reveal-buildings { from { opacity:0; } }
-  .building { transition:left .68s ease, bottom .68s ease, width .68s ease,opacity .28s,filter .4s; }
-  .square { transition:opacity .45s; }
-}
-@media (hover:hover) {
-  .building:hover { filter:brightness(1.06); }
-}
-@media (max-aspect-ratio: 7/5) {
-  .panorama { background-size:cover; }
-  .building { width:9vmin; }
-  #hotel:not(.nearby) { left:6%; }
-  #academy:not(.nearby) { left:94%; }
-  #town.approach .building.nearby { bottom:19%; }
 }

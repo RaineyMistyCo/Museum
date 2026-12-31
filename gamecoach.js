@@ -117,7 +117,6 @@
   const entry = walls.findIndex(wall => '#' + wall.id === location.hash);
   if (entry > 0) turn(entry);
   else hallPost.visit(walls[0]);
-  $('#island').onclick = () => turn(1);
   $('#prev').onclick = () => turn(-1);
   $('#next').onclick = () => turn(1);
   document.addEventListener('keydown', event => {

@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 400" preserveAspectRatio="none">
+  <defs>
+    <linearGradient id="oak" x2=".18" y2="1">
+      <stop stop-color="#50331f"/><stop offset=".36" stop-color="#825739"/>
+      <stop offset=".7" stop-color="#925e3d"/><stop offset="1" stop-color="#674128"/>
+    </linearGradient>
+    <radialGradient id="brass" cx=".35" cy=".3" r=".72">
+      <stop stop-color="#ffebaf"/><stop offset=".7" stop-color="#d8a65e"/><stop offset="1" stop-color="#8e5b26"/>
+    </radialGradient>
+    <pattern id="grain" width="33" height="188" patternUnits="userSpaceOnUse">
+      <path d="M6 0q-3 46 0 70t0 118M26 0q3 56 0 68t0 120M16 21q-4 78 1 106m0 9v29" stroke="#301809" stroke-opacity=".27" fill="none"/>
+      <path d="M8 4q-1 50 0 84M22 81q2 46-1 86" fill="none" stroke="#eabe8c" stroke-opacity=".25"/>
+    </pattern>
+  </defs>
+  <rect width="100" height="400" fill="url(#oak)"/>
+  <g fill="#59351f" stroke="#24150d" stroke-width="3" stroke-linejoin="round">
+    <path d="M20 33H78V211H20Z M20 256H78V358H20Z"/>
+    <path d="M27 40H71V204H27Z M27 263H71V351H27Z" fill="url(#oak)" stroke-width="1.8"/>
+    <path d="M22 209H76V36M22 356H76V258" stroke="#bd8351" stroke-width="2" fill="none"/>
+    <rect x="1" y="1" width="98" height="398" fill="url(#grain)"/>
+    <circle cx="81" cy="233" r="12"/>
+    <circle cx="81" cy="232" r="9" fill="url(#brass)" stroke-width="2"/>
+  </g>
+</svg>

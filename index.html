@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#713539">
   <title>RaineyMisty Museum</title>
   <link rel="preload" as="image" href="assets/museum/landscape.webp">
-  <link rel="stylesheet" href="layout/town.css?v=6">
+  <link rel="stylesheet" href="layout/town.css?v=7">
   <link rel="preload" as="image" href="assets/museum/wall.webp">
   <link rel="preload" as="image" href="assets/museum/floor.webp">
   <link rel="stylesheet" href="layout/museum.css?v=island3">
@@ -24,9 +24,9 @@
   <script defer src="dusk.js?v=escape1"></script>
   <script defer src="post-office.js?v=2"></script>
   <script defer src="hall.js?v=keepsake1"></script>
-  <script defer src="town.js?v=7"></script>
+  <script defer src="town.js?v=8"></script>
   <script defer src="closeups.js?v=scope4"></script>
-  <script defer src="gamecoach.js?v=scope1"></script>
+  <script defer src="gamecoach.js?v=gallery2"></script>
 </head>
 <body>
   <main>
@@ -34,7 +34,7 @@
     <div class="backdrop" aria-hidden="true"><div class="skirting"></div><div class="floor"></div></div>
     <section class="scene" id="museum" aria-label="Museum">
       <img class="lamp" src="assets/museum/lamp.webp" alt="">
-      <button id="island"><img id="painted-town" src="assets/museum/landscape.webp" alt="湖畔博物馆，点击进入 GameCoach"></button>
+      <div id="island"><img id="painted-town" src="assets/museum/landscape.webp" alt="湖畔博物馆"></div>
       <button id="plaque"><img src="assets/museum/plaque.webp" alt="关于 Museum"></button>
       <img class="rope" src="assets/museum/rope.webp" alt="">
       <img class="bench" src="assets/museum/bench.webp" alt="">
@@ -288,10 +288,8 @@
         <div class="vista"><img src="assets/museum/landscape.webp" alt=""></div>
       </div>
       <button id="enter-museum" aria-label="走进博物馆"></button>
-      <button id="hotel" class="building"><img src="assets/town/hotel.webp" alt="旅馆"></button>
-      <button id="academy" class="building"><img src="assets/town/academy.webp" alt="学院"></button>
     </div>
-    <button id="square-back" aria-label="退回广场" hidden><img src="assets/gamecoach/next.png" alt=""></button>
+    <div id="threshold" aria-hidden="true"><span></span><span></span></div>
   </section>
 
   <dialog aria-labelledby="title">
