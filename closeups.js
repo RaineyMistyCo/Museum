@@ -9,7 +9,7 @@ function createCloseups(inspect, post, chime) {
   const bag = $('#inventory');
   const items = ['book','fp-lens','h-stamp','h-passport','h-card'];
   const props = {
-    disk:['软盘','drawers-0-0'], gear:['齿轮','drawers-1-1'],
+    winder:['发条钥匙',null], disk:['软盘','drawers-0-0'], gear:['齿轮','drawers-1-1'],
     key:['黄铜钥匙','drawers-2-0'], silver:['银钥匙','files-2-0'],
     brass:['铜章','files-0-0'], coin:['雨云币','files-3-0'], bottle:['玻璃瓶','files-1-1'],
     wax:['封蜡','postal-0-0'], compass:['指南针','postal-2-1']
@@ -114,6 +114,7 @@ function createCloseups(inspect, post, chime) {
     }
     const used=new Set();
     for(const id of Object.keys(icons)) {
+      if (id==='winder' && !saved?.locations?.winder) continue;
       const fallback=props[id]?.[1] || id;
       let place=saved?.locations?.[id] ?? (saved?.items?.includes?.(id)?'bag':fallback);
       // Old saves could have stored the only key behind a newly locked door.
@@ -142,7 +143,8 @@ function createCloseups(inspect, post, chime) {
     const zoom=Math.min(bounds.width*(cupboard ? .52:.65)/first.width,bounds.height*.66/extent);
     const width=first.width*zoom;
     const left=(bounds.width-width)/2-(cupboard?width*.32:0);
-    const top=bounds.height*(cupboard ? .46 : .48)-extent*zoom/2;
+    const top=Math.min(bounds.height*(cupboard ? .49 : .516)-extent*zoom/2,
+      $('#back').getBoundingClientRect().top-extent*zoom-7);
     const x=left-first.left*zoom, y=top-first.top*zoom;
     const transform='translate('+x+'px,'+y+'px) scale('+zoom+')';
     world.style.transform=transform;
@@ -177,7 +179,7 @@ function createCloseups(inspect, post, chime) {
   }
   $('#back').onclick = close;
   for (const [source, prop] of Object.entries({
-    board:'tactics', 'fp-calculator':'machine', 'h-rack':'letters'
+    board:'tactics', 'h-rack':'letters'
   })) {
     const trigger = $('#' + source);
     trigger.onclick = () => open(trigger, $('#' + prop));
@@ -190,6 +192,7 @@ function createCloseups(inspect, post, chime) {
     held.hidden = !id;
     bag.classList.toggle('carrying',Boolean(id));
     bag.dataset.hand=id;
+    $('#postcard').classList.toggle('inking',id==='h-stamp');
     if (id) {
       held.firstElementChild.src=icons[id].src;
       held.classList.toggle('postmarked',id==='h-card' && post.sealed);
@@ -224,12 +227,13 @@ function createCloseups(inspect, post, chime) {
     const {moved,slot}=drag;
     drag=null;
     if (!moved) return;
-    const target=document.elementFromPoint(e.clientX,e.clientY)?.closest('.scene button,[data-item],[data-place],#files .door');
+    const target=document.elementFromPoint(e.clientX,e.clientY)?.closest('.scene button,[data-item],[data-place],#files .door,#postcard');
     const skip=event=>{event.stopImmediatePropagation();};
     slot.addEventListener('click',skip,{capture:true,once:true});
     setTimeout(()=>slot.removeEventListener('click',skip,true),350);
     if (target && target!==slot) {
       if (target.matches('#files .door')) target.click();
+      else if (target.id==='postcard' && hand==='h-stamp') stampCard();
       else if (target.dataset.place) interact(target.dataset.place);
       else if (!use(target.dataset.item || target.id) && items.includes(target.id)) interact(target.id);
     }
@@ -244,6 +248,7 @@ function createCloseups(inspect, post, chime) {
     const action = {
       'disk:monitor':()=>inspect('drawer0'),
       'gear:clock':()=>open(clock,dial),
+      'winder:clock':()=>{open(clock,dial);chime();},
       'compass:h-map':()=>map(true),
       'bottle:fp-contract':()=>policy(true),
       'book:monitor': () => inspect($('#room').classList.contains('off') ? 'monitor' : 'book'),
@@ -267,6 +272,12 @@ function createCloseups(inspect, post, chime) {
     if (state.stamped) $('#text').textContent += '\n\n☂　RaineyMisty · Hall 邮戳';
   }
   document.querySelector('main').addEventListener('click', e => {
+    if (hand==='h-stamp' && e.target.closest('#postcard')) {
+      e.preventDefault();
+      e.stopPropagation();
+      stampCard();
+      return;
+    }
     const target = e.target.closest('.scene button');
     if (target && hand && !target.dataset.place && !target.hasAttribute('data-drawer')) {
       if (!use(target.id) && items.includes(target.id)) interact(target.id);
@@ -276,22 +287,26 @@ function createCloseups(inspect, post, chime) {
   },true);
   function editCard() {
     release();
+    if (current===$('#postcard')) return close();
     if (current) close();
     if (state.locations['h-card']!=='bag') pickup('h-card');
     open($('[data-item=h-card]'),$('#postcard'));
   }
   function stampCard() {
+    release();
     post.stamp();
-    editCard();
+    if (current!==$('#postcard')) editCard();
   }
   const notice=$('#mailbox [role=status]');
   function mailbox(message='') {
     notice.textContent=message;
+    $('#mailbox a').hidden=!postOffice.pending();
     open($('#h-box'),$('#mailbox'));
   }
   function deliver() {
-    if (!post.sealed) return mailbox('还没盖邮戳，先用雨云章盖一下。');
-    mailbox('已投递 · '+post.post());
+    const error=post.post();
+    if (error) return mailbox(error);
+    mailbox('已投进邮筒');
     const card = document.createElement('span');
     card.className='postmarked';
     card.append(icons['h-card'].cloneNode());
@@ -490,8 +505,17 @@ function createCloseups(inspect, post, chime) {
   const clock=$('#clock');
   const combination=[8,2];
   const arrows=['hour','minute'];
+  const reward=document.createElement('button');
+  reward.className='clock-key';
+  reward.append(icons.winder.cloneNode());
+  reward.setAttribute('aria-label','拾取发条钥匙');
+  reward.onclick=()=>{
+    reward.hidden=true;
+    pickup('winder');
+  };
   function paintDial() {
     const aligned=combination.every((n,i)=>state.arrows[i]===n);
+    reward.hidden=!aligned || Boolean(state.locations.winder);
     if (aligned && !dial.classList.contains('aligned') && current===dial) chime();
     for(const face of [dial,clock]) {
       face.classList.toggle('aligned',aligned);
@@ -528,6 +552,7 @@ function createCloseups(inspect, post, chime) {
     };
     dial.append(button);
   });
+  dial.append(reward);
   paintDial();
   clock.onclick=()=>open(clock,dial);
 
@@ -535,6 +560,10 @@ function createCloseups(inspect, post, chime) {
   const slip = $('#receipt');
   const crank = $('#crank');
   let digits = '', printed = '';
+  $('#fp-calculator').onclick=()=>{
+    slip.disabled=true;
+    open($('#fp-calculator'),machine);
+  };
   function type(key) {
     if (key === 'C') digits = '';
     else if (key === '←') digits = digits.slice(0,-1);

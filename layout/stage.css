@@ -17,8 +17,8 @@ main:has(#fineprint:not([hidden])) {
 }
 main:has(#hall:not([hidden])) {
   --paper: url("../assets/hall/wall.webp");
-  --boards: url("../assets/hall/floor.webp");
-  --floor-size: auto 6dvh;
+  --boards: url("../assets/hall/planks.svg");
+  --floor-size: auto 28dvh;
 }
 .backdrop {
   position:absolute;

@@ -9,7 +9,18 @@ function createHallPost() {
   const visits = new Set(Array.isArray(saved?.visits) ? saved.visits : []);
   writing.value = saved?.text || '';
   mark.hidden = !saved?.sealed;
-  let posted = saved?.posted || null;
+  function refresh() {
+    const href=postOffice.address();
+    document.querySelectorAll(':is(#menu,#islands,#mailbox,#post-links) a[href^="https://www.raineymisty.com/"]').forEach(a=>a.href=href);
+    if (href===postOffice.hall+'/') {
+      if (!$('#mailbox a').hidden) $('#mailbox [role=status]').textContent='';
+      $('#mailbox a').hidden=true;
+    }
+  }
+  refresh();
+  window.addEventListener('pageshow',refresh);
+  window.addEventListener('storage',e=>{ if (e.key===postOffice.key) refresh(); });
+  document.addEventListener('visibilitychange',()=>{ if (!document.hidden) refresh(); });
   const routes = {
     Hall: 'www', Profile: 'profile', World: 'world', Guest: 'guest', Play: 'play'
   };
@@ -19,13 +30,13 @@ function createHallPost() {
     guest: ['来自风车岛', 'guest', '风车又转起来了。我把最后一张空白明信片留在了你的桌上。', ['Guest']],
     play: ['来自游戏室', 'play', '上次的游戏还没打完。卡带留给你，下一局你先。', ['Play']],
     cards: ['Tingxu Chen', 'cards', 'RaineyMisty & Co.', ['Profile']],
-    box: ['红色邮筒','box','投入的明信片只留在这台设备。', ['Hall']],
+    box: ['红色邮筒','box','邮筒里没有待取的明信片。', ['Hall']],
     passport: ['旅行护照', 'passport', '', []]
   };
   function save() {
     try {
-      localStorage.setItem(key, JSON.stringify({posted, visits:[...visits], text:writing.value, sealed:!mark.hidden}));
-      status.textContent = '仅保存在此浏览器';
+      localStorage.setItem(key, JSON.stringify({visits:[...visits], text:writing.value, sealed:!mark.hidden}));
+      status.textContent = '';
     } catch { status.textContent = '当前浏览器无法保存，刷新后会丢失'; }
   }
   function showSeal() {
@@ -41,13 +52,14 @@ function createHallPost() {
       save();
     },
     post() {
-      if (mark.hidden) return;
-      posted = {text:writing.value, sealed:true};
+      if (mark.hidden) return '还没盖邮戳，先用雨云章盖一下。';
+      const failure=postOffice.send(writing.value);
+      if (failure) return failure;
       writing.value = '';
       mark.hidden = true;
       showSeal();
       save();
-      return status.textContent;
+      refresh();
     },
     visit(wall) {
       visits.add(wall.getAttribute('aria-label'));
@@ -57,14 +69,15 @@ function createHallPost() {
       const [title, art, text, links] = entries[id];
       $('#post-links').replaceChildren(...links.map(name => {
         const a = document.createElement('a');
-        a.href = 'https://' + routes[name] + '.raineymisty.com/';
+        a.href = name==='Hall' ? postOffice.address() : 'https://' + routes[name] + '.raineymisty.com/';
         a.textContent = name + ' ↗';
         a.target = '_blank';
         a.rel = 'noopener noreferrer';
         return a;
       }));
+      const posted=postOffice.pending();
       const record = id === 'passport' ? '已到访的作品墙\n' + [...visits].join('　·　') :
-        id === 'box' && posted ? '已投递 · 仅保存在此浏览器' + (posted.sealed ? ' · 雨云章' : '') + '\n\n' + posted.text : text;
+        id === 'box' && posted ? '待取件 · 请在本浏览器内前往 Hall' + '\n\n' + posted.text : text;
       return [title, 'h-' + art, record, 'post'];
     }
   };

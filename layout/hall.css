@@ -1,3 +1,8 @@
+@font-face {
+  font-family:Post;
+  src:url("../assets/lettering/MaShanZheng-Regular.ttf");
+  font-display:swap;
+}
 #h-sign { --x:580; --y:206; --w:399.32; }
 #h-map { --x:578; --y:284; --w:213; }
 #h-rack { --x:824; --y:286; --w:158; }
@@ -6,7 +11,7 @@
 #h-guest { left:38%; top:48%; }
 #h-play { left:69%; top:78%; }
 #h-desk { height:22.21%; --x:466; --y:503; --w:525.22; }
-#h-quill { --x:504; --y:397; --w:56.78; }
+#h-quill { --x:503; --y:398; --w:63; }
 #h-cards { --x:571; --y:482; --w:70.97; }
 #h-card { --x:661; --y:456; --w:114.39; }
 #h-stamp { --x:792; --y:441; --w:59.28; }
@@ -40,8 +45,11 @@ main.sealed #inventory [data-item=h-card]::after { top:35%; right:20%; }
   position:absolute; inset:8% auto auto 5%; width:49%; height:53%;
   resize:none; padding:0; border:none; outline:none; background:transparent;
   user-select:text; color:inherit; scrollbar-width:thin;
-  font:max(16px,2.65cqw)/1.52 "Kaiti SC",KaiTi,STKaiti,Georgia,serif;
+  font:max(16px,2.69cqw)/1.48 Post,KaiTi,serif;
+  overflow-wrap:anywhere;
 }
+#apply-stamp { display:none; }
+#postcard.inking #apply-stamp { display:block; position:absolute; inset:0; z-index:2; }
 #postcard textarea::placeholder { color:#76644c; }
 #postcard address {
   position:absolute; left:64%; top:45.5%;
