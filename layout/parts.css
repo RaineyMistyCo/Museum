@@ -4,9 +4,11 @@
 #monitor { --x:744; --y:333; --w:173; }
 #keyboard { --x:725; --y:496; --w:211; }
 #mouse { --x:948; --y:502; --w:41; }
-#headset { --x:575; --y:445; --w:95; }
+#headset { --x:575; --y:435; --w:95; }
 #book { --x:1029; --y:484; --w:96; }
-#tower { --x:997; --y:561; --w:90; }
+#tower { --x:997; --y:561; --w:90; height:16.04%; }
 #drawer0 { --x:545; --y:544; --w:151; height:4.62%; }
 #drawer1 { --x:545; --y:591.4; --w:151; height:4.62%; }
 #drawer2 { --x:545; --y:638.8; --w:151; height:4.62%; }
+#tower { grid-template:100% / 100%; }
+#tower img { height:100%; }

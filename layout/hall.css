@@ -20,17 +20,40 @@
 #hall button, #h-box { pointer-events:auto; }
 #hall :is(button,a) img:first-child { width:100%; }
 #hall button::before { position:absolute; content:""; inset:-4px; }
-#h-card.sealed::after {
+#inventory [data-item=h-card] { position:relative; }
+.postmarked::after,
+main.sealed :is(#h-card,[data-item=h-card],[data-occupant=h-card])::after {
   content:""; position:absolute; top:10%; right:6%; width:26%; aspect-ratio:1;
   background:url("../assets/hall/rain.svg") center/contain; rotate:-12deg; mix-blend-mode:multiply;
 }
+#held.postmarked::after { top:30%; right:12%; width:20%; }
+#slot .postmarked { position:relative; width:100%; }
+main.sealed #inventory [data-item=h-card]::after { top:35%; right:20%; }
 #post-links { display:flex; flex-wrap:wrap; gap:6px 18px; justify-content:center; }
 #post-links a { padding:6px; }
-#postcard { position:relative; }
-#postcard img { position:absolute; top:8px; right:6px; rotate:-12deg; mix-blend-mode:multiply; pointer-events:none; }
-#postcard textarea { padding-right:68px; }
-#postcard #seal { font:inherit; color:#80391d; text-decoration:underline; text-underline-offset:4px; }
-#postcard small { display:block; font-size:13px; }
+#postcard {
+  width:min(95vw,135dvh,1100px); aspect-ratio:1710/895;
+  background:url("../assets/props/postcard.webp") center/contain no-repeat;
+  color:#393127;
+}
+#postcard textarea {
+  position:absolute; inset:8% auto auto 5%; width:49%; height:53%;
+  resize:none; padding:0; border:none; outline:none; background:transparent;
+  user-select:text; color:inherit; scrollbar-width:thin;
+  font:max(16px,2.65cqw)/1.52 "Kaiti SC",KaiTi,STKaiti,Georgia,serif;
+}
+#postcard textarea::placeholder { color:#76644c; }
+#postcard address {
+  position:absolute; left:64%; top:45.5%;
+  font:italic 3cqw/5.25cqw Georgia,serif;
+}
+#postcard img {
+  position:absolute; top:10%; right:12%; width:18%; rotate:-14deg; mix-blend-mode:multiply;
+}
+#postcard small {
+  position:absolute; left:61%; bottom:5%; width:35%; text-align:center;
+  font:clamp(10px,1.55cqw,16px)/1.2 KaiTi,serif; color:#69563c;
+}
 @media (hover:hover) {
   #hall :is(button,a):hover { filter:brightness(1.13) drop-shadow(0 2px 2px #25120d66); }
 }

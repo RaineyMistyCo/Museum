@@ -4,10 +4,11 @@
 #fp-contract { --x:455; --y:282; --w:149; }
 #fp-counter { --x:579; --y:534; --w:490; height:18.916%; }
 #fp-lens { --x:626; --y:504; --w:82.31; }
-#fp-eob { --x:711; --y:504; --w:60.04; }
-#fp-bill { --x:759; --y:512; --w:65.85; }
-#fp-calculator { --x:846; --y:462; --w:118.14; }
-#fp-bell { --x:972; --y:503; --w:59.07; }
+#fp-eob { --x:709; --y:507; --w:60.04; }
+#fp-bill { --x:763; --y:505; --w:60; height:5.2%; grid-template:100% / 100%; }
+#fp-bill img { height:100%; }
+#fp-calculator { --x:846; --y:456; --w:118.14; }
+#fp-bell { --x:972; --y:500; --w:59.07; }
 #fp-cabinet { height:39.426%; --x:1085; --y:341; --w:136; }
 
 #fineprint::before, #fineprint::after {

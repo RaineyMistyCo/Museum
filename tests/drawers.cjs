@@ -31,8 +31,8 @@ const assert = require('node:assert/strict');
         else await page.mouse.move(x,y);
         await page.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done))));
         const item = await page.locator('#held').boundingBox();
-        assert(item && item.width>=76 && Math.abs(item.x-x)<item.width+10);
-        assert(Math.abs(item.y-y)<item.height+20,JSON.stringify({item,x,y}));
+        assert(item && item.width>=76 && Math.abs(item.x+item.width/2-x)<1);
+        assert(Math.abs(item.y+item.height/2-y)<1,JSON.stringify({item,x,y}));
       }
       if (touch) await send('touchEnd');
       else await page.mouse.up();

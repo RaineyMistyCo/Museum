@@ -1,8 +1,8 @@
 function createHallPost() {
-  const $ = selector => document.querySelector('#post ' + selector);
-  const writing = $('textarea');
+  const $ = selector => document.querySelector(selector);
+  const writing = $('#postcard textarea');
   const mark = $('#postcard img');
-  const status = $('[role=status]');
+  const status = $('#postcard [role=status]');
   const key = 'museum.hall.v1';
   let saved;
   try { saved = JSON.parse(localStorage.getItem(key)); } catch {}
@@ -13,14 +13,12 @@ function createHallPost() {
   const routes = {
     Hall: 'www', Profile: 'profile', World: 'world', Guest: 'guest', Play: 'play'
   };
-  const letter = ['岛上的明信片', 'card', 'Hall 的书桌上可以写明信片、盖邮戳。这一张留给以后的自己。', ['Hall']];
   const entries = {
     sign: ['RaineyMisty & Co.', 'sign', 'Hall 是 Tingxu Chen 的私人书桌。桌上的纸张可以翻面，地图可以摊开，雨云章也能在纸上留下印记。', ['Hall']],
     world: ['来自万象之书', 'world', '王都西门外的钟还在走。等你回来，告诉我这一路见到了谁。', ['World']],
     guest: ['来自风车岛', 'guest', '风车又转起来了。我把最后一张空白明信片留在了你的桌上。', ['Guest']],
     play: ['来自游戏室', 'play', '上次的游戏还没打完。卡带留给你，下一局你先。', ['Play']],
     cards: ['Tingxu Chen', 'cards', 'RaineyMisty & Co.', ['Profile']],
-    card: letter,
     box: ['红色邮筒','box','投入的明信片只留在这台设备。', ['Hall']],
     passport: ['旅行护照', 'passport', '', []]
   };
@@ -31,22 +29,25 @@ function createHallPost() {
     } catch { status.textContent = '当前浏览器无法保存，刷新后会丢失'; }
   }
   function showSeal() {
-    document.querySelector('#h-card').classList.toggle('sealed', !mark.hidden);
+    document.querySelector('main').classList.toggle('sealed', !mark.hidden);
   }
   writing.oninput = save;
   showSeal();
   return {
+    get sealed() { return !mark.hidden; },
     stamp() {
       mark.hidden = false;
       showSeal();
       save();
     },
     post() {
-      posted = {text:writing.value, sealed:!mark.hidden};
+      if (mark.hidden) return;
+      posted = {text:writing.value, sealed:true};
       writing.value = '';
       mark.hidden = true;
       showSeal();
       save();
+      return status.textContent;
     },
     visit(wall) {
       visits.add(wall.getAttribute('aria-label'));
@@ -54,8 +55,6 @@ function createHallPost() {
     },
     open(id) {
       const [title, art, text, links] = entries[id];
-      $('#postcard').hidden = entries[id] !== letter;
-
       $('#post-links').replaceChildren(...links.map(name => {
         const a = document.createElement('a');
         a.href = 'https://' + routes[name] + '.raineymisty.com/';

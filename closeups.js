@@ -43,8 +43,7 @@ function createCloseups(inspect, post, chime) {
       release();
       render();
     } else if (occupant) {
-      if (occupant==='h-card') inspect('h-card');
-      else pickup(occupant);
+      pickup(occupant);
     }
   }
   function render() {
@@ -65,8 +64,9 @@ function createCloseups(inspect, post, chime) {
         slot.dataset.item=id;
         slot.setAttribute('aria-pressed',String(hand===id));
         slot.onclick=()=>{
-          if (hand===id) return release();
           if (hand && use(id)) return;
+          if (id==='h-card') return editCard();
+          if (hand===id) return release();
           hold(id);
         };
         slot.append(icon);
@@ -97,7 +97,7 @@ function createCloseups(inspect, post, chime) {
       const source=$('#'+id);
       icons[id]=source.querySelector('img').cloneNode();
       icons[id].alt=icons[id].alt.replace('拾取','');
-      if (id!=='h-card') source.onclick=()=>interact(id);
+      source.onclick=()=>interact(id);
       const spot=document.createElement('button');
       spot.className='table-spot';
       const style=getComputedStyle(source);
@@ -142,7 +142,7 @@ function createCloseups(inspect, post, chime) {
     const zoom=Math.min(bounds.width*(cupboard ? .52:.65)/first.width,bounds.height*.66/extent);
     const width=first.width*zoom;
     const left=(bounds.width-width)/2-(cupboard?width*.32:0);
-    const top=bounds.height*.46-extent*zoom/2;
+    const top=bounds.height*(cupboard ? .46 : .48)-extent*zoom/2;
     const x=left-first.left*zoom, y=top-first.top*zoom;
     const transform='translate('+x+'px,'+y+'px) scale('+zoom+')';
     world.style.transform=transform;
@@ -168,10 +168,12 @@ function createCloseups(inspect, post, chime) {
     world.getAnimations().forEach(a=>a.cancel());
     world.style.transform = '';
     world.inert = false;
+    const editing=current.id==='postcard';
     current = null;
     chosen=-1;
     arrange();
     origin.focus({preventScroll:true});
+    if (editing) hold('h-card');
   }
   $('#back').onclick = close;
   for (const [source, prop] of Object.entries({
@@ -188,7 +190,10 @@ function createCloseups(inspect, post, chime) {
     held.hidden = !id;
     bag.classList.toggle('carrying',Boolean(id));
     bag.dataset.hand=id;
-    if (id) held.src=icons[id].src;
+    if (id) {
+      held.firstElementChild.src=icons[id].src;
+      held.classList.toggle('postmarked',id==='h-card' && post.sealed);
+    }
   }
   function release() {
     if (!hand) return false;
@@ -196,10 +201,7 @@ function createCloseups(inspect, post, chime) {
     return true;
   }
   function follow(e) {
-    const size=held.offsetWidth;
-    const x=e.clientX + (e.clientX+size+8>innerWidth ? -size-6 : 6);
-    const y=e.clientY - (e.pointerType==='touch' ? size+15 : size*.38);
-    held.style.transform='translate('+Math.max(0,x)+'px,'+Math.max(0,Math.min(innerHeight-size,y))+'px)';
+    held.style.transform='translate('+e.clientX+'px,'+e.clientY+'px) translate(-50%,-50%)';
   }
   let drag;
   document.addEventListener('pointerdown',e=>{
@@ -243,8 +245,6 @@ function createCloseups(inspect, post, chime) {
       'disk:monitor':()=>inspect('drawer0'),
       'gear:clock':()=>open(clock,dial),
       'compass:h-map':()=>map(true),
-      'wax:h-card':()=>{post.stamp();inspect('h-card');},
-      'brass:h-card':()=>{post.stamp();inspect('h-card');},
       'bottle:fp-contract':()=>policy(true),
       'book:monitor': () => inspect($('#room').classList.contains('off') ? 'monitor' : 'book'),
       'fp-lens:fp-contract': () => policy(true),
@@ -252,8 +252,8 @@ function createCloseups(inspect, post, chime) {
       'h-passport:h-map': passport,
       'h-stamp:h-passport': () => { state.stamped=true; save(); passport(); },
       'h-passport:h-stamp': () => { state.stamped=true; save(); passport(); },
-      'h-stamp:h-card': () => { post.stamp(); inspect('h-card'); },
-      'h-card:h-stamp': () => { post.stamp(); inspect('h-card'); },
+      'h-stamp:h-card': stampCard,
+      'h-card:h-stamp': stampCard,
       'h-card:h-box': deliver
     }[target];
     if (action) {
@@ -274,23 +274,40 @@ function createCloseups(inspect, post, chime) {
     }
     else if (e.target.matches('main,#near')) release();
   },true);
-  $('#take-card').onclick = () => {
-    $('#take-card').closest('dialog').close();
+  function editCard() {
+    release();
+    if (current) close();
     if (state.locations['h-card']!=='bag') pickup('h-card');
-    hold('h-card');
-  };
+    open($('[data-item=h-card]'),$('#postcard'));
+  }
+  function stampCard() {
+    post.stamp();
+    editCard();
+  }
+  const notice=$('#mailbox [role=status]');
+  function mailbox(message='') {
+    notice.textContent=message;
+    open($('#h-box'),$('#mailbox'));
+  }
   function deliver() {
-    open($('#h-box'), $('#mailbox'));
-    const card = $('#h-card img').cloneNode();
+    if (!post.sealed) return mailbox('还没盖邮戳，先用雨云章盖一下。');
+    mailbox('已投递 · '+post.post());
+    const card = document.createElement('span');
+    card.className='postmarked';
+    card.append(icons['h-card'].cloneNode());
     $('#slot').append(card);
-    if (!reduced.matches) card.animate([{translate:'0 80%',rotate:'-9deg'},{translate:'0 0',rotate:'0deg'}],400);
-    post.post();
+    if (!reduced.matches) {
+      card.animate([
+        {translate:'0 0',clipPath:'inset(0)'},
+        {translate:'0 -100%',clipPath:'inset(100% 0 0)'}
+      ],{delay:250,duration:400,fill:'forwards',easing:'ease-in'});
+    }
     state.locations['h-card']='h-card';
     render();
     setTimeout(()=>card.remove(),900);
   }
   $('#slot').onclick = () => inspect('h-box');
-  $('#h-box').onclick = () => open($('#h-box'),$('#mailbox'));
+  $('#h-box').onclick = () => mailbox();
   $('#h-map').onclick = () => map(false);
   $('#fp-contract').onclick = () => policy(false);
   function policy(magnified) {
@@ -542,7 +559,7 @@ function createCloseups(inspect, post, chime) {
     }
   };
   slip.onclick = () => inspect('receipt', printed ?
-    ['账单　$' + printed, 'fp-calculator', 'Fineprint · 模拟账单\n\n手动录入金额　$' + printed] : null);
+    ['账单　$' + printed, 'counter-slip', 'Fineprint · 模拟账单\n\n手动录入金额　$' + printed] : null);
   return {
     get active() { return Boolean(current); },
     close, release,

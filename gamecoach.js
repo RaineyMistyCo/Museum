@@ -14,7 +14,7 @@
     'fp-lens': ['条款 D-in', 'fp-lens', 'Aurora · 虚构案例\n\n年度免赔额还剩 $200。保险公司却按 $300 计入这次 MRI，连带改变了后续分摊的金额。'],
     'fp-eob': ['保险结算说明', 'fp-eob', 'Aurora · 虚构案例\n\n门诊　$25\nMRI 免赔额　$300\nMRI 共同保险　$140\n患者责任合计　$465'],
     'fp-bill': ['医院账单', 'fp-bill', 'Aurora · 虚构案例\n\n医院列出的个人承担额　$505\n保险结算说明　$465\n两张单据相差　$40'],
-    receipt: ['核对单　$120', 'fp-calculator', 'Aurora · 虚构案例\n\nMRI 协议价 $1,000，剩余免赔额 $200，另付 $800 的 20% 和 $25 门诊费。按保单应付 $385。\n\n结算说明多列 $80，医院又多列 $40。\n$505 − $385 = $120'],
+    receipt: ['核对单　$120', 'counter-slip', 'Aurora · 虚构案例\n\nMRI 协议价 $1,000，剩余免赔额 $200，另付 $800 的 20% 和 $25 门诊费。按保单应付 $385。\n\n结算说明多列 $80，医院又多列 $40。\n$505 − $385 = $120'],
     monitor: ['GameCoach', 'monitor', '英雄联盟选人和对局助手。把双方阵容和你的问题交给教练，听一句临场建议，或看看背后的理由。', 'links'],
     book: ['训练笔记','book','','notes'],
     headset: ['Coach', 'headset', '小龙快刷新了，锤石现在去哪？\n\n先看下路线和蔚的位置。金克丝如果还在塔下收兵，你先走，她就得独自面对两个人。\n\n帮她把线推出去，再跟蔚一起进下河道。如果盲僧已经消失，别独自探草。'],
@@ -34,7 +34,7 @@
   }
   const hallPost = createHallPost();
   const near = createCloseups(inspect, hallPost, chime);
-  for (const id of ['monitor','headset','fp-sign','fp-eob','fp-bill','h-sign','h-cards','h-card']) {
+  for (const id of ['monitor','headset','fp-sign','fp-eob','fp-bill','h-sign','h-cards']) {
     $('#' + id).onclick = () => inspect(id);
   }
   $('#tower').onclick = () => {

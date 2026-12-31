@@ -32,28 +32,28 @@
       </svg>
       <button id="board"><img src="assets/gamecoach/slate.webp" alt="靠近战术板"></button>
       <button id="clock" aria-label="调整时钟"></button>
-      <button id="monitor"><img src="assets/gamecoach/monitor.png" alt="GameCoach 电脑"></button>
+      <button id="monitor"><img src="assets/props/monitor.webp" alt="GameCoach 电脑"></button>
       <img id="keyboard" src="assets/gamecoach/keyboard.png" alt="">
       <img id="mouse" src="assets/gamecoach/mouse.png" alt="">
-      <button id="headset"><img src="assets/gamecoach/headset.png" alt="教练分析"></button>
+      <button id="headset"><img src="assets/props/headset.webp" alt="教练分析"></button>
       <button id="book"><img src="assets/gamecoach/book.png" alt="拾取训练笔记"></button>
-      <button id="tower" aria-pressed="true"><img src="assets/gamecoach/tower.png" alt="主机电源"></button>
+      <button id="tower" aria-pressed="true"><img src="assets/props/tower.webp" alt="主机电源"></button>
       <button id="drawer0"><img src="assets/props/work0.webp" alt="上层抽屉"></button>
       <button id="drawer1"><img src="assets/props/work1.webp" alt="中层抽屉"></button>
       <button id="drawer2"><img src="assets/props/work2.webp" alt="下层抽屉"></button>
     </section>
     <section class="scene" id="fineprint" hidden aria-label="Fineprint">
       <button id="fp-sign"><img src="assets/fineprint/sign.png" alt="Fineprint 项目"></button>
-      <button id="fp-contract"><img src="assets/fineprint/contract.png" alt="查看保险合同"></button>
-      <button id="fp-window" aria-label="升降窗帘" aria-expanded="false"><img src="assets/fineprint/window.png" alt=""><span class="blind"></span></button>
-      <button id="counter-slip" aria-label="取核对单" hidden>$120</button>
-      <img id="fp-grille" src="assets/fineprint/grille.png" alt="">
+      <button id="fp-contract"><img src="assets/props/contract.webp" alt="查看保险合同"></button>
+      <button id="fp-window" aria-label="升降窗帘" aria-expanded="false"><img src="assets/props/window.webp" alt=""><span class="blind"></span></button>
+      <button id="counter-slip" aria-label="取核对单" hidden><img src="assets/props/slip.webp" alt="">$120</button>
+      <img id="fp-grille" src="assets/props/grille.webp" alt="">
       <img id="fp-counter" src="assets/props/counter.webp" alt="">
       <button id="fp-lens"><img src="assets/fineprint/lens.png" alt="拾取放大镜"></button>
-      <button id="fp-eob"><img src="assets/fineprint/eob.png" alt="保险公司结算说明"></button>
-      <button id="fp-bill"><img src="assets/fineprint/bill.png" alt="医院账单"></button>
-      <button id="fp-calculator"><img src="assets/fineprint/calculator.png" alt="靠近打字机"></button>
-      <button id="fp-bell"><img src="assets/fineprint/bell.png" alt="按铃"></button>
+      <button id="fp-eob"><img src="assets/props/eob.webp" alt="保险公司结算说明"></button>
+      <button id="fp-bill"><img src="assets/props/bill.webp" alt="医院账单"></button>
+      <button id="fp-calculator"><img src="assets/props/calculator.webp" alt="靠近打字机"></button>
+      <button id="fp-bell"><img src="assets/props/bell.webp" alt="按铃"></button>
       <button id="fp-cabinet" aria-label="靠近木柜">
         <img src="assets/props/lockers.webp" alt="">
       </button>
@@ -70,7 +70,7 @@
       <img id="h-desk" src="assets/props/postdesk.webp" alt="">
       <img id="h-quill" src="assets/hall/quill.png" alt="">
       <button id="h-cards"><img src="assets/hall/cards.png" alt="名片"></button>
-      <button id="h-card"><img src="assets/hall/card.png" alt="明信片"></button>
+      <button id="h-card"><img src="assets/props/postcard.webp" alt="拾取明信片"></button>
       <button id="h-stamp"><img src="assets/props/stamp.webp" alt="拾取雨云印章"></button>
       <button id="h-passport"><img src="assets/hall/passport.png" alt="拾取旅行护照"></button>
       <button id="h-box"><img src="assets/props/postbox.webp" alt="红色邮筒"></button>
@@ -82,7 +82,7 @@
     <div class="guides" aria-hidden="true"></div>
     <button id="prev" class="arrow"><img src="assets/gamecoach/prev.png" alt="向左转"></button>
     <button id="next" class="arrow"><img src="assets/gamecoach/next.png" alt="向右转"></button>
-    <img id="held" alt="" hidden>
+    <span id="held" aria-hidden="true" hidden><img alt=""></span>
     <aside id="inventory" aria-label="随身道具" hidden></aside>
     <section id="near" hidden aria-label="物品近景">
       <div class="prop" id="dial" hidden></div>
@@ -95,9 +95,16 @@
         <small>D-in　剩余免赔额 $200，结算单却计入了 $300。</small>
         <img src="assets/fineprint/lens.png" alt="" hidden>
       </article>
+      <div class="prop" id="postcard" hidden>
+        <textarea aria-label="明信片留言" maxlength="220" placeholder="写给以后的自己……"></textarea>
+        <address>To my future self<br>RaineyMisty &amp; Co.<br>Museum</address>
+        <img src="assets/hall/rain.svg" alt="雨云邮戳" hidden>
+        <small role="status"></small>
+      </div>
       <div class="prop" id="mailbox" hidden>
         <img src="assets/props/postbox.webp" alt="红色邮筒">
         <button id="slot" aria-label="查看投信口"></button>
+        <span role="status"></span>
       </div>
       <div id="tactics" class="prop" hidden role="group" aria-label="战术板">
         <img src="assets/gamecoach/slate.webp" alt="">
@@ -148,12 +155,6 @@
       </div>
       <div id="post" hidden>
         <div id="post-links"></div>
-        <div id="postcard" hidden>
-          <textarea aria-label="明信片留言" rows="4" maxlength="220" placeholder="写给以后的自己……"></textarea>
-          <img src="assets/hall/rain.svg" alt="雨云邮戳" width="56" hidden>
-          <button id="take-card">拿起明信片</button>
-          <small role="status"></small>
-        </div>
       </div>
       <div id="notes" hidden>
         <textarea aria-label="训练笔记" placeholder="写下这局想练习的事……" rows="5"></textarea>
@@ -175,8 +176,8 @@
     <form method="dialog"><button aria-label="关闭菜单" autofocus>×</button></form>
     <h1 id="menu-title"><small>RaineyMisty</small>Museum</h1>
     <nav aria-label="选择作品">
-      <button aria-controls="room" aria-current="page"><img src="assets/gamecoach/monitor.png" alt="">GameCoach</button>
-      <button aria-controls="fineprint"><img src="assets/fineprint/calculator.png" alt="">Fineprint</button>
+      <button aria-controls="room" aria-current="page"><img src="assets/props/monitor.webp" alt="">GameCoach</button>
+      <button aria-controls="fineprint"><img src="assets/props/calculator.webp" alt="">Fineprint</button>
       <button aria-controls="hall"><img src="assets/props/postbox.webp" alt="">Hall</button>
     </nav>
     <nav aria-label="跨站导航">
