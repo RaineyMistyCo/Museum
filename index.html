@@ -18,10 +18,12 @@
   <link rel="stylesheet" href="layout/hall.css?v=keepsake1">
   <link rel="preload" as="image" href="assets/hall/wall.webp">
   <link rel="stylesheet" href="layout/closeups.css?v=keepsake1">
+  <link rel="stylesheet" href="layout/dusk.css">
+  <script defer src="dusk.js"></script>
   <script defer src="post-office.js?v=2"></script>
   <script defer src="hall.js?v=keepsake1"></script>
   <script defer src="closeups.js?v=keepsake1"></script>
-  <script defer src="gamecoach.js?v=island1"></script>
+  <script defer src="gamecoach.js?v=dusk1"></script>
 </head>
 <body>
   <main>
@@ -89,6 +91,79 @@
       <button id="h-drawer0"><img src="assets/props/postal0.webp" alt="抽屉 0"></button>
       <button id="h-drawer1"><img src="assets/props/postal1.webp" alt="抽屉 1"></button>
       <button id="h-drawer2"><img src="assets/props/postal2.webp" alt="抽屉 2"></button>
+    </section>
+    <section class="scene" id="dusk" hidden aria-label="After Hours">
+      <button id="sconce" aria-label="全馆灯光" aria-pressed="true">
+        <img src="assets/dusk/lamp.webp" alt="">
+        <svg viewBox="0 0 80 200" aria-hidden="true">
+          <path d="M65 75V187" stroke="#130f0b" stroke-width="5"/>
+          <path d="M65 75V187" stroke="#f4cf86" stroke-width="3" stroke-dasharray="3 2"/>
+          <ellipse cx="65" cy="185" rx="4" ry="9" fill="#dfb567" stroke="#170f08" stroke-width="2"/>
+        </svg>
+      </button>
+      <div id="hours"><span>OPEN</span></div>
+      <div id="pear"><img src="assets/dusk/pear.webp" alt="梨的静物画"></div>
+      <div id="moth"><img src="assets/dusk/moth.webp" alt="飞蛾标本"></div>
+      <img id="marble" src="assets/dusk/bust.webp" alt="石膏像">
+      <img id="dusk-bench" src="assets/dusk/bench.webp" alt="长椅">
+      <img id="quill" src="assets/dusk/feather.webp" alt="黑羽毛">
+      <button id="lake" aria-label="打开画中的鸟笼" aria-expanded="false">
+        <svg viewBox="0 0 430 404" aria-hidden="true">
+          <defs>
+            <linearGradient id="brass">
+              <stop stop-color="#a46d32"/><stop offset=".42" stop-color="#ffdc86"/>
+              <stop offset=".76" stop-color="#bd822d"/><stop offset="1" stop-color="#ffe299"/>
+            </linearGradient>
+            <clipPath id="canvas"><rect x="31" y="33" width="368" height="338"/></clipPath>
+            <radialGradient id="waterlight">
+              <stop stop-color="#ffdfa1" stop-opacity=".9"/>
+              <stop offset="1" stop-color="#f8d698" stop-opacity="0"/>
+            </radialGradient>
+            <path id="ribs" d="M116 273V146A62 55 0 0 1 240 146V273 M128 273V146C128 73 228 73 228 146V273 M142 273V146C142 73 214 73 214 146V273 M157 273V146C157 73 199 73 199 146V273 M178 91V273"/>
+            <g id="gate" fill="url(#brass)" stroke="#201408" stroke-width="2">
+              <path fill-rule="evenodd" d="M149 168h58v77h-58z M155 174v65h46v-65z"/>
+              <path d="M165 174h4v65h-4z M187 174h4v65h-4z"/>
+              <circle cx="152" cy="206" r="4"/>
+            </g>
+            <g id="cage" stroke="#1c140c" stroke-width="2" fill="url(#brass)">
+              <circle cx="178" cy="60" r="11" fill="none" stroke-width="7"/>
+              <circle cx="178" cy="60" r="11" fill="none" stroke="#e4b657" stroke-width="3"/>
+              <path d="M175 66h6v17l11 8h-28l11-8z"/>
+              <circle cx="178" cy="79" r="6"/>
+              <rect x="144" y="223" width="68" height="7" rx="3"/>
+              <g fill="none" stroke-linecap="round" mask="url(#hatch)">
+                <use href="#ribs" stroke-width="5"/>
+                <use href="#ribs" stroke="url(#brass)" stroke-width="2"/>
+              </g>
+              <path d="M114 141Q178 137 242 141V157H114Z M114 254Q178 258 242 254L245 275H111Z"/>
+              <path d="M114 144H242M114 154H242M112 271H244" fill="none"/>
+              <path d="M120 149H239M119 264H241" stroke="#513216" stroke-width="6" stroke-linecap="round" stroke-dasharray=".2 10"/>
+              <path d="M120 149H239M119 264H241" stroke="#ecc16d" stroke-linecap="round" stroke-dasharray=".2 10"/>
+              <path d="M114 275h12l-4 9h-6z M230 275h12l-3 9h-6z"/>
+              <use href="#gate" class="gate"/>
+            </g>
+            <mask id="hatch" maskUnits="userSpaceOnUse" x="100" y="80" width="160" height="200">
+              <rect x="100" y="80" width="160" height="200" fill="white"/>
+              <rect x="149" y="168" width="58" height="77" fill="black"/>
+            </mask>
+          </defs>
+          <g clip-path="url(#canvas)">
+            <image href="assets/dusk/day.webp" x="30" y="32" width="370" height="340" preserveAspectRatio="none"/>
+            <image class="moon" href="assets/dusk/night.webp" x="30" y="32" width="370" height="340" preserveAspectRatio="none"/>
+            <use href="#cage" transform="translate(0 568) scale(1 -1)" opacity=".54"/>
+            <g class="shadow-bird">
+              <ellipse cx="178" cy="334" rx="73" ry="43" fill="url(#waterlight)"/>
+              <path d="M130 319h30m15 0h42m-91 12h94m-85 11h97m-93 10h60m-44 6h55" stroke="#ffe0a3" opacity=".55" stroke-width="2"/>
+              <image href="assets/dusk/bird.webp" x="143" y="302" width="73" height="57"/>
+            </g>
+            <image class="captive" href="assets/dusk/bird.webp" x="146" y="172" width="66" height="54"/>
+            <use href="#cage"/>
+          </g>
+          <image href="assets/dusk/frame.webp" width="430" height="404"/>
+        </svg>
+      </button>
+      <button id="blackbird" aria-label="让黑鸟回到画里" hidden><img src="assets/dusk/bird.webp" alt=""></button>
+      <img id="flying" src="assets/dusk/flight.webp" alt="" hidden>
     </section>
     </div>
     <div class="guides" aria-hidden="true"></div>
@@ -197,6 +272,7 @@
       <button aria-controls="room"><img src="assets/props/monitor.webp" alt="">GameCoach</button>
       <button aria-controls="fineprint"><img src="assets/props/calculator.webp" alt="">Fineprint</button>
       <button aria-controls="hall"><img src="assets/props/postbox.webp" alt="">Hall</button>
+      <button aria-controls="dusk"><img src="assets/dusk/bird.webp" alt="">After Hours</button>
     </nav>
     <button id="reset-locks" hidden>重置柜锁和钥匙</button>
     <nav aria-label="跨站导航">

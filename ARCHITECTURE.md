@@ -4,7 +4,9 @@
 
 ## 墙面与部件
 
-- 默认显示 Museum。点击湖心岛画作进入 GameCoach，点击铜牌查看 Museum 介绍。左右箭头、方向键与触屏滑动在 Museum、GameCoach、Fineprint 和 Hall 之间循环。右上角菜单可直接选择作品或前往 Hall 和 Profile。
+- 默认显示 Museum。点击湖心岛画作进入 GameCoach，点击铜牌查看 Museum 介绍。左右箭头、方向键与触屏滑动按 Museum、GameCoach、Fineprint、Hall、After Hours 的顺序循环。右上角菜单可直接选择作品或前往 Hall 和 Profile。
+- After Hours 在首页左侧，可通过 index.html#dusk 直达。dusk.js 控制全馆壁灯、笼门与黑鸟。layout/dusk.css 在 main.night 上叠加统一夜色，换墙保留，刷新后默认亮灯。灯光与网址无关，墙纸保持不变。物品栏和站点认证位于遮罩外。
+- assets/dusk/ 中的日景和夜景共用画框。画内的鸟笼与倒影引用同一组 SVG，沿水面翻转。熄灯时黑鸟出现在倒影中，开着笼门重新亮灯就能放飞它。点长椅上的黑鸟可复原。
 - assets/museum/ 保存独立的画灯、湖心岛画作、铜牌、围绳、长椅、墙纸和木地板。layout/museum.css 让围绳底座对齐公共地板。gamecoach.html 直达 index.html#room。
 - assets/gamecoach/ 下的 14 个透明 PNG 从用户提供的插画提取，wall.webp 是补绘的背景。桌面遮挡处做了填补，连接线由 index.html 中的 SVG 绘制。
 - layout/parts.css 保留 GameCoach 的原图坐标，layout/gamecoach.css 控制交互。替换等比例素材无需改变坐标。

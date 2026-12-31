@@ -31,6 +31,7 @@ const live=process.argv.includes('--live');
       await shot(p,'powered-off');
       await p.click('#prev');
       await p.click('#prev');
+      await p.click('#prev');
       await p.waitForSelector('#hall:visible');
       await p.click('#h-box');
       await p.click('#slot');

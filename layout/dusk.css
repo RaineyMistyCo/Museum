@@ -1,0 +1,73 @@
+/* One layer covers the room and close-ups, below the controls and inventory. */
+main.night { isolation:isolate; }
+main.night::after {
+  content:"";
+  position:absolute;
+  inset:0;
+  z-index:2;
+  pointer-events:none;
+  background:radial-gradient(ellipse at 50% 45%,#06183159,#04122891 75%,#030d20b0);
+}
+main.night .arrow { z-index:3; }
+main.night .arrow img, main.night ~ #menu-toggle,
+main:has(#dusk:not([hidden])) .arrow img { filter:invert(.85); }
+main:has(#dusk:not([hidden])) {
+  --paper:url("../assets/dusk/paper.webp");
+  --boards:url("../assets/dusk/floor.webp");
+  --floor-size:auto 26.67dvh;
+}
+main:has(#dusk:not([hidden])) .backdrop {
+  background:#334854 var(--paper) center top / 17dvh 13.74dvh repeat;
+  background-blend-mode:screen;
+}
+#dusk > * {
+  position:absolute;
+  filter:drop-shadow(.08cqw .22cqw .12cqw #0d101455);
+}
+#dusk button { pointer-events:auto; }
+#dusk img:not([id]), #dusk svg { width:100%; display:block; }
+#dusk :is(#hours,#pear,#moth,#lake)::before {
+  content:"";
+  position:absolute;
+  width:56%; height:calc(1.53cqw + 4%);
+  left:22%; top:-1.53cqw;
+  background:url("../assets/dusk/wire.svg") center top / 100% 100% no-repeat;
+  z-index:-1;
+}
+#sconce { --x:476; --y:267; --w:55; }
+#sconce svg { position:absolute; top:0; left:0; z-index:-1; }
+#sconce::before { content:""; position:absolute; inset:-12% -35% -32%; }
+#sconce::after {
+  content:""; position:absolute; inset:-84% -158% auto; aspect-ratio:1;
+  background:radial-gradient(#fff6c9aa, #ffcb6a36 33%, transparent 69%);
+  pointer-events:none;
+}
+.night #sconce::after { display:none; }
+.night #sconce img { filter:grayscale(.72) brightness(.75); }
+#hours { --x:451; --y:432; --w:105; }
+#hours span {
+  display:grid; place-items:center; aspect-ratio:2.52;
+  font:bold 1.02cqw Georgia,serif; letter-spacing:.08em;
+  color:#24170e; background:linear-gradient(120deg,#dbad6f,#ffeac0,#deb976);
+  border:.11cqw solid #1f1309; border-radius:.25cqw;
+  box-shadow:inset 0 0 0 .14cqw #e9c790,inset 0 0 0 .21cqw #745129;
+}
+#pear { --x:588; --y:279; --w:104; }
+#moth { --x:1026; --y:277; --w:110; }
+#dusk #moth::before { height:2.1cqw; }
+#marble { --x:1106; --y:447; --w:115; }
+#dusk-bench { --x:623; --y:601; --w:430; }
+#quill { --x:778; --y:593; --w:51; }
+#lake { --x:704; --y:206; --w:308; padding-top:1.53cqw; }
+#dusk #lake::before { top:0; width:36%; left:32%; height:2.3cqw; }
+#lake .moon, #lake .shadow-bird, .night #lake .captive,
+#dusk.free #lake :is(.captive,.shadow-bird) { visibility:hidden; }
+.night #lake :is(.moon,.shadow-bird) { visibility:visible; }
+.night #lake .moon { filter:brightness(1.47); }
+#lake .shadow-bird image { filter:brightness(.48); }
+#blackbird { --x:817; --y:550; --w:76; transform:scaleX(-1); }
+#blackbird::before { content:""; position:absolute; inset:-12%; }
+#flying { --x:795; --y:340; --w:78; pointer-events:none; }
+@media (hover:hover) {
+  #dusk button:hover { filter:brightness(1.09) drop-shadow(0 .22cqw .12cqw #0d101455); }
+}

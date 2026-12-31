@@ -105,7 +105,7 @@
     const cover = next.id === 'museum';
     document.title = (cover ? '' : next.getAttribute('aria-label') + ' · ') + 'RaineyMisty Museum';
     hallPost.visit(next);
-    const folder = next === room || cover ? 'gamecoach' : next.id;
+    const folder = next === room || cover || next.id === 'dusk' ? 'gamecoach' : next.id;
     $('#prev img').src = 'assets/' + folder + (folder === 'gamecoach' ? '/prev.png' : '/left.png');
     $('#next img').src = 'assets/' + folder + (folder === 'gamecoach' ? '/next.png' : '/right.png');
     if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
