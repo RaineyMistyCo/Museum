@@ -9,17 +9,6 @@ function createTown() {
   const museum = $('#enter-museum');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const painting = $('#painted-town');
-  // A locally launched Edge window can also pin the Windows cursor itself.
-  // No server, extension or communication with other browser windows.
-  const session = new URLSearchParams(location.search).get('scopeHost');
-  const desktop = location.protocol==='file:' && /^[a-f0-9]{16}$/.test(session);
-  const title = document.title;
-  const hostTitle = title + ' [' + session + ']';
-  let rawLock = false;
-  if (desktop) {
-    document.title = hostTitle;
-    setTimeout(()=>{ if (document.title===hostTitle) document.title=title; },5000);
-  }
   let zoom;
   let x, y, reachX, reachY, gain, previous, looking = false;
   let drag, dragged, locked = false;
@@ -88,24 +77,12 @@ function createTown() {
     if (pointerType==='mouse') requestLock();
   }
   async function requestLock() {
-    rawLock = false;
     lens.classList.remove('drag-only');
     if (!lens.requestPointerLock) {
       lens.classList.add('drag-only');
       return;
     }
     try {
-      if (desktop) {
-        // Raw deltas still arrive when the system cursor cannot move a pixel.
-        rawLock = true;
-        try {
-          await lens.requestPointerLock({unadjustedMovement:true});
-          return;
-        } catch (error) {
-          rawLock = false;
-          if (!looking || error.name!=='NotSupportedError') throw error;
-        }
-      }
       // Chromium skips cursor recentering in unadjusted mode. Use the standard
       // lock so an absolute input device can keep moving past the inventory edge.
       await lens.requestPointerLock();
@@ -126,8 +103,6 @@ function createTown() {
     if (!looking) return;
     const outside = commit && museumView();
     looking = false;
-    if (desktop) document.title=title;
-    rawLock=false;
     locked = false;
     drag = null;
     lens.classList.remove('drag-only');
@@ -169,7 +144,6 @@ function createTown() {
     if (document.pointerLockElement===lens) {
       if (!looking) return document.exitPointerLock();
       locked = true;
-      if (desktop && rawLock) document.title=hostTitle+' Scope';
       drag = null;
       lens.classList.remove('drag-only');
     } else if (locked) lower(false);
@@ -216,7 +190,6 @@ function createTown() {
     lower();
   };
   window.addEventListener('blur',()=>{ if (looking) lower(false); });
-  window.addEventListener('pagehide',()=>{ if (looking) lower(false); });
   window.addEventListener('resize',()=>{
     if (!looking) return;
     measureWall();
