@@ -218,6 +218,19 @@ async function checkClosing(page) {
         return [img.naturalWidth,img.naturalHeight];
       }),[5451,2598]);
       if (process.argv[2]) await page.screenshot({path:process.argv[2]+'/lake-dome'+width+'.png'});
+      async function reloadOutside(step=null,facing=null) {
+        if (width!==390 && width!==1440) return;
+        const props=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('museum.props.v1')));
+        const saved=await props();
+        assert(saved.assembled);
+        await page.reload();
+        assert(await page.isVisible('#town'));
+        assert.equal(await page.getAttribute('#town','data-step'),step);
+        assert.equal(await page.getAttribute('#town','data-facing'),facing);
+        assert(await page.evaluate(()=>document.querySelector('main').inert));
+        assert.deepEqual(await props(),saved);
+      }
+      await reloadOutside();
       const landscape=await page.locator('.vista img').boundingBox();
       assert(Math.abs(landscape.height-Math.min(width,height)*.96)<1);
       assert.equal(await page.getAttribute('.vista img','src'),'assets/museum/lake-dome-hd.webp');
@@ -230,12 +243,14 @@ async function checkClosing(page) {
       assert(!await page.isVisible('#town-back'));
       await click('#enter-museum');
       assert.equal(await page.getAttribute('#town','data-step'),'court');
+      await reloadOutside('court');
       const court = await page.locator('#enter-museum').boundingBox();
       if (height>width) assert(court.width<width && court.width>width*.9,'Both wings fit on a phone');
       assert(court.height>Math.min(width,height)*.5 && court.y>0 && court.y+court.height<height);
       if (process.argv[2]) await page.screenshot({path:process.argv[2]+'/court-front'+width+'.png'});
       await click('#court-left');
       assert.equal(await page.getAttribute('#town','data-facing'),'left');
+      await reloadOutside('court','left');
       await checkDetail('left');
       if (process.argv[2]) await page.screenshot({path:process.argv[2]+'/court-left'+width+'.png'});
       assert(!await page.isVisible('#enter-museum'));
@@ -243,6 +258,7 @@ async function checkClosing(page) {
       assert(await page.isVisible('#enter-museum'));
       await page.keyboard.press('ArrowRight');
       assert.equal(await page.getAttribute('#town','data-facing'),'right');
+      await reloadOutside('court','right');
       await checkDetail('right');
       if (process.argv[2]) await page.screenshot({path:process.argv[2]+'/court-right'+width+'.png'});
       await page.keyboard.press('ArrowLeft');
@@ -253,6 +269,7 @@ async function checkClosing(page) {
       await page.keyboard.press('ArrowDown');
       assert.equal(await page.getAttribute('#town','data-step'),'court');
       await click('#enter-museum');
+      await reloadOutside('door');
       await checkDetail('threshold');
       if (process.argv[2]) await page.screenshot({path:process.argv[2]+'/hd-door'+width+'.png'});
       const gate = await page.locator('#enter-museum').boundingBox();
@@ -262,6 +279,7 @@ async function checkClosing(page) {
       await page.mouse.click(gate.x-20,height/2);
       assert.equal(await page.getAttribute('#town','data-step'),'door');
       await click('#enter-museum');
+      await reloadOutside('open');
       assert.equal(await page.getAttribute('#town','data-step'),'open');
       assert.equal(await page.getAttribute('#painted-town','src'),'assets/museum/lake-dome.webp');
       await click('#town-back');
@@ -277,6 +295,7 @@ async function checkClosing(page) {
       assert(await page.isVisible('#town'));
       await click('#enter-museum');
       assert(!await page.isVisible('#town'));
+      assert.equal(await page.evaluate(()=>history.state?.museumOutside),undefined);
       assert.equal(await page.getAttribute('#town','data-step'),null);
       assert(!(await page.evaluate(()=>document.querySelector('main').inert)));
       assert(await page.isVisible('#museum'));

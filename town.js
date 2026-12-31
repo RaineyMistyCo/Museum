@@ -178,6 +178,9 @@ function createTown() {
     if (!blink) shutter.hidden = true;
     main.classList.remove('looking');
     if (!outside) return previous?.focus({preventScroll:true});
+    showOutside('lake');
+  }
+  function enterOutside() {
     main.inert = true;
     town.hidden = false;
     new Image().src = 'assets/museum/lakeside-panorama.webp';
@@ -186,7 +189,6 @@ function createTown() {
       new Image().src = 'assets/museum/court-sky.webp';
       new Image().src = 'assets/museum/court-paving.webp';
     }
-    if (!blink) museum.focus({preventScroll:true});
   }
   // Both views use the same painting scale. Align the actual rendered centre
   // before closing the lids, then reveal the lake only after the cut.
@@ -231,18 +233,41 @@ function createTown() {
     }
     if (!town.hidden) museum.focus({preventScroll:true});
   }
-  function face(direction) {
-    const court = town.dataset.step === 'court';
-    back.hidden = !town.dataset.step;
-    left.hidden = !court || direction === 'left';
-    right.hidden = !court || direction === 'right';
-    museum.hidden = !!direction;
-    if (direction) town.dataset.facing = direction;
-    else delete town.dataset.facing;
-    if (court) (direction === 'left' ? right : direction === 'right' ? left : museum).focus({preventScroll:true});
+  // Keep the view on this history entry, separate from the inventory save.
+  function rememberOutside(view) {
+    const state = {...history.state};
+    if (view) state.museumOutside = view;
+    else delete state.museumOutside;
+    try { history.replaceState(state,''); } catch {}
   }
-  left.onclick = () => face(town.dataset.facing ? null : 'left');
-  right.onclick = () => face(town.dataset.facing ? null : 'right');
+  function restoreOutside() {
+    const view = history.state?.museumOutside;
+    if (!['lake','court','left','right','door','open'].includes(view)) return false;
+    showOutside(view);
+    return true;
+  }
+  function showOutside(view) {
+    if (town.hidden) enterOutside();
+    const facing = view === 'left' || view === 'right';
+    const step = facing ? 'court' : view;
+    if (view === 'open') displayPainting(landscape);
+    else if (town.dataset.step === 'open') restorePainting();
+    if (step === 'lake') delete town.dataset.step;
+    else town.dataset.step = step;
+    if (facing) town.dataset.facing = view;
+    else delete town.dataset.facing;
+    back.hidden = step === 'lake';
+    left.hidden = step !== 'court' || view === 'left';
+    right.hidden = step !== 'court' || view === 'right';
+    museum.hidden = facing;
+    museum.setAttribute('aria-label', {
+      lake:'走近博物馆', court:'走到门前', door:'打开双门', open:'走进大厅'
+    }[step]);
+    rememberOutside(view);
+    if (!blink) (view === 'left' ? right : view === 'right' ? left : museum).focus({preventScroll:true});
+  }
+  left.onclick = () => showOutside(town.dataset.facing ? 'court' : 'left');
+  right.onclick = () => showOutside(town.dataset.facing ? 'court' : 'right');
   function returnInside(throughDoor = false) {
     if (throughDoor) {
       daylight = landscape;
@@ -252,30 +277,19 @@ function createTown() {
     } else restorePainting();
     town.hidden = true;
     delete town.dataset.step;
-    face(null);
-    museum.setAttribute('aria-label','走近博物馆');
+    delete town.dataset.facing;
+    rememberOutside(null);
     main.inert = false;
     previous?.focus({preventScroll:true});
   }
   back.onclick = () => {
     const step = town.dataset.step;
-    if (!step) return;
-    if (step === 'open') restorePainting();
-    if (step === 'court') {
-      delete town.dataset.step;
-    } else town.dataset.step = step === 'open' ? 'door' : 'court';
-    museum.setAttribute('aria-label',step === 'court' ? '走近博物馆' : step === 'door' ? '走到门前' : '打开双门');
-    face(null);
-    museum.focus({preventScroll:true});
+    if (step) showOutside(step === 'open' ? 'door' : step === 'door' ? 'court' : 'lake');
   };
   museum.onclick = () => {
-    if (town.dataset.step === 'open') return returnInside(true);
     const step = town.dataset.step;
-    // Preview the actual lake through the doorway, commit only on entry.
-    if (step === 'door') displayPainting(landscape);
-    town.dataset.step = !step ? 'court' : step === 'court' ? 'door' : 'open';
-    museum.setAttribute('aria-label', !step ? '走到门前' : step === 'court' ? '打开双门' : '走进大厅');
-    face(null);
+    if (step === 'open') return returnInside(true);
+    showOutside(!step ? 'court' : step === 'court' ? 'door' : 'open');
   };
   document.addEventListener('pointerlockchange',()=>{
     if (document.pointerLockElement===lens) {
@@ -367,5 +381,5 @@ function createTown() {
     e.preventDefault();
     e.stopImmediatePropagation();
   });
-  return { look, visitWall, restorePainting, get active() { return looking || !town.hidden; } };
+  return { look, restoreOutside, visitWall, restorePainting, get active() { return looking || !town.hidden; } };
 }

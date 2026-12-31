@@ -116,7 +116,7 @@
         {duration:300,easing:'ease-out'});
     }
   }
-  const entry = walls.findIndex(wall => '#' + wall.id === location.hash);
+  const entry = town.restoreOutside() ? 0 : walls.findIndex(wall => '#' + wall.id === location.hash);
   let seenMuseum = entry <= 0;
   if (entry > 0) turn(entry);
   else hallPost.visit(walls[0]);
