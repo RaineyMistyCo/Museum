@@ -15,14 +15,15 @@
   <link rel="preload" as="image" href="assets/fineprint/wall.webp">
   <link rel="preload" as="image" href="assets/fineprint/chain.png">
   <link rel="stylesheet" href="layout/fineprint.css?v=keepsake1">
-  <link rel="stylesheet" href="layout/hall.css?v=ink1">
+  <link rel="stylesheet" href="layout/hall.css?v=ink2">
+  <link rel="preload" as="image" href="assets/props/inkwell-full.webp">
   <link rel="preload" as="image" href="assets/hall/wall.webp">
   <link rel="stylesheet" href="layout/closeups.css?v=keepsake1">
-  <link rel="stylesheet" href="layout/dusk.css?v=ink1">
+  <link rel="stylesheet" href="layout/dusk.css?v=ink2">
   <script defer src="dusk.js?v=ink1"></script>
   <script defer src="post-office.js?v=2"></script>
   <script defer src="hall.js?v=keepsake1"></script>
-  <script defer src="closeups.js?v=ink1"></script>
+  <script defer src="closeups.js?v=ink2"></script>
   <script defer src="gamecoach.js?v=dusk1"></script>
 </head>
 <body>
@@ -96,8 +97,7 @@
       </button>
       <img id="h-desk" src="assets/props/postdesk.webp" alt="">
       <button id="inkwell" aria-label="墨水瓶" disabled>
-        <img src="assets/props/inkwell.webp" alt="">
-        <img class="pen" src="assets/props/pen.webp" alt="" hidden>
+        <img src="assets/props/inkwell.webp?v=2" alt="">
       </button>
       <button id="h-cards"><img src="assets/hall/cards.png" alt="名片"></button>
       <button id="h-card"><img src="assets/props/postcard.webp" alt="拾取明信片"></button>
@@ -125,6 +125,11 @@
         <img src="assets/dusk/bust.webp" alt="石膏像">
         <img class="sneeze" src="assets/props/sneeze.webp" alt="">
         <img class="tickle" src="assets/dusk/feather.webp" alt="">
+        <svg class="puff" viewBox="0 0 150 80" aria-hidden="true" fill="none" stroke="#f5e9cd" stroke-width="3" stroke-linecap="round">
+          <path d="M144 17Q112 4 72 12M135 23Q96 21 46 38M141 28Q113 36 87 61"/>
+          <path d="M57 15l-11 3M33 43l-12 6M80 67l-5 5"/>
+          <circle cx="20" cy="22" r="2"/><circle cx="56" cy="63" r="2"/>
+        </svg>
         <button id="nose" aria-label="雕像的鼻子" disabled></button>
       </div>
       <img id="dusk-bench" src="assets/dusk/bench.webp" alt="长椅">

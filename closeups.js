@@ -24,7 +24,6 @@ function createCloseups(inspect, post, chime) {
     arrows: [0,1].map(i=>Number.isInteger(saved?.arrows?.[i]) ? saved.arrows[i]%12 : [10,0][i]),
     stamped: Boolean(saved?.stamped),
     moved: Boolean(saved?.moved),
-    inked: Boolean(saved?.inked),
     unlocked: ['key','silver'].filter(id=>saved?.unlocked?.includes?.(id)),
     locations: {},
     mail: Array.isArray(saved?.mail) && saved.mail.length===9 &&
@@ -54,11 +53,10 @@ function createCloseups(inspect, post, chime) {
   function render() {
     bag.replaceChildren();
     const dipped = state.locations.feather === 'inkwell';
-    ink.querySelector('.pen').hidden = !dipped;
+    ink.classList.toggle('full',dipped);
+    ink.querySelector('img').src = dipped ? 'assets/props/inkwell-full.webp' : 'assets/props/inkwell.webp?v=2';
     ink.disabled = !dipped && hand !== 'feather';
-    ink.setAttribute('aria-label', dipped ? '取出羽毛笔' : '墨水瓶');
-    icons.feather.src = state.inked ? 'assets/props/pen.webp' : 'assets/dusk/feather.webp';
-    icons.feather.alt = state.inked ? '羽毛笔' : '黑羽毛';
+    ink.setAttribute('aria-label', dipped ? '取出黑羽毛' : '墨水瓶');
     if (state.locations.feather) {
       feather.hidden = true;
       $('#dusk').classList.add('collected');
@@ -129,6 +127,7 @@ function createCloseups(inspect, post, chime) {
       icons[id]=img;
     }
     icons.feather = feather.querySelector('img').cloneNode();
+    icons.feather.alt = '黑羽毛';
     feather.onclick = () => pickup('feather');
     ink.onclick = () => {
       if (state.locations.feather==='inkwell') pickup('feather');
@@ -264,7 +263,6 @@ function createCloseups(inspect, post, chime) {
     if (target && target!==slot) {
       if (target.matches('#files .door')) target.click();
       else if (target.id==='postcard' && hand==='h-stamp') stampCard();
-      else if (target.id==='postcard' && hand==='feather' && state.inked) writeCard();
       else if (target.dataset.place) interact(target.dataset.place);
       else if (!use(target.dataset.item || target.id) && items.includes(target.id)) interact(target.id);
     }
@@ -276,14 +274,9 @@ function createCloseups(inspect, post, chime) {
   function use(id) {
     if (!hand) return false;
     const target = hand + ':' + id;
-    if (target==='feather:h-card' && state.inked) {
-      writeCard();
-      return true;
-    }
     const action = {
       'feather:nose': sneeze,
       'feather:inkwell': () => {
-        state.inked=true;
         state.locations.feather='inkwell';
         render();
       },
@@ -324,16 +317,7 @@ function createCloseups(inspect, post, chime) {
     }
     statue.classList.add('moved');
   }
-  function writeCard() {
-    release();
-    if (current!==$('#postcard')) editCard();
-    $('#postcard textarea').focus();
-  }
   document.querySelector('main').addEventListener('click', e => {
-    if (hand==='feather' && state.inked && e.target.closest('#postcard')) {
-      writeCard();
-      return;
-    }
     if (hand==='h-stamp' && e.target.closest('#postcard')) {
       e.preventDefault();
       e.stopPropagation();

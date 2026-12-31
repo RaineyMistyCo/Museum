@@ -7,7 +7,7 @@
 - 默认显示 Museum。点击湖心岛画作进入 GameCoach，点击铜牌查看 Museum 介绍。左右箭头、方向键与触屏滑动按 Museum、GameCoach、Fineprint、Hall、After Hours 的顺序循环。右上角菜单可直接选择作品或前往 Hall 和 Profile。
 - After Hours 在首页左侧，可通过 index.html#dusk 直达。dusk.js 控制全馆壁灯、笼门与黑鸟。layout/dusk.css 在 main.night 上叠加统一夜色，换墙保留，刷新后默认亮灯。灯光与网址无关，墙纸保持不变。物品栏和站点认证位于遮罩外。
 - 点击画框可凑近，远近景共用 assets/dusk/frame-detail.webp 和同一幅画，只有侧门能切换开合。鸟笼和栖鸟的倒影沿水面翻转。夜晚且侧门打开时，黑鸟从横杆飞出，羽毛同时脱落并飘到长椅上。亮灯复原鸟笼，已拾取的羽毛保留且不会重复掉落。夜间 GameCoach 的屏幕和指示灯跟随主机电源，屏幕发光范围由玻璃轮廓裁切。
-- 黑羽毛和蘸墨后的羽毛笔共用道具编号 feather。选中后点雕像鼻子可让雕像打喷嚏并向右移动。选中羽毛点 Hall 的墨水瓶即可插笔，再点一次取出，点明信片进入书写。道具位置、蘸墨状态和雕像位置随其他道具保存在本机。
+- 黑羽毛始终是同一个道具 feather。玩家拿羽毛碰到雕像鼻子后，羽毛在鼻尖轻扫三次，雕像打喷嚏并向右滑停。Hall 的墨水瓶根据羽毛所在位置切换空瓶与插有黑羽毛的整幅插画，点击可取回原羽毛。道具位置和雕像位置随其他道具保存在本机。
 - assets/museum/ 保存独立的画灯、湖心岛画作、铜牌、围绳、长椅、墙纸和木地板。layout/museum.css 让围绳底座对齐公共地板。gamecoach.html 直达 index.html#room。
 - assets/gamecoach/ 下的 14 个透明 PNG 从用户提供的插画提取，wall.webp 是补绘的背景。桌面遮挡处做了填补，连接线由 index.html 中的 SVG 绘制。
 - layout/parts.css 保留 GameCoach 的原图坐标，layout/gamecoach.css 控制交互。替换等比例素材无需改变坐标。
