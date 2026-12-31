@@ -6,7 +6,8 @@
   <meta name="theme-color" content="#713539">
   <title>RaineyMisty Museum</title>
   <link rel="preload" as="image" href="assets/museum/island-lake.webp">
-  <link rel="stylesheet" href="layout/town.css?v=9">
+  <link rel="preload" as="image" href="assets/town/paving.webp">
+  <link rel="stylesheet" href="layout/town.css?v=10">
   <link rel="preload" as="image" href="assets/museum/wall.webp">
   <link rel="preload" as="image" href="assets/museum/floor.webp">
   <link rel="stylesheet" href="layout/museum.css?v=island3">
@@ -24,7 +25,7 @@
   <script defer src="dusk.js?v=escape1"></script>
   <script defer src="post-office.js?v=2"></script>
   <script defer src="hall.js?v=keepsake1"></script>
-  <script defer src="town.js?v=10"></script>
+  <script defer src="town.js?v=11"></script>
   <script defer src="closeups.js?v=scope4"></script>
   <script defer src="gamecoach.js?v=gallery2"></script>
 </head>
@@ -292,6 +293,8 @@
       </div>
     </div>
     <button id="enter-museum" aria-label="走近博物馆"></button>
+    <button class="arrow" id="court-left" hidden><img src="assets/gamecoach/prev.png" alt="向左看"></button>
+    <button class="arrow" id="court-right" hidden><img src="assets/gamecoach/next.png" alt="向右看"></button>
   </section>
 
   <dialog aria-labelledby="title">

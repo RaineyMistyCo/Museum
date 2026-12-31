@@ -7,6 +7,7 @@ function createTown() {
   const panorama = town.querySelector('.panorama');
   const vista = town.querySelector('.vista img');
   const museum = $('#enter-museum');
+  const left = $('#court-left'), right = $('#court-right');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const painting = $('#painted-town');
   let zoom;
@@ -125,10 +126,22 @@ function createTown() {
       {transform:'none'}
     ],{duration:680,easing:'cubic-bezier(.4,0,.2,1)'});
   }
+  function face(direction) {
+    const court = town.dataset.step === 'court';
+    left.hidden = !court || direction === 'left';
+    right.hidden = !court || direction === 'right';
+    museum.hidden = !!direction;
+    if (direction) town.dataset.facing = direction;
+    else delete town.dataset.facing;
+    if (court) (direction === 'left' ? right : direction === 'right' ? left : museum).focus({preventScroll:true});
+  }
+  left.onclick = () => face(town.dataset.facing ? null : 'left');
+  right.onclick = () => face(town.dataset.facing ? null : 'right');
   function returnInside() {
     panorama.getAnimations().forEach(animation=>animation.cancel());
     town.hidden = true;
     delete town.dataset.step;
+    face(null);
     museum.setAttribute('aria-label','走近博物馆');
     main.inert = false;
     previous?.focus({preventScroll:true});
@@ -136,9 +149,10 @@ function createTown() {
   museum.onclick = () => {
     if (town.dataset.step === 'open') return returnInside();
     panorama.getAnimations().forEach(animation=>animation.cancel());
-    const opening = town.dataset.step === 'door';
-    town.dataset.step = opening ? 'open' : 'door';
-    museum.setAttribute('aria-label', opening ? '走进大厅' : '打开双门');
+    const step = town.dataset.step;
+    town.dataset.step = !step ? 'court' : step === 'court' ? 'door' : 'open';
+    museum.setAttribute('aria-label', !step ? '走到门前' : step === 'court' ? '打开双门' : '走进大厅');
+    face(null);
   };
   document.addEventListener('pointerlockchange',()=>{
     if (document.pointerLockElement===lens) {
@@ -208,6 +222,10 @@ function createTown() {
       const arrows={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowRight:[1,0],ArrowLeft:[-1,0]};
       if (arrows[e.key]) pan(...arrows[e.key].map(v=>v*Math.min(innerWidth,innerHeight)*.07));
       else if (e.key==='Enter' || e.key===' ') lower();
+      else return;
+    } else if (town.dataset.step === 'court' && !e.altKey && !e.metaKey && !e.ctrlKey) {
+      if (e.key === 'ArrowLeft' && !left.hidden) left.click();
+      else if (e.key === 'ArrowRight' && !right.hidden) right.click();
       else return;
     } else return;
     e.preventDefault();

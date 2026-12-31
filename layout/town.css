@@ -111,6 +111,8 @@ body:has(#town:not([hidden])) #menu-toggle { visibility:hidden; }
 #enter-museum {
   position:absolute; left:50%; translate:-50% 0; top:calc(50% - 19.3vmin);
   width:61vmin; height:33.6vmin;
+}
+#town:not([data-step]) #enter-museum, #town[data-step=court] #enter-museum {
   clip-path:polygon(50% 0,79% 20%,79% 27%,100% 35%,100% 76%,80% 76%,82% 100%,18% 100%,20% 76%,0 76%,0 35%,21% 27%,21% 20%);
 }
 /* Each stop is a still. One source pixel at the doorway scale. The original
@@ -126,11 +128,41 @@ body:has(#town:not([hidden])) #menu-toggle { visibility:hidden; }
 #town[data-step] .panorama {
   background:var(--facade) calc(50% + .5 * var(--unit)) calc(50% - 34 * var(--unit)) / var(--size) no-repeat;
 }
-#town[data-step] #enter-museum {
+#town:is([data-step=door],[data-step=open]) #enter-museum {
   top:50%; translate:-50% -50%;
   width:calc(32 * var(--unit)); height:calc(74 * var(--unit));
   clip-path:polygon(0 0,100% 0,100% 85%,94% 90%,87% 92%,87% 100%,13% 100%,13% 92%,6% 90%,0 85%);
 }
+/* The steps end at y=558. Join the court here, above the waterline. */
+#town[data-step=court] {
+  --unit:min(calc(69dvh / 300),calc(100vw / 410));
+  --ground:min(80dvh,calc(50dvh + 150 * var(--unit)));
+  --center:908;
+  background:#efd3ae url("../assets/town/sky.webp") center top / auto 6vmin repeat;
+  background-blend-mode:luminosity;
+}
+#town[data-facing=left] { --center:440; }
+#town[data-facing=right] { --center:1456; }
+#town[data-step=court] .panorama {
+  background:none;
+}
+#town[data-step=court] .panorama::after {
+  content:""; position:absolute; inset:var(--ground) 0 0;
+  border-top:2px solid #483421;
+  background:url("../assets/town/paving.webp") center top / max(100%,145vmin) auto repeat-y;
+}
+#town[data-step=court] .panorama::before {
+  content:""; position:absolute; inset:0 0 auto; height:var(--ground);
+  background:var(--facade) clamp(calc(100vw - 1817 * var(--unit)),calc(50vw - var(--center) * var(--unit)),0px)
+    calc(var(--ground) - 574 * var(--unit)) / var(--size) no-repeat;
+}
+#town[data-step=court] #enter-museum {
+  top:calc(var(--ground) - 310 * var(--unit)); translate:-50% 0;
+  width:calc(550 * var(--unit)); height:calc(298 * var(--unit));
+}
+#town .arrow { top:calc(50% + var(--ground) / 2); }
+#court-left { left:0; }
+#court-right { right:0; }
 /* Leave the feet of the two columns in front of the bottom corners. */
 #town[data-step=open] .panorama {
   --x:calc(16 * var(--unit));
