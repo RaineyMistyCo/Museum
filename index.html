@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#713539">
   <title>RaineyMisty Museum</title>
   <link rel="preload" as="image" href="assets/town/square.webp">
-  <link rel="stylesheet" href="layout/town.css">
+  <link rel="stylesheet" href="layout/town.css?v=2">
   <link rel="preload" as="image" href="assets/museum/wall.webp">
   <link rel="preload" as="image" href="assets/museum/floor.webp">
   <link rel="stylesheet" href="layout/museum.css?v=island3">
@@ -19,13 +19,13 @@
   <link rel="stylesheet" href="layout/hall.css?v=ink2">
   <link rel="preload" as="image" href="assets/props/inkwell-full.webp">
   <link rel="preload" as="image" href="assets/hall/wall.webp">
-  <link rel="stylesheet" href="layout/closeups.css?v=keepsake1">
+  <link rel="stylesheet" href="layout/closeups.css?v=scope2">
   <link rel="stylesheet" href="layout/dusk.css?v=ink2">
   <script defer src="dusk.js?v=escape1"></script>
   <script defer src="post-office.js?v=2"></script>
   <script defer src="hall.js?v=keepsake1"></script>
-  <script defer src="town.js"></script>
-  <script defer src="closeups.js?v=scope1"></script>
+  <script defer src="town.js?v=2"></script>
+  <script defer src="closeups.js?v=scope2"></script>
   <script defer src="gamecoach.js?v=scope1"></script>
 </head>
 <body>
@@ -79,7 +79,7 @@
       <button id="counter-slip" aria-label="取核对单" hidden><img src="assets/props/slip.webp" alt="">$120</button>
       <img id="fp-grille" src="assets/props/grille.webp" alt="">
       <img id="fp-counter" src="assets/props/counter.webp" alt="">
-      <button id="fp-lens"><img src="assets/fineprint/lens.png" alt="拾取放大镜"></button>
+      <button id="fp-lens"><img src="assets/props/magnifier.webp" alt="拾取放大镜"></button>
       <button id="fp-eob"><img src="assets/props/eob.webp" alt="保险公司结算说明"></button>
       <button id="fp-bill"><img src="assets/props/bill.webp" alt="医院账单"></button>
       <button id="fp-calculator"><img src="assets/props/calculator.webp" alt="靠近打字机"></button>
@@ -123,7 +123,7 @@
       <div id="hours"><span>OPEN</span></div>
       <div id="pear"><img src="assets/dusk/pear.webp" alt="梨的静物画"></div>
       <div id="moth"><img src="assets/dusk/moth.webp" alt="飞蛾标本"></div>
-      <button id="hidden-scope" hidden><img src="assets/props/spyglass.svg" alt="拾取缺少物镜的望远镜"></button>
+      <button id="hidden-scope" hidden><img src="assets/props/spyglass.webp" alt="拾取缺少物镜的望远镜"></button>
       <div id="marble">
         <img src="assets/dusk/bust.webp" alt="石膏像">
         <img class="sneeze" src="assets/props/sneeze.webp" alt="">
@@ -212,24 +212,13 @@
     <aside id="inventory" aria-label="随身道具" hidden></aside>
     <section id="near" hidden aria-label="物品近景">
       <div class="prop" id="workbench" hidden>
-        <img src="assets/props/spyglass.svg" alt="前端缺了一片大镜片的望远镜">
+        <img src="assets/props/spyglass.webp" alt="前端缺了一片大镜片的望远镜">
         <button id="raise" aria-label="举起望远镜" hidden></button>
         <button id="socket" aria-label="安装放大镜的镜片"></button>
-        <button id="fitting" aria-label="从放大镜取下镜片" hidden>
-          <svg viewBox="0 0 200 115" aria-hidden="true">
-            <g stroke="#25180e" stroke-width="4">
-              <path d="M96 62L132 74 124 91 91 74Z" fill="#c29950"/>
-              <path d="M124 69L193 97Q201 109 185 113L117 87Z" fill="#67402b"/>
-              <path d="M129 73L122 88M187 96L180 110" stroke="#392517"/>
-              <ellipse cx="59" cy="50" rx="56" ry="43" fill="none" stroke-width="9"/>
-              <ellipse cx="59" cy="50" rx="56" ry="43" fill="none" stroke="#d6a555" stroke-width="5"/>
-              <g class="glass">
-                <ellipse cx="59" cy="50" rx="51" ry="38" fill="#91aca7"/>
-                <path d="M18 66L74 17 87 22 30 76Z M42 81L96 32 99 37 49 83Z" fill="#fff9d9" opacity=".5" stroke="none"/>
-              </g>
-            </g>
-          </svg>
-        </button>
+        <div id="fitting" hidden aria-hidden="true">
+          <img src="assets/props/magnifier-frame.webp" alt="">
+          <img class="glass" src="assets/props/objective.svg" alt="">
+        </div>
       </div>
       <div class="prop" id="lake-view" hidden aria-label="湖景画近景"></div>
       <div class="prop" id="dial" hidden></div>
@@ -240,7 +229,7 @@
         <p>年度免赔额　$1,000<br>已累计　$800<br>门诊费用　$25</p>
         <p>MRI 协议价　$1,000<br>扣除剩余免赔额后，个人负担 20%。</p>
         <small>D-in　剩余免赔额 $200，结算单却计入了 $300。</small>
-        <img src="assets/fineprint/lens.png" alt="" hidden>
+        <img src="assets/props/magnifier.webp" alt="" hidden>
       </article>
       <div class="prop" id="postcard" hidden>
         <button id="apply-stamp" aria-label="盖雨云邮戳"></button>

@@ -12,7 +12,7 @@ function createCloseups(inspect, post, chime, town) {
   const feather = $('#quill');
   const findScope = $('#hidden-scope');
   const bench = $('#workbench');
-  const assembled = () => state.locations['fp-lens'] === 'scope';
+  const fitting = $('#fitting');
   const items = ['book','fp-lens','h-stamp','h-passport','h-card'];
   const props = {
     winder:['发条钥匙',null], disk:['软盘','drawers-0-0'], gear:['齿轮','drawers-1-1'],
@@ -27,6 +27,8 @@ function createCloseups(inspect, post, chime, town) {
     arrows: [0,1].map(i=>Number.isInteger(saved?.arrows?.[i]) ? saved.arrows[i]%12 : [10,0][i]),
     stamped: Boolean(saved?.stamped),
     moved: Boolean(saved?.moved),
+    // Earlier saves stored the whole magnifier in the telescope.
+    assembled: Boolean(saved?.locations?.scope && (saved.assembled || saved.locations['fp-lens']==='scope')),
     unlocked: ['key','silver'].filter(id=>saved?.unlocked?.includes?.(id)),
     locations: {},
     mail: Array.isArray(saved?.mail) && saved.mail.length===9 &&
@@ -56,16 +58,19 @@ function createCloseups(inspect, post, chime, town) {
   function render() {
     bag.replaceChildren();
     findScope.hidden = !state.moved || Boolean(state.locations.scope);
-    const ready = assembled();
-    icons.scope.src = 'assets/props/spyglass.svg' + (ready ? '#ready' : '');
+    const ready = state.assembled;
+    icons['fp-lens'].src = ready ? 'assets/props/magnifier-frame.webp' : 'assets/props/magnifier.webp';
+    icons['fp-lens'].alt = ready ? '空放大镜框' : '放大镜';
+    const magnifier = $('#fp-lens img');
+    magnifier.src = icons['fp-lens'].src;
+    magnifier.alt = '拾取'+icons['fp-lens'].alt;
+    icons.scope.src = ready ? 'assets/props/spyglass-full.webp' : 'assets/props/spyglass.webp';
     icons.scope.alt = ready ? '使用望远镜' : '查看缺少镜片的望远镜';
     bench.querySelector('img').src = icons.scope.src;
     bench.querySelector('img').alt = icons.scope.alt;
     bench.classList.toggle('assembled',ready);
     $('#raise').hidden = !ready;
-    $('#fitting').hidden = !ready && state.locations['fp-lens']!=='bag';
-    $('#fitting').setAttribute('aria-label',ready ? '装回放大镜的镜片' : '从放大镜取下镜片');
-    $('#socket').setAttribute('aria-label',ready ? '拆下镜片' : '安装放大镜的镜片');
+    $('#socket').hidden = ready;
     const dipped = state.locations.feather === 'inkwell';
     ink.classList.toggle('full',dipped);
     ink.querySelector('img').src = dipped ? 'assets/props/inkwell-full.webp' : 'assets/props/inkwell.webp?v=2';
@@ -79,7 +84,6 @@ function createCloseups(inspect, post, chime, town) {
       if (items.includes(place)) button.hidden=true;
     }
     for(const [id,place] of Object.entries(state.locations)) {
-      if (place==='scope') { $('#fp-lens').hidden=true; continue; }
       if (place==='inkwell' || place==='bench') continue;
       const icon=icons[id].cloneNode();
       const original=items.includes(id) && place===id;
@@ -92,7 +96,6 @@ function createCloseups(inspect, post, chime, town) {
         slot.onclick=()=>{
           if (hand && use(id)) return;
           if (id==='scope') return viewScope(slot);
-          if (current===bench && id==='fp-lens') return fitLens();
           if (id==='h-card') return editCard();
           if (hand===id) return release();
           hold(id);
@@ -130,7 +133,7 @@ function createCloseups(inspect, post, chime, town) {
       spot.className='table-spot';
       const style=getComputedStyle(source);
       for(const name of ['--x','--y','--w']) spot.style.setProperty(name,style.getPropertyValue(name));
-      spot.style.aspectRatio={book:1.55,'h-card':2,'fp-lens':1.74,'h-stamp':.85,'h-passport':1.25}[id];
+      spot.style.aspectRatio={book:1.55,'h-card':2,'fp-lens':1.55,'h-stamp':.85,'h-passport':1.25}[id];
       source.after(spot);
       register(id,spot);
     }
@@ -158,10 +161,7 @@ function createCloseups(inspect, post, chime, town) {
       if (id==='key' && !state.unlocked.includes(id) && /^files-[23]-/.test(place)) place='bag';
       if (id==='key' && saved?.unlocked===undefined && place==='files-0-0') place=fallback;
       const featherSpot = id==='feather' && (place==='inkwell' || place==='bench');
-      if (id==='fp-lens' && place==='scope' && saved?.locations?.scope) {
-        state.locations[id]=place;
-        continue;
-      }
+      if (id==='fp-lens' && place==='scope') place='bag';
       if (place!=='bag' && !featherSpot && (used.has(place) || (!places.has(place) || (place==='h-card' && id!=='h-card')))) place='bag';
       state.locations[id]=place;
       used.add(place);
@@ -225,38 +225,26 @@ function createCloseups(inspect, post, chime, town) {
   function viewScope(slot) {
     if (current) close();
     release();
-    if (assembled()) town.look();
+    if (state.assembled) town.look();
     else open(slot,bench);
   }
   function fitLens() {
-    if (!state.locations.scope || assembled()) return;
-    release();
-    state.locations['fp-lens']='scope';
+    if (current!==bench || state.assembled || state.locations['fp-lens']!=='bag') return;
+    state.assembled=true;
     render();
-    if (current!==bench) {
-      if (current) close();
-      open($('[data-item=scope]'),bench);
-    }
     origin=$('[data-item=scope]');
     if (!reduced.matches) {
-      bench.querySelector('img').src='assets/props/spyglass.svg';
-      bench.classList.add('mounting');
+      bench.querySelector('img').src=findScope.querySelector('img').src;
+      fitting.hidden=false;
     }
   }
   function finishMount() {
-    bench.classList.remove('mounting');
+    fitting.hidden=true;
     bench.querySelector('img').src=icons.scope.src;
   }
-  $('#fitting').onanimationend=finishMount;
+  fitting.onanimationend=e=>{ if (e.animationName==='mount') finishMount(); };
   $('#raise').onclick=()=>viewScope(origin);
-  $('#fitting').onclick=$('#socket').onclick=()=>{
-    finishMount();
-    if (assembled()) {
-      release();
-      pickup('fp-lens');
-      origin=$('[data-item=scope]');
-    } else if (state.locations['fp-lens']==='bag') fitLens();
-  };
+  $('#socket').onclick=()=>use('socket');
   $('#inspect-lake').onclick = () => {
     $('#lake-view').append($('#painting'));
     open($('#inspect-lake'), $('#lake-view'));
@@ -295,7 +283,7 @@ function createCloseups(inspect, post, chime, town) {
   document.addEventListener('pointerdown',e=>{
     if (!e.isPrimary || e.button!==0) return;
     const slot=e.target.closest('[data-item]');
-    if (slot) {
+    if (slot && (slot.dataset.item!=='scope' || state.assembled)) {
       drag={slot,x:e.clientX,y:e.clientY,id:e.pointerId};
       slot.setPointerCapture(e.pointerId);
     }
@@ -331,15 +319,9 @@ function createCloseups(inspect, post, chime, town) {
     if (!hand) return false;
     const target = hand + ':' + id;
     const action = {
-      'fp-lens:hidden-scope': () => {
-        pickup('scope');
-        fitLens();
-      },
-      'fp-lens:scope': fitLens,
       'fp-lens:socket': fitLens,
-      'scope:fp-lens': fitLens,
-      'scope:fp-contract': assembled() ? ()=>policy(true) : null,
-      'scope:h-map': assembled() ? ()=>map(true) : null,
+      'scope:fp-contract': state.assembled ? ()=>policy(true) : null,
+      'scope:h-map': state.assembled ? ()=>map(true) : null,
       'feather:nose': sneeze,
       'feather:inkwell': () => {
         state.locations.feather='inkwell';
@@ -351,8 +333,8 @@ function createCloseups(inspect, post, chime, town) {
       'compass:h-map':()=>map(true),
       'bottle:fp-contract':()=>policy(true),
       'book:monitor': () => inspect($('#room').classList.contains('off') ? 'monitor' : 'book'),
-      'fp-lens:fp-contract': () => policy(true),
-      'fp-lens:h-map': () => map(true),
+      'fp-lens:fp-contract': state.assembled ? null : () => policy(true),
+      'fp-lens:h-map': state.assembled ? null : () => map(true),
       'h-passport:h-map': passport,
       'h-stamp:h-passport': () => { state.stamped=true; save(); passport(); },
       'h-passport:h-stamp': () => { state.stamped=true; save(); passport(); },

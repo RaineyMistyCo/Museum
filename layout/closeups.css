@@ -53,7 +53,7 @@ main:has(#near:not([hidden])) :where(.scene,.arrow,.guides) { visibility:hidden;
 main:has(#near .chest:not([hidden])) .scene { visibility:visible; }
 #near:has(.chest:not([hidden])) { background:transparent; }
 .world[inert] .backdrop { left:-100vw; right:-100vw; }
-.world[inert] [data-drawer] { visibility:hidden; }
+main:not(.looking) .world[inert] [data-drawer] { visibility:hidden; }
 .chest { position:absolute; filter:none; transform-origin:0 0; }
 .drawer { position:absolute; width:100%; }
 .drawer.open { z-index:2; }

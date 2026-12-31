@@ -8,10 +8,10 @@ function createTown() {
   const museum = $('#enter-museum');
   const buildings = [...town.querySelectorAll('.building')];
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-  let x, y, zoom, touch, previous, looking = false;
+  let x, y, zoom, touch, mouse, previous, looking = false;
 
   function pan(dx=0,dy=0) {
-    const margin = Math.min(innerWidth,innerHeight)*.45 / zoom;
+    const margin = Math.min(innerWidth,innerHeight)*.42 / zoom;
     x = Math.max(margin, Math.min(innerWidth-margin, x+dx/zoom));
     y = Math.max(margin, Math.min(innerHeight-margin, y+dy/zoom));
     world.style.transform = 'translate('+(innerWidth/2-x*zoom)+'px,'+(innerHeight/2-y*zoom)+'px) scale('+zoom+')';
@@ -24,8 +24,10 @@ function createTown() {
     main.classList.add('looking');
     world.inert = true;
     x = innerWidth/2;
-    y = $('#museum').hidden ? innerHeight/2 : $('#island').getBoundingClientRect().bottom + 12;
-    zoom = 3.1;
+    const painting = $('#painted-town').getBoundingClientRect();
+    y = $('#museum').hidden ? innerHeight/2 : painting.bottom;
+    zoom = 2.65;
+    mouse = null;
     pan();
     lens.focus({preventScroll:true});
     // Relative input keeps the optical axis stationary even at the screen edge.
@@ -78,30 +80,47 @@ function createTown() {
   buildings.forEach(b=>b.onclick=()=>approach(b.classList.contains('nearby') ? null : b));
   back.onclick = () => approach(null);
   document.addEventListener('pointerlockchange',()=>{
+    mouse = null;
     if (document.pointerLockElement===lens && !looking) document.exitPointerLock();
     else if (document.pointerLockElement!==lens && looking) lower();
   });
   lens.onpointerdown = e=>{
-    if (e.pointerType==='mouse') return;
+    if (e.pointerType==='mouse' && document.pointerLockElement===lens) return;
     lens.setPointerCapture(e.pointerId);
     touch={x:e.clientX,y:e.clientY,distance:0};
   };
   lens.onpointermove = e=>{
     if (!looking) return;
-    if (e.pointerType==='mouse') {
-      if (document.pointerLockElement===lens) return pan(e.movementX,e.movementY);
-      // Embedded browsers may decline pointer lock. All edges must still be reachable.
-      x=e.clientX;
-      y=e.clientY;
-      return pan();
+    if (e.pointerType==='mouse' && !touch) {
+      // Never mix a screen coordinate with the optical axis. The first unlocked
+      // sample merely anchors the mouse, including after re-entering the window.
+      const locked = document.pointerLockElement===lens;
+      const last = mouse;
+      mouse = e;
+      if (!locked && !last) return;
+      const dx = locked ? e.movementX : e.clientX-last.clientX;
+      const dy = locked ? e.movementY : e.clientY-last.clientY;
+      // Ignore cursor warps and bound the effect of batched input on fast mice.
+      const span = Math.min(innerWidth,innerHeight);
+      const distance = Math.hypot(dx,dy);
+      if (!distance || distance > span*.25) return;
+      const speed = Math.min(.8,span*.065/distance);
+      return pan(dx*speed,dy*speed);
     }
     if (!touch) return;
     const dx=e.clientX-touch.x, dy=e.clientY-touch.y;
     touch={x:e.clientX,y:e.clientY,distance:touch.distance+Math.hypot(dx,dy)};
     pan(-dx,-dy);
   };
+  lens.onpointerleave = ()=>{ mouse=null; };
+  lens.onpointercancel = ()=>{ touch=mouse=null; };
+  let dragged=false;
+  lens.onpointerup = ()=>{
+    dragged = touch?.distance>6;
+    touch=mouse=null;
+  };
   lens.onclick = ()=>{
-    if (touch?.distance>6) { touch=null; return; }
+    if (dragged) { dragged=false; return; }
     lower();
   };
   window.addEventListener('resize',()=>{ if (looking) pan(); });

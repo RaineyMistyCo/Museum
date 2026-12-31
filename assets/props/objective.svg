@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="340" height="340" viewBox="0 0 340 340"><defs>
+<radialGradient id="lake" cx=".39" cy=".35" r=".66"><stop stop-color="#dce5cc"/><stop offset=".55" stop-color="#9cbbb6"/><stop offset=".87" stop-color="#618385"/><stop offset=".96" stop-color="#b5c9b7"/><stop offset="1" stop-color="#373930"/></radialGradient></defs>
+<circle cx="170" cy="170" r="168" fill="url(#lake)" stroke="#302417" stroke-width="4"/>
+<path fill="#fffbea" opacity=".5" d="M19 205L158 17Q183 16 205 21L36 246Q26 231 19 205M52 266L230 29L244 36L63 278Z"/>
+<path d="M48 128Q61 70 124 46M224 302Q275 285 300 226" fill="none" stroke="#fffde7" stroke-width="6" stroke-linecap="round" opacity=".77"/></svg>

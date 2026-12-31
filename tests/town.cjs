@@ -23,12 +23,15 @@ const { pathToFileURL } = require('node:url');
       await click('#prev');
       await click('#fp-lens');
       await click(scope);
-      await click('#fitting');
-      assert(await page.isVisible('#workbench.assembled'));
-      assert(!await page.isVisible('[data-item=fp-lens]'));
+      assert(!await page.isVisible('#fitting'));
       await click('#socket');
-      assert(await page.isVisible('[data-item=fp-lens]'));
+      assert(!await page.isVisible('#workbench.assembled'));
       await click('[data-item=fp-lens]');
+      assert(await page.isVisible('[data-item=fp-lens][aria-pressed=true]'));
+      assert(!await page.isVisible('#workbench.assembled'));
+      await click('#socket');
+      assert(await page.isVisible('#workbench.assembled'));
+      assert(await page.isVisible('[data-item=fp-lens] img[src$="magnifier-frame.webp"]'));
       await click('#back');
       await page.reload();
 
@@ -58,7 +61,7 @@ const { pathToFileURL } = require('node:url');
         const x = width-40, y = height/2;
         await page.mouse.move(x,y);
         const d = await offset();
-        await page.mouse.move(x+d.x,y+d.y,{steps:6});
+        await page.mouse.move(x+d.x/.8,y+d.y/.8,{steps:15});
         await page.mouse.down();
         await page.mouse.up();
       }
@@ -76,5 +79,34 @@ const { pathToFileURL } = require('node:url');
       console.log(width,'passed');
       await page.close();
     }
+    // An embedded browser may not grant pointer lock. Start from a pre-frame save.
+    const page = await browser.newPage({viewport:{width:1440,height:900}});
+    await page.route('https://estate.raineymisty.com/member.js',route=>route.abort());
+    await page.addInitScript(()=>{
+      Element.prototype.requestPointerLock=()=>Promise.reject();
+      localStorage.setItem('museum.props.v1', JSON.stringify({
+        moved:true, locations:{scope:'bag','fp-lens':'scope'}
+      }));
+    });
+    await page.goto(pathToFileURL('index.html').href);
+    assert(await page.isVisible('[data-item=fp-lens] img[src$="magnifier-frame.webp"]'));
+    await page.click('[data-item=scope]');
+    const position=()=>page.locator('#painted-town').boundingBox();
+    const initial=await position();
+    await page.mouse.move(1378,180);
+    await page.mouse.move(1377,180);
+    assert(Math.abs((await position()).x-initial.x)<2);
+    await page.mouse.move(720,450);
+    const stable=await position();
+    assert(Math.abs(stable.x-initial.x)<2 && stable.y===initial.y);
+    await page.mouse.move(720,450-stable.height*.5/.8,{steps:18});
+    const aimed=await position();
+    assert(Math.abs(aimed.y+aimed.height/2-450)<2);
+    await page.waitForTimeout(250);
+    assert.deepEqual(await position(),aimed);
+    await page.mouse.down();
+    await page.mouse.up();
+    assert(await page.isVisible('#town'));
+    console.log('Unlocked mouse and legacy inventory passed');
   } finally { await browser.close(); }
 })();
