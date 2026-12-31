@@ -319,7 +319,7 @@ async function checkClosing(page) {
     const checkPainting = async name => {
       const src = 'assets/museum/lake-dome-'+name+'.webp';
       assert.equal(await gallery.getAttribute('#painted-town','src'),src);
-      assert.equal(await gallery.getAttribute('#menu [aria-controls=museum] img','src'),src);
+      assert.equal(await gallery.getAttribute('#menu [aria-controls=museum] img','src'),'assets/museum/menu-building.webp');
       assert.deepEqual(await gallery.locator('#painted-town').evaluate(async img=>{
         await img.decode();
         return [img.naturalWidth,img.naturalHeight];

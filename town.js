@@ -12,7 +12,6 @@ function createTown() {
   const left = $('#court-left'), right = $('#court-right');
   const back = $('#town-back');
   const painting = $('#painted-town');
-  const thumbnail = $('#menu [aria-controls=museum] img');
   const museumWall = $('#museum');
   const cover = [painting.getAttribute('src'), painting.alt];
   const landscape = ['assets/museum/lake-dome.webp', '灰天下的博物馆、枯树林与灯塔'];
@@ -29,7 +28,7 @@ function createTown() {
   function displayPainting([src, description]) {
     if (painting.getAttribute('src') === src) return;
     painting.alt = description;
-    painting.src = thumbnail.src = src;
+    painting.src = src;
   }
   function restorePainting() {
     displayPainting(main.classList.contains('night') ? night : daylight);
