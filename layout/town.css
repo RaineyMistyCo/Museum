@@ -147,29 +147,22 @@ body:has(#town:not([hidden])) #menu-toggle { visibility:hidden; }
   top:8.4%; translate:-50% 0;
   width:calc(.785 * var(--front-width)); height:71%;
 }
-/* The side views still use the original landscape, ending at the paving. */
-#town[data-facing] {
-  --unit:min(calc(69dvh / 300),calc(100vw / 410));
-  --ground:min(80dvh,calc(50dvh + 150 * var(--unit)));
+/* Turn in place. Keep the portico at the near edge on narrow screens. */
+#town[data-facing=left] .panorama {
+  background:url("../assets/museum/island-left.webp") right center / cover no-repeat;
 }
-#town[data-facing=left] { --center:440; }
-#town[data-facing=right] { --center:1456; }
-#town[data-facing] .panorama {
-  background:none;
+#town[data-facing=right] .panorama {
+  background:url("../assets/museum/island-right.webp") left center / cover no-repeat;
 }
-#town[data-facing] .panorama::after {
-  content:""; position:absolute; inset:var(--ground) 0 0;
-  border-top:2px solid #483421;
-  background:url("../assets/town/paving.webp") center top / max(100%,145vmin) auto repeat-y;
-}
-#town[data-facing] .panorama::before {
-  content:""; position:absolute; inset:0 0 auto; height:var(--ground);
-  /* The 3x court crop ends at the paving. Retain the original while loading. */
-  background-image:url("../assets/museum/island-court.webp"),url("../assets/museum/island-lake.webp");
-  background-size:calc(1817 * var(--unit)) calc(574 * var(--unit)),calc(1817 * var(--unit)) calc(866 * var(--unit));
-  background-position:clamp(calc(100vw - 1817 * var(--unit)),calc(50vw - var(--center) * var(--unit)),0px)
-    calc(var(--ground) - 574 * var(--unit));
-  background-repeat:no-repeat;
+@media (orientation:portrait) {
+  #town[data-facing=left] .panorama {
+    background-image:url("../assets/museum/island-left-tall.webp");
+    background-position:22% 65%;
+  }
+  #town[data-facing=right] .panorama {
+    background-image:url("../assets/museum/island-right-tall.webp");
+    background-position:35% 65%;
+  }
 }
 #town .arrow { top:min(calc(50% + var(--ground) / 2),calc(100% - 84px)); }
 #court-left { left:0; }

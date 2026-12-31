@@ -154,6 +154,12 @@ function createTown() {
     if (town.dataset.step === 'open') return returnInside();
     panorama.getAnimations().forEach(animation=>animation.cancel());
     const step = town.dataset.step;
+    if (!step) {
+      const suffix = matchMedia('(orientation:portrait)').matches ? '-tall' : '';
+      for (const side of ['left','right']) {
+        new Image().src = 'assets/museum/island-' + side + suffix + '.webp';
+      }
+    }
     town.dataset.step = !step ? 'court' : step === 'court' ? 'door' : 'open';
     museum.setAttribute('aria-label', !step ? '走到门前' : step === 'court' ? '打开双门' : '走进大厅');
     face(null);

@@ -14,15 +14,18 @@ const { pathToFileURL } = require('node:url');
       await page.route('https://estate.raineymisty.com/member.js', route=>route.abort());
       await page.goto(pathToFileURL('index.html').href+'#dusk');
       const click = selector => page.locator(selector)[touch?'tap':'click']();
-      async function checkDetail(name, size) {
-        const dimensions = await page.evaluate(async name => {
-          const layer = getComputedStyle(document.querySelector('.panorama'), name === 'side' ? '::before' : null);
+      async function checkDetail(name) {
+        const tall = ['left','right'].includes(name) && height >= width;
+        const dimensions = await page.evaluate(async () => {
+          const layer = getComputedStyle(document.querySelector('.panorama'));
           const image = new Image();
           image.src = layer.backgroundImage.match(/^url\("([^"]+)"\)/)[1];
           await image.decode();
-          return [image.naturalWidth, image.naturalHeight];
-        }, name);
-        assert.deepEqual(dimensions, size);
+          return [image.src.split('/').pop(),image.naturalWidth,image.naturalHeight];
+        });
+        assert.equal(dimensions[0], 'island-'+name+(tall ? '-tall' : '')+'.webp');
+        assert.equal(dimensions[2], tall ? 1672 : 992);
+        assert(dimensions[1] >= (tall ? 940 : 1580));
       }
       const scope = '[data-item=scope]';
       assert(!await page.isVisible('#hidden-scope'));
@@ -176,26 +179,27 @@ const { pathToFileURL } = require('node:url');
       assert.equal(await page.locator('#town button:visible').count(),1);
       await click('#enter-museum');
       assert.equal(await page.getAttribute('#town','data-step'),'court');
-      await checkDetail('front',[1586,992]);
+      await checkDetail('front');
       const court = await page.locator('#enter-museum').boundingBox();
       assert(court.height>Math.min(width,height)*.5 && court.y>0 && court.y+court.height<height);
       if (process.argv[2]) await page.screenshot({path:process.argv[2]+'/court-front'+width+'.png'});
       await click('#court-left');
       assert.equal(await page.getAttribute('#town','data-facing'),'left');
-      await checkDetail('side',[5451,1722]);
+      await checkDetail('left');
       if (process.argv[2]) await page.screenshot({path:process.argv[2]+'/court-left'+width+'.png'});
       assert(!await page.isVisible('#enter-museum'));
       await click('#court-right');
       assert(await page.isVisible('#enter-museum'));
       await page.keyboard.press('ArrowRight');
       assert.equal(await page.getAttribute('#town','data-facing'),'right');
+      await checkDetail('right');
       if (process.argv[2]) await page.screenshot({path:process.argv[2]+'/court-right'+width+'.png'});
       await page.keyboard.press('ArrowLeft');
       assert.equal(await page.getAttribute('#town','data-facing'),null);
       await click('#enter-museum');
       assert.equal(await page.getAttribute('#town','data-step'),'door');
       assert.equal(await page.locator('#town .arrow:visible').count(),0);
-      await checkDetail('door',[1586,992]);
+      await checkDetail('door');
       if (process.argv[2]) await page.screenshot({path:process.argv[2]+'/hd-door'+width+'.png'});
       const gate = await page.locator('#enter-museum').boundingBox();
       assert(Math.abs(gate.x+gate.width/2-width/2)<1);
