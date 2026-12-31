@@ -72,8 +72,8 @@ main:has(#dusk:not([hidden])) .backdrop {
 #pear { --x:588; --y:279; --w:104; }
 #moth { --x:1026; --y:277; --w:110; }
 #dusk #moth::before { height:2.42cqw; width:48%; left:26%; }
-#marble { --x:1106; --y:447; --w:115; }
-#marble.moved { transform:translateX(34%); }
+#marble { --x:1082; --y:447; --w:115; --slide:55%; }
+#marble.moved { transform:translateX(var(--slide)); }
 #nose {
   position:absolute; left:3%; top:3%; width:52%; height:25%;
   min-width:28px; min-height:30px;
@@ -125,8 +125,8 @@ main:has(.sneezing) [data-item=feather] { pointer-events:none; }
   0%, 43% { transform:none; }
   56% { transform:rotate(1.4deg); }
   61% { transform:rotate(-1.6deg); }
-  76% { transform:translateX(36%) rotate(.6deg); }
-  88%, 100% { transform:translateX(34%); }
+  76% { transform:translateX(calc(var(--slide) + 2%)) rotate(.6deg); }
+  88%, 100% { transform:translateX(var(--slide)); }
 }
 #dusk-bench { --x:623; --y:601; --w:430; }
 #quill { --x:862; --y:593; --w:51; }

@@ -36,6 +36,19 @@ const { pathToFileURL } = require('node:url');
       assert(!await page.isVisible('#perched'));
       assert(await page.isDisabled('#nose'));
       assert(!await page.isVisible('#marble.moved'));
+      const statue = page.locator('#marble');
+      const scope = page.locator('#hidden-scope');
+      const before = await statue.boundingBox();
+      assert(!await scope.isVisible());
+      // The scope becomes visible under the pedestal before recoil starts.
+      await scope.evaluate(el => { el.hidden = false; });
+      const prop = await scope.boundingBox();
+      assert(prop.x > before.x + before.width*.17);
+      assert(prop.x + prop.width < before.x + before.width*.81);
+      assert(prop.y > before.y + before.height*.62);
+      assert(prop.y + prop.height < before.y + before.height*.98);
+      if (process.argv[2]) await page.screenshot({path:process.argv[2]+'/covered-'+width+'.png'});
+      await scope.evaluate(el => { el.hidden = true; });
       await click('#quill');
       if (touch) await use('#nose');
       await click('#prev');
@@ -51,8 +64,16 @@ const { pathToFileURL } = require('node:url');
       assert.equal(await page.locator(feather+' img').getAttribute('src'),'assets/dusk/feather.webp');
       assert(!await page.isVisible('#inkwell.full'));
       await page.reload();
-      if (!touch) await use('#nose');
+      if (!touch) {
+        await page.emulateMedia({reducedMotion:'no-preference'});
+        await use('#nose');
+        await page.waitForSelector('#marble.moved:not(.sneezing)',{timeout:5000});
+      }
       assert(await page.isVisible('#marble.moved'));
+      assert(await scope.isVisible());
+      const after = await statue.boundingBox();
+      assert(after.x > prop.x + prop.width);
+      if (process.argv[2]) await page.screenshot({path:process.argv[2]+'/revealed-'+width+'.png'});
       await click('#cage-door');
       await click('#sconce');
       assert(!await page.isVisible('#perched'));
