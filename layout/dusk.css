@@ -10,17 +10,13 @@ main.night::after {
 }
 main.night .arrow { z-index:3; }
 /* The phosphor and power LEDs still emit light under the shared night layer. */
-.night #room:not(.off) #monitor::after {
-  inset:0;
-  opacity:1;
-  background:url("../assets/props/monitor.webp") center / 100% 100%;
-  clip-path:inset(13.6% 12.5% 29% round 10% / 8%);
-  filter:brightness(2.45) saturate(1.5);
-}
+#monitor .crt { display:none; position:absolute; inset:0; width:100%; pointer-events:none; }
+.night #room:not(.off) .crt { display:block; }
+.crt image { filter:brightness(2.15) saturate(1.35); }
 .night #room:not(.off) #monitor::before {
-  inset:13% 12% 29%;
-  border-radius:12%;
-  box-shadow:0 0 1.1cqw .4cqw #95ffada3,0 .6cqw 3.8cqw 1.3cqw #71ffa754;
+  inset:-36% -37% -19%;
+  background:radial-gradient(ellipse, #88ef9a55 10%, #83ef9f29 37%, transparent 69%);
+  pointer-events:none;
 }
 .night #room:not(.off) :is(#tower,#monitor) .led {
   position:absolute;
@@ -89,18 +85,22 @@ main:has(#dusk:not([hidden])) .backdrop {
   width:6.4%; height:20%;
 }
 #cage-door[aria-expanded=true] { left:55%; width:13%; top:40%; height:22%; }
-#cage-door:hover { background:#ffdc8626; }
+#cage-door:focus-visible { outline:none; }
+#painting:has(#cage-door:focus-visible) .gate { filter:brightness(1.4); }
 #lake-view { width:min(90vw,81dvh); }
 #near:has(#lake-view:not([hidden])) {
   background:#334854 var(--paper) center / 28dvh 22.6dvh repeat;
   background-blend-mode:screen;
 }
-#painting .moon, #painting .shadow-bird, .night #painting .captive,
-#painting.free :is(.captive,.shadow-bird) { visibility:hidden; }
-.night #painting:not(.free) .shadow-bird, .night #painting .moon { visibility:visible; }
-.night #painting .moon { filter:brightness(1.47); }
-#painting .shadow-bird image { filter:brightness(.48); }
-#flying { --x:838; --y:336; --w:78; pointer-events:none; }
+#painting .moon, #painting.free .captive { display:none; }
+.night #painting .moon { display:inline; filter:brightness(1.47); }
+/* Keep the takeoff and the feather in the painting's coordinate system at either zoom. */
+#painting :is(#flying,#drifting) { position:absolute; pointer-events:none; }
+#flying { width:15.35%; left:34%; top:39%; }
+#painting .front-bars { position:absolute; inset:0; }
+#painting #flying[hidden] + .front-bars { display:none; }
+#drifting { width:16.56%; left:51.3%; top:124.9%; }
+#lake-view #drifting { top:max(124.9%, 50% + 56dvh); }
 @media (hover:hover) {
-  #dusk button:hover { filter:brightness(1.09) drop-shadow(0 .22cqw .12cqw #0d101455); }
+  #sconce:hover { filter:brightness(1.09) drop-shadow(0 .22cqw .12cqw #0d101455); }
 }

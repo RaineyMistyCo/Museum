@@ -18,8 +18,8 @@
   <link rel="stylesheet" href="layout/hall.css?v=keepsake1">
   <link rel="preload" as="image" href="assets/hall/wall.webp">
   <link rel="stylesheet" href="layout/closeups.css?v=keepsake1">
-  <link rel="stylesheet" href="layout/dusk.css?v=flight2">
-  <script defer src="dusk.js?v=flight2"></script>
+  <link rel="stylesheet" href="layout/dusk.css?v=flight3">
+  <script defer src="dusk.js?v=flight3"></script>
   <script defer src="post-office.js?v=2"></script>
   <script defer src="hall.js?v=keepsake1"></script>
   <script defer src="closeups.js?v=flight2"></script>
@@ -46,7 +46,20 @@
       </svg>
       <button id="board"><img src="assets/gamecoach/slate.webp" alt="靠近战术板"></button>
       <button id="clock" aria-label="调整时钟"></button>
-      <button id="monitor"><img src="assets/props/monitor.webp" alt="GameCoach 电脑"><span class="led"></span></button>
+      <button id="monitor">
+        <img src="assets/props/monitor.webp" alt="GameCoach 电脑">
+        <svg class="crt" viewBox="0 0 714 704" aria-hidden="true">
+          <defs>
+            <clipPath id="glass"><path d="M122 114Q350 82 586 114Q608 118 612 145Q630 290 613 450Q610 479 586 482Q360 509 122 482Q100 479 98 450Q81 292 100 144Q103 118 122 114Z"/></clipPath>
+            <radialGradient id="phosphor"><stop stop-color="#a5ffa5" stop-opacity=".20"/><stop offset="1" stop-color="#4fcc82" stop-opacity="0"/></radialGradient>
+          </defs>
+          <g clip-path="url(#glass)">
+            <image href="assets/props/monitor.webp" width="714" height="704"/>
+            <rect width="714" height="590" fill="url(#phosphor)"/>
+          </g>
+        </svg>
+        <span class="led"></span>
+      </button>
       <img id="keyboard" src="assets/props/keyboard.webp" alt="">
       <img id="mouse" src="assets/props/mouse.webp" alt="">
       <button id="headset"><img src="assets/props/headset.webp" alt="教练分析"></button>
@@ -118,15 +131,16 @@
               <stop offset=".76" stop-color="#bd822d"/><stop offset="1" stop-color="#ffe299"/>
             </linearGradient>
             <clipPath id="canvas"><rect x="31" y="33" width="368" height="338"/></clipPath>
-            <radialGradient id="waterlight">
-              <stop stop-color="#ffdfa1" stop-opacity=".9"/>
-              <stop offset="1" stop-color="#f8d698" stop-opacity="0"/>
-            </radialGradient>
             <path id="ribs" d="M116 273V146A62 55 0 0 1 240 146V273 M128 273V146C128 73 228 73 228 146V273 M142 273V146C142 73 214 73 214 146V273 M157 273V146C157 73 199 73 199 146V273 M178 91V273"/>
-            <g id="gate" fill="url(#brass)" stroke="#201408" stroke-width="2">
-              <path fill-rule="evenodd" d="M220 168h21v77h-21z M224 173v67h13v-67z"/>
-              <path d="M229 173h3v67h-3z"/>
-              <circle cx="220" cy="206" r="4"/>
+            <g id="shut-panel" fill="#c69649">
+              <path fill-rule="evenodd" d="M218 168h23v77h-23z M223 173v67h13v-67z"/>
+              <path d="M228 173h3v67h-3z"/>
+              <circle cx="218" cy="206" r="3.6" fill="#e0b667"/>
+            </g>
+            <g id="open-panel" fill="#c69649">
+              <path fill-rule="evenodd" d="M239 168h46v77h-46z M244 173v67h36v-67z"/>
+              <path d="M254 173h3v67h-3z M268 173h3v67h-3z"/>
+              <circle cx="285" cy="206" r="3.6" fill="#e0b667"/>
             </g>
             <g id="cage" stroke="#1c140c" stroke-width="2" fill="url(#brass)">
               <circle cx="178" cy="60" r="11" fill="none" stroke-width="7"/>
@@ -134,7 +148,7 @@
               <path d="M175 66h6v17l11 8h-28l11-8z"/>
               <circle cx="178" cy="79" r="6"/>
               <rect x="144" y="223" width="68" height="7" rx="3"/>
-              <g fill="none" stroke-linecap="round" mask="url(#hatch)">
+              <g id="bars" fill="none" stroke-linecap="round" mask="url(#hatch)" stroke="#1c140c">
                 <use href="#ribs" stroke-width="5"/>
                 <use href="#ribs" stroke="url(#brass)" stroke-width="2"/>
               </g>
@@ -144,7 +158,7 @@
               <path d="M120 149H239M119 264H241" stroke="#ecc16d" stroke-linecap="round" stroke-dasharray=".2 10"/>
               <path d="M114 275h12l-4 9h-6z M230 275h12l-3 9h-6z"/>
               <path d="M214 165H242V169H214Z M214 244H242V248H214Z"/>
-              <use href="#gate" class="gate"/>
+              <use href="#shut-panel" class="gate"/>
               <path d="M238 168h5v8h-5z M238 237h5v8h-5z"/>
             </g>
             <mask id="hatch" maskUnits="userSpaceOnUse" x="100" y="80" width="160" height="200">
@@ -155,21 +169,24 @@
           <g clip-path="url(#canvas)">
             <image href="assets/dusk/day.webp" x="30" y="32" width="370" height="340" preserveAspectRatio="none"/>
             <image class="moon" href="assets/dusk/night.webp" x="30" y="32" width="370" height="340" preserveAspectRatio="none"/>
-            <use href="#cage" transform="translate(0 568) scale(1 -1)" opacity=".54"/>
-            <g class="shadow-bird">
-              <ellipse cx="178" cy="334" rx="73" ry="43" fill="url(#waterlight)"/>
-              <path d="M130 319h30m15 0h42m-91 12h94m-85 11h97m-93 10h60m-44 6h55" stroke="#ffe0a3" opacity=".55" stroke-width="2"/>
-              <image href="assets/dusk/bird.webp" x="143" y="302" width="73" height="57"/>
+            <g transform="translate(0 568) scale(1 -1)" opacity=".54">
+              <use href="#perched" class="captive"/>
+              <use href="#cage"/>
             </g>
-            <image class="captive" href="assets/dusk/bird.webp" x="146" y="172" width="66" height="54"/>
+            <image id="perched" class="captive" href="assets/dusk/bird.webp" x="146" y="172" width="66" height="54"/>
             <use href="#cage"/>
           </g>
-          <image href="assets/dusk/frame.webp" width="430" height="404"/>
+          <image href="assets/dusk/frame-detail.webp" width="430" height="404"/>
         </svg>
           <button id="cage-door" aria-label="打开鸟笼侧门" aria-expanded="false"></button>
+          <img id="flying" src="assets/dusk/flight.webp" alt="" hidden>
+          <svg class="front-bars" viewBox="0 0 430 404" aria-hidden="true">
+            <clipPath id="front-section"><rect x="140" y="157" width="78" height="66"/></clipPath>
+            <use href="#bars" clip-path="url(#front-section)"/>
+          </svg>
+          <img id="drifting" src="assets/dusk/feather.webp" alt="" hidden>
         </div>
       </div>
-      <img id="flying" src="assets/dusk/flight.webp" alt="" hidden>
     </section>
     </div>
     <div class="guides" aria-hidden="true"></div>

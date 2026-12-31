@@ -4,7 +4,8 @@
   const lamp = room.querySelector('#sconce');
   const painting = room.querySelector('#painting');
   const door = painting.querySelector('#cage-door');
-  const flight = room.querySelector('#flying');
+  const flight = painting.querySelector('#flying');
+  const drifting = painting.querySelector('#drifting');
   const feather = room.querySelector('#quill');
   let open = false;
 
@@ -12,48 +13,60 @@
     open = value;
     door.setAttribute('aria-expanded', String(open));
     door.setAttribute('aria-label', open ? '关上鸟笼侧门' : '打开鸟笼侧门');
-    // The foreshortened side panel swings out around the far right cage rib.
-    painting.querySelector('.gate').setAttribute('transform', open ?
-      'translate(240 206) matrix(-2.12 -.24 0 1 0 0) translate(-240 -206)' : 'none');
+    painting.querySelector('.gate').setAttribute('href', open ? '#open-panel' : '#shut-panel');
   }
-  door.onclick = () => setDoor(!open);
+  door.onclick = () => {
+    setDoor(!open);
+    checkEscape();
+  };
   lamp.onclick = () => {
     const dark = main.classList.toggle('night');
     lamp.setAttribute('aria-pressed', String(!dark));
     room.querySelector('#hours span').textContent = dark ? 'CLOSED' : 'OPEN';
-    if (dark && painting.classList.contains('free')) reset();
-    else if (!dark && open) releaseBird();
+    if (!dark && painting.classList.contains('free')) reset();
+    else checkEscape();
   };
 
   function reset() {
-    for (const item of [flight, feather]) {
+    for (const item of [flight, drifting]) {
       item.getAnimations().forEach(animation => animation.cancel());
       item.hidden = true;
     }
+    feather.hidden = true;
     painting.classList.remove('free');
     setDoor(false);
   }
 
-  function releaseBird() {
+  function checkEscape() {
+    if (!open || !main.classList.contains('night') || painting.classList.contains('free')) return;
     painting.classList.add('free');
-    feather.hidden = false;
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    flight.hidden = false;
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      feather.hidden = false;
+      return;
+    }
+    flight.hidden = drifting.hidden = false;
     const escape = flight.animate([
-      {transform:'translate(-20%, 0) scale(.58)'},
-      {transform:'translate(82%, -34%) scale(.9)',offset:.24},
-      {transform:'translate(196%, -138%) rotate(-8deg)',offset:.46},
-      {transform:'translate(330%, -155%) rotate(10deg)',offset:.62},
-      {transform:'translate(58vw, -45dvh)'}
-    ], {duration:1150,easing:'ease-in'});
+      {left:'34%', top:'39%'},
+      {left:'48%', top:'39%', offset:.18},
+      {left:'68%', top:'29%', offset:.34},
+      {left:'93%', top:'4%', offset:.54},
+      {left:'129%', top:'-7%', offset:.72},
+      {left:'calc(100% + 55vw)', top:'-45dvh'}
+    ], {duration:1300, easing:'ease-in'});
     escape.onfinish = () => { flight.hidden = true; };
-    feather.animate([
-      {transform:'translate(160%, -1180%) rotate(24deg)',opacity:0},
-      {transform:'translate(207%, -1060%) rotate(64deg)',opacity:1,offset:.12},
-      {transform:'translate(48%, -760%) rotate(-26deg)',offset:.35},
-      {transform:'translate(128%, -460%) rotate(40deg)',offset:.58},
-      {transform:'translate(-38%, -165%) rotate(-18deg)',offset:.83},
+
+    // Start at the tail on the same frame. The final position follows the bench.
+    const fall = drifting.animate([
+      {left:'30%', top:'49%', transform:'rotate(18deg) scale(.38)'},
+      {left:'38%', top:'57%', transform:'rotate(44deg) scale(.55)', offset:.17},
+      {left:'26%', top:'74%', transform:'rotate(-22deg) scale(.72)', offset:.38},
+      {left:'52%', top:'92%', transform:'rotate(32deg) scale(.86)', offset:.61},
+      {left:'39%', top:'113%', transform:'rotate(-18deg)', offset:.82},
       {transform:'none'}
-    ], {duration:1900,delay:480,fill:'backwards',easing:'ease-in-out'});
+    ], {duration:1950, easing:'ease-in-out'});
+    fall.onfinish = () => {
+      drifting.hidden = true;
+      feather.hidden = !painting.classList.contains('free');
+    };
   }
 })();
