@@ -9,6 +9,7 @@
   const noteKey = 'museum.gamecoach.note';
   const project = ['Fineprint', 'fp-sign', '从保单条款出发，核对保险公司的计算和医院账单。', 'fine-links'];
   const objects = {
+    plaque: ['Museum', 'island', '我把自己做过的东西，一件一件搬进了这座博物馆。\n\n有的作品可以用，有的可以玩。也许有一天，转过墙角，你会走进我写的一本小说。', 'museum-links'],
     'fp-sign': project,
     'fp-contract': ['保险合同', 'fp-contract', 'Aurora · 虚构案例\n\n网络内年度免赔额为 $1,000。本年度已经计入 $800。MRI 在扣除剩余免赔额后，由患者承担余下费用的 20%。'],
     'fp-lens': ['条款 D-in', 'fp-lens', 'Aurora · 虚构案例\n\n年度免赔额还剩 $200。保险公司却按 $300 计入这次 MRI，连带改变了后续分摊的金额。'],
@@ -26,7 +27,7 @@
     $('#detail').src = $('#' + (off ? 'tower' : art)).querySelector('img')?.src || $('#' + art).src;
     $('#title').textContent = off ? '电源已关闭' : title;
     $('#text').textContent = off ? '按下桌下主机的电源键。' : text;
-    for (const section of ['links','notes','fine-links','post']) {
+    for (const section of ['links','notes','fine-links','museum-links','post']) {
       $('#' + section).hidden = off || panel !== section;
     }
     dialog.showModal();
@@ -34,7 +35,7 @@
   }
   const hallPost = createHallPost();
   const near = createCloseups(inspect, hallPost, chime);
-  for (const id of ['monitor','headset','fp-sign','fp-eob','fp-bill','h-sign','h-cards']) {
+  for (const id of ['plaque','monitor','headset','fp-sign','fp-eob','fp-bill','h-sign','h-cards']) {
     $('#' + id).onclick = () => inspect(id);
   }
   $('#tower').onclick = () => {
@@ -101,11 +102,12 @@
     next.hidden = false;
     menu.querySelector('[aria-current]').removeAttribute('aria-current');
     choices[current].setAttribute('aria-current','page');
-    document.title = next.getAttribute('aria-label') + ' · RaineyMisty Museum';
+    const cover = next.id === 'museum';
+    document.title = (cover ? '' : next.getAttribute('aria-label') + ' · ') + 'RaineyMisty Museum';
     hallPost.visit(next);
-    const folder = next === room ? 'gamecoach' : next.id;
-    $('#prev img').src = 'assets/' + folder + (next !== room ? '/left.png' : '/prev.png');
-    $('#next img').src = 'assets/' + folder + (next !== room ? '/right.png' : '/next.png');
+    const folder = next === room || cover ? 'gamecoach' : next.id;
+    $('#prev img').src = 'assets/' + folder + (folder === 'gamecoach' ? '/prev.png' : '/left.png');
+    $('#next img').src = 'assets/' + folder + (folder === 'gamecoach' ? '/next.png' : '/right.png');
     if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
       next.animate([{opacity:0, transform:'translateX(' + delta * 8 + 'vw)'}, {opacity:1,transform:'none'}],
         {duration:300,easing:'ease-out'});
@@ -113,7 +115,8 @@
   }
   const entry = walls.findIndex(wall => '#' + wall.id === location.hash);
   if (entry > 0) turn(entry);
-  else hallPost.visit(room);
+  else hallPost.visit(walls[0]);
+  $('#island').onclick = () => turn(1);
   $('#prev').onclick = () => turn(-1);
   $('#next').onclick = () => turn(1);
   document.addEventListener('keydown', event => {

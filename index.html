@@ -3,8 +3,12 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#768976">
-  <title>GameCoach · RaineyMisty Museum</title>
+  <meta name="theme-color" content="#713539">
+  <title>RaineyMisty Museum</title>
+  <link rel="preload" as="image" href="assets/museum/island.webp">
+  <link rel="preload" as="image" href="assets/museum/wall.webp">
+  <link rel="preload" as="image" href="assets/museum/floor.webp">
+  <link rel="stylesheet" href="layout/museum.css">
   <link rel="icon" href="assets/door.svg" type="image/svg+xml">
   <link rel="stylesheet" href="layout/stage.css?v=keepsake1">
   <link rel="stylesheet" href="layout/gamecoach.css?v=keepsake1">
@@ -17,13 +21,20 @@
   <script defer src="post-office.js?v=2"></script>
   <script defer src="hall.js?v=keepsake1"></script>
   <script defer src="closeups.js?v=keepsake1"></script>
-  <script defer src="gamecoach.js?v=keepsake1"></script>
+  <script defer src="gamecoach.js?v=island1"></script>
 </head>
 <body>
   <main>
     <div class="world">
     <div class="backdrop" aria-hidden="true"><div class="skirting"></div><div class="floor"></div></div>
-    <section class="scene" id="room" aria-label="GameCoach">
+    <section class="scene" id="museum" aria-label="Museum">
+      <img class="lamp" src="assets/museum/lamp.webp" alt="">
+      <button id="island"><img src="assets/museum/island.webp" alt="从湖心岛的画进入 GameCoach"></button>
+      <button id="plaque"><img src="assets/museum/plaque.webp" alt="关于 Museum"></button>
+      <img class="rope" src="assets/museum/rope.webp" alt="">
+      <img class="bench" src="assets/museum/bench.webp" alt="">
+    </section>
+    <section class="scene" id="room" hidden aria-label="GameCoach">
       <svg class="wires" aria-hidden="true" viewBox="0 0 1672 941">
         <path d="M706 505C738 607 815 654 1011 611 M907 522Q940 628 1010 641 M960 526C952 607 949 649 1011 657"/>
       </svg>
@@ -152,6 +163,9 @@
       <img id="detail" alt="">
       <h2 id="title"></h2>
       <p id="text"></p>
+      <div id="museum-links" hidden>
+        <a href="https://github.com/RaineyMistyCo/Museum" target="_blank" rel="noopener noreferrer">项目仓库 ↗</a>
+      </div>
       <div id="fine-links" hidden>
         <a href="https://raineymisty.github.io/Fineprint/" target="_blank" rel="noopener noreferrer">打开 Fineprint ↗</a>
         <a href="https://github.com/RaineyMisty/Fineprint" target="_blank" rel="noopener noreferrer">项目仓库 ↗</a>
@@ -179,7 +193,8 @@
     <form method="dialog"><button aria-label="关闭菜单" autofocus>×</button></form>
     <h1 id="menu-title"><small>RaineyMisty</small>Museum</h1>
     <nav aria-label="选择作品">
-      <button aria-controls="room" aria-current="page"><img src="assets/props/monitor.webp" alt="">GameCoach</button>
+      <button aria-controls="museum" aria-current="page"><img src="assets/museum/island.webp" alt="">Museum</button>
+      <button aria-controls="room"><img src="assets/props/monitor.webp" alt="">GameCoach</button>
       <button aria-controls="fineprint"><img src="assets/props/calculator.webp" alt="">Fineprint</button>
       <button aria-controls="hall"><img src="assets/props/postbox.webp" alt="">Hall</button>
     </nav>

@@ -4,7 +4,8 @@
 
 ## 墙面与部件
 
-- 默认显示 GameCoach。左右箭头、方向键与触屏滑动在 GameCoach、Fineprint 和 Hall 之间循环。右上角菜单可直接选择作品或前往 Hall 和 Profile。
+- 默认显示 Museum。点击湖心岛画作进入 GameCoach，点击铜牌查看 Museum 介绍。左右箭头、方向键与触屏滑动在 Museum、GameCoach、Fineprint 和 Hall 之间循环。右上角菜单可直接选择作品或前往 Hall 和 Profile。
+- assets/museum/ 保存独立的画灯、湖心岛画作、铜牌、围绳、长椅、墙纸和木地板。layout/museum.css 让围绳底座对齐公共地板。gamecoach.html 直达 index.html#room。
 - assets/gamecoach/ 下的 14 个透明 PNG 从用户提供的插画提取，wall.webp 是补绘的背景。桌面遮挡处做了填补，连接线由 index.html 中的 SVG 绘制。
 - layout/parts.css 保留 GameCoach 的原图坐标，layout/gamecoach.css 控制交互。替换等比例素材无需改变坐标。
 - gamecoach.js 负责换墙、菜单、信息卡、开关机与铃声，包含软盘里的阵容、教练分析和电脑入口。笔记仅保存在当前浏览器的 localStorage 中，不上传或同步。电脑中的链接通往真实项目和源码。

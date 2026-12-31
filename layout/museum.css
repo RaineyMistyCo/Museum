@@ -1,0 +1,29 @@
+main:has(#museum:not([hidden])) {
+  --paper: url("../assets/museum/wall.webp");
+  --boards: url("../assets/museum/floor.webp");
+  --floor-size: auto 8.89dvh;
+}
+main:has(#museum:not([hidden])) .backdrop {
+  background: #713539 var(--paper) center top / 29.3dvh 26.5dvh repeat;
+}
+/* Keep both brass feet on the floor as the composition narrows. */
+#museum {
+  width: min(157dvh, 187vw);
+  translate: -50% -77%;
+}
+#museum > * {
+  position: absolute;
+  left: 50%;
+  translate: -50% 0;
+  filter: drop-shadow(0 .3cqw .12cqw #230d0a66);
+}
+#museum button { pointer-events: auto; }
+#museum button img { width: 100%; }
+#museum .lamp { top: 5%; width: 16.6%; }
+#museum #island { top: 17%; width: 42%; }
+#museum #plaque { top: 58.4%; width: 15.7%; }
+#museum .rope { top: 60%; width: 45.6%; }
+#museum .bench { top: 76%; width: 34%; }
+@media (hover:hover) {
+  #museum button:hover { filter: brightness(1.08) drop-shadow(0 .3cqw .12cqw #230d0a66); }
+}

@@ -15,6 +15,7 @@ const assert = require('node:assert/strict');
         return {x:r.x+r.width/2,y:r.y+r.height/2};
       };
       const tap = selector=>page.locator(selector)[touch?'tap':'click']();
+      await tap('#island');
       await tap('#book');
       const from = await center('[data-item=book]');
       const to = await center('#monitor');
